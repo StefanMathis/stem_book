@@ -120,4 +120,4 @@ multiple serialized motors.
 whose value depends on that of other quantities - an example would be the
 specific electric resistivity of a material which depends on the material
 temperature. This crate serves as the base of
-[`stem_material`](https://crates.io/crates/stem_material)
+[`stem_material`](https://crates.io/crates/stem_material).
