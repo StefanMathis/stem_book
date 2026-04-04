@@ -72,7 +72,7 @@
   </font>
  </defs>
  <defs class="TextShapeIndex">
-  <g ooo:slide="id1" ooo:id-list="id3 id4 id5 id6 id7 id8 id9 id10 id11 id12 id13 id14 id15 id16 id17 id18 id19 id20 id21 id22 id23 id24 id25 id26 id27 id28 id29 id30 id31 id32 id33 id34 id35 id36 id37 id38 id39 id40 id41 id42 id43"/>
+  <g ooo:slide="id1" ooo:id-list="id3 id4 id5 id6 id7 id8 id9 id10 id11 id12 id13 id14 id15 id16 id17 id18 id19 id20 id21 id22 id23 id24 id25 id26 id27 id28 id29 id30 id31 id32 id33 id34 id35 id36 id37 id38 id39 id40 id41 id42"/>
  </defs>
  <defs class="EmbeddedBulletChars">
   <g id="bullet-char-template-57356" transform="scale(0.00048828125,-0.00048828125)">
@@ -125,14 +125,14 @@
       </g>
       <g class="com.sun.star.drawing.CustomShape">
        <g id="id4">
-        <rect class="BoundingBox" stroke="none" fill="none" x="12799" y="100" width="10478" height="13043"/>
-        <path fill="rgb(0,169,51)" fill-opacity="0.102" stroke="none" d="M 18038,13142 L 12799,13142 12799,100 23276,100 23276,13142 18038,13142 Z"/>
+        <rect class="BoundingBox" stroke="none" fill="none" x="13969" y="100" width="9308" height="13043"/>
+        <path fill="rgb(0,169,51)" fill-opacity="0.102" stroke="none" d="M 18623,13142 L 13969,13142 13969,100 23276,100 23276,13142 18623,13142 Z"/>
        </g>
       </g>
       <g class="com.sun.star.drawing.CustomShape">
        <g id="id5">
-        <rect class="BoundingBox" stroke="none" fill="none" x="100" y="100" width="12701" height="13043"/>
-        <path fill="rgb(42,96,153)" fill-opacity="0.102" stroke="none" d="M 6450,13142 L 100,13142 100,100 12800,100 12800,13142 6450,13142 Z"/>
+        <rect class="BoundingBox" stroke="none" fill="none" x="100" y="100" width="13871" height="13043"/>
+        <path fill="rgb(42,96,153)" fill-opacity="0.102" stroke="none" d="M 7035,13142 L 100,13142 100,100 13970,100 13970,13142 7035,13142 Z"/>
        </g>
       </g>
       <g class="com.sun.star.drawing.CustomShape">
@@ -986,38 +986,38 @@
       </g>
       <g class="com.sun.star.drawing.CustomShape">
        <g id="id16">
-        <rect class="BoundingBox" stroke="none" fill="none" x="10799" y="6131" width="2003" height="1213"/>
-        <path fill="rgb(221,221,221)" stroke="none" d="M 11800,7342 L 10800,7342 10800,6132 12800,6132 12800,7342 11800,7342 Z"/>
-        <path fill="none" stroke="rgb(0,0,0)" d="M 11800,7342 L 10800,7342 10800,6132 12800,6132 12800,7342 11800,7342 Z"/>
-        <text class="SVGTextShape"><tspan class="TextParagraph"><tspan class="TextPosition" x="11126" y="6631"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="400" fill="rgb(0,0,0)" stroke="none" style="white-space: pre">stem_</tspan></tspan><tspan class="TextPosition" x="11166" y="7186"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="400" fill="rgb(0,0,0)" stroke="none" style="white-space: pre">motor</tspan></tspan></tspan></text>
+        <rect class="BoundingBox" stroke="none" fill="none" x="11334" y="6726" width="2003" height="1213"/>
+        <path fill="rgb(221,221,221)" stroke="none" d="M 12335,7937 L 11335,7937 11335,6727 13335,6727 13335,7937 12335,7937 Z"/>
+        <path fill="none" stroke="rgb(0,0,0)" d="M 12335,7937 L 11335,7937 11335,6727 13335,6727 13335,7937 12335,7937 Z"/>
+        <text class="SVGTextShape"><tspan class="TextParagraph"><tspan class="TextPosition" x="11661" y="7226"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="400" fill="rgb(0,0,0)" stroke="none" style="white-space: pre">stem_</tspan></tspan><tspan class="TextPosition" x="11701" y="7781"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="400" fill="rgb(0,0,0)" stroke="none" style="white-space: pre">motor</tspan></tspan></tspan></text>
        </g>
       </g>
       <g class="com.sun.star.drawing.ConnectorShape">
        <g id="id17">
-        <rect class="BoundingBox" stroke="none" fill="none" x="9582" y="7342" width="2388" height="3169"/>
-        <path fill="none" stroke="rgb(42,96,153)" stroke-width="35" stroke-linejoin="round" d="M 9600,10492 C 11067,10492 11719,9553 11794,7674"/>
-        <path fill="rgb(42,96,153)" stroke="none" d="M 11617,7690 L 11800,7342 11969,7698 11617,7690 Z"/>
+        <rect class="BoundingBox" stroke="none" fill="none" x="9582" y="7937" width="2916" height="2574"/>
+        <path fill="none" stroke="rgb(42,96,153)" stroke-width="35" stroke-linejoin="round" d="M 9600,10492 C 11424,10492 12210,9751 12323,8266"/>
+        <path fill="rgb(42,96,153)" stroke="none" d="M 12145,8282 L 12335,7937 12497,8296 12145,8282 Z"/>
        </g>
       </g>
       <g class="com.sun.star.drawing.ConnectorShape">
        <g id="id18">
-        <rect class="BoundingBox" stroke="none" fill="none" x="9582" y="6657" width="1219" height="1354"/>
-        <path fill="none" stroke="rgb(42,96,153)" stroke-width="35" stroke-linejoin="round" d="M 9600,7992 C 10500,7992 10046,7084 10487,6813"/>
-        <path fill="rgb(42,96,153)" stroke="none" d="M 10415,6657 L 10800,6737 10505,6998 10415,6657 Z"/>
+        <rect class="BoundingBox" stroke="none" fill="none" x="9582" y="7177" width="1754" height="834"/>
+        <path fill="none" stroke="rgb(42,96,153)" stroke-width="35" stroke-linejoin="round" d="M 9600,7992 C 10902,7992 10185,7456 11009,7350"/>
+        <path fill="rgb(42,96,153)" stroke="none" d="M 10973,7178 L 11335,7332 10994,7529 10973,7178 Z"/>
        </g>
       </g>
       <g class="com.sun.star.drawing.ConnectorShape">
        <g id="id19">
-        <rect class="BoundingBox" stroke="none" fill="none" x="9582" y="4924" width="1219" height="1863"/>
-        <path fill="none" stroke="rgb(42,96,153)" stroke-width="35" stroke-linejoin="round" d="M 9600,4942 C 10500,4942 10039,6267 10501,6640"/>
-        <path fill="rgb(42,96,153)" stroke="none" d="M 10527,6454 L 10800,6737 10409,6786 10527,6454 Z"/>
+        <rect class="BoundingBox" stroke="none" fill="none" x="9582" y="4924" width="1754" height="2511"/>
+        <path fill="none" stroke="rgb(42,96,153)" stroke-width="35" stroke-linejoin="round" d="M 9600,4942 C 10902,4942 10178,6905 11023,7273"/>
+        <path fill="rgb(42,96,153)" stroke="none" d="M 11025,7089 L 11335,7332 10955,7434 11025,7089 Z"/>
        </g>
       </g>
       <g class="com.sun.star.drawing.ConnectorShape">
        <g id="id20">
-        <rect class="BoundingBox" stroke="none" fill="none" x="9582" y="1874" width="2391" height="4259"/>
-        <path fill="none" stroke="rgb(42,96,153)" stroke-width="35" stroke-linejoin="round" d="M 9600,1892 C 11067,1892 11740,3194 11796,5799"/>
-        <path fill="rgb(42,96,153)" stroke="none" d="M 11972,5778 L 11800,6132 11620,5782 11972,5778 Z"/>
+        <rect class="BoundingBox" stroke="none" fill="none" x="5167" y="1874" width="4825" height="3117"/>
+        <path fill="none" stroke="rgb(42,96,153)" stroke-width="35" stroke-linejoin="round" d="M 9600,1892 C 10351,1892 10101,3810 7600,3810 5099,3810 5012,4572 5299,4845"/>
+        <path fill="rgb(42,96,153)" stroke="none" d="M 5327,4658 L 5600,4942 5209,4990 5327,4658 Z"/>
        </g>
       </g>
       <g class="com.sun.star.drawing.CustomShape">
@@ -1030,10 +1030,10 @@
       </g>
       <g class="com.sun.star.drawing.CustomShape">
        <g id="id22">
-        <rect class="BoundingBox" stroke="none" fill="none" x="13773" y="5496" width="4090" height="1403"/>
-        <path fill="rgb(221,221,221)" stroke="none" d="M 15818,6897 L 13774,6897 13774,5497 17861,5497 17861,6897 15818,6897 Z"/>
-        <path fill="none" stroke="rgb(0,0,0)" d="M 15818,6897 L 13774,6897 13774,5497 17861,5497 17861,6897 15818,6897 Z"/>
-        <text class="SVGTextShape"><tspan class="TextParagraph"><tspan class="TextPosition" x="14111" y="6091"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="400" fill="rgb(0,0,0)" stroke="none" style="white-space: pre">stem_physical_</tspan></tspan><tspan class="TextPosition" x="15144" y="6646"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="400" fill="rgb(0,0,0)" stroke="none" style="white-space: pre">model</tspan></tspan></tspan></text>
+        <rect class="BoundingBox" stroke="none" fill="none" x="14285" y="4744" width="4090" height="1403"/>
+        <path fill="rgb(221,221,221)" stroke="none" d="M 16330,6145 L 14286,6145 14286,4745 18373,4745 18373,6145 16330,6145 Z"/>
+        <path fill="none" stroke="rgb(0,0,0)" d="M 16330,6145 L 14286,6145 14286,4745 18373,4745 18373,6145 16330,6145 Z"/>
+        <text class="SVGTextShape"><tspan class="TextParagraph"><tspan class="TextPosition" x="14623" y="5339"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="400" fill="rgb(0,0,0)" stroke="none" style="white-space: pre">stem_physical_</tspan></tspan><tspan class="TextPosition" x="15656" y="5894"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="400" fill="rgb(0,0,0)" stroke="none" style="white-space: pre">model</tspan></tspan></tspan></text>
        </g>
       </g>
       <g class="com.sun.star.drawing.CustomShape">
@@ -1062,18 +1062,18 @@
       </g>
       <g class="com.sun.star.drawing.CustomShape">
        <g id="id26">
-        <rect class="BoundingBox" stroke="none" fill="none" x="99" y="13141" width="12703" height="1003"/>
-        <path fill="rgb(42,96,153)" stroke="none" d="M 6450,14142 L 100,14142 100,13142 12800,13142 12800,14142 6450,14142 Z"/>
-        <path fill="none" stroke="rgb(0,0,0)" d="M 6450,14142 L 100,14142 100,13142 12800,13142 12800,14142 6450,14142 Z"/>
-        <text class="SVGTextShape"><tspan class="TextParagraph"><tspan class="TextPosition" x="4441" y="13813"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="700" fill="rgb(255,255,255)" stroke="none" style="white-space: pre">Description layer</tspan></tspan></tspan></text>
+        <rect class="BoundingBox" stroke="none" fill="none" x="99" y="13141" width="13873" height="1003"/>
+        <path fill="rgb(42,96,153)" stroke="none" d="M 7035,14142 L 100,14142 100,13142 13970,13142 13970,14142 7035,14142 Z"/>
+        <path fill="none" stroke="rgb(0,0,0)" d="M 7035,14142 L 100,14142 100,13142 13970,13142 13970,14142 7035,14142 Z"/>
+        <text class="SVGTextShape"><tspan class="TextParagraph"><tspan class="TextPosition" x="5026" y="13813"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="700" fill="rgb(255,255,255)" stroke="none" style="white-space: pre">Description layer</tspan></tspan></tspan></text>
        </g>
       </g>
       <g class="com.sun.star.drawing.CustomShape">
        <g id="id27">
-        <rect class="BoundingBox" stroke="none" fill="none" x="12798" y="13141" width="10480" height="1003"/>
-        <path fill="rgb(0,169,51)" stroke="none" d="M 18038,14142 L 12799,14142 12799,13142 23276,13142 23276,14142 18038,14142 Z"/>
-        <path fill="none" stroke="rgb(0,0,0)" d="M 18038,14142 L 12799,14142 12799,13142 23276,13142 23276,14142 18038,14142 Z"/>
-        <text class="SVGTextShape"><tspan class="TextParagraph"><tspan class="TextPosition" x="16676" y="13813"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="700" fill="rgb(255,255,255)" stroke="none" style="white-space: pre">Model layer</tspan></tspan></tspan></text>
+        <rect class="BoundingBox" stroke="none" fill="none" x="13968" y="13141" width="9310" height="1003"/>
+        <path fill="rgb(0,169,51)" stroke="none" d="M 18623,14142 L 13969,14142 13969,13142 23276,13142 23276,14142 18623,14142 Z"/>
+        <path fill="none" stroke="rgb(0,0,0)" d="M 18623,14142 L 13969,14142 13969,13142 23276,13142 23276,14142 18623,14142 Z"/>
+        <text class="SVGTextShape"><tspan class="TextParagraph"><tspan class="TextPosition" x="17261" y="13813"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="700" fill="rgb(255,255,255)" stroke="none" style="white-space: pre">Model layer</tspan></tspan></tspan></text>
        </g>
       </g>
       <g class="com.sun.star.drawing.CustomShape">
@@ -1087,9 +1087,12 @@
       <g class="com.sun.star.drawing.CustomShape">
        <g id="id29">
         <rect class="BoundingBox" stroke="none" fill="none" x="416" y="316" width="4003" height="703"/>
-        <path fill="rgb(221,221,221)" stroke="none" d="M 2417,1017 L 417,1017 417,317 4417,317 4417,1017 2417,1017 Z"/>
-        <path fill="none" stroke="rgb(0,0,0)" d="M 2417,1017 L 417,1017 417,317 4417,317 4417,1017 2417,1017 Z"/>
-        <text class="SVGTextShape"><tspan class="TextParagraph"><tspan class="TextPosition" x="863" y="838"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="400" fill="rgb(0,0,0)" stroke="none" style="white-space: pre">stem_material</tspan></tspan></tspan></text>
+        <a xlink:href="https://crates.io/crates/stem_material">
+         <path fill="rgb(221,221,221)" stroke="none" d="M 2417,1017 L 417,1017 417,317 4417,317 4417,1017 2417,1017 Z"/>
+         <path fill="none" stroke="rgb(0,0,0)" d="M 2417,1017 L 417,1017 417,317 4417,317 4417,1017 2417,1017 Z"/>
+         <text class="SVGTextShape"><tspan class="TextParagraph"><tspan class="TextPosition" x="863" y="838"><tspan id="id43" font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="400" fill="rgb(42,96,153)" stroke="none" class="UrlField" xlink:href="https://crates.io/crates/stem_material"><a xlink:href="https://crates.io/crates/stem_material">stem_material</a></tspan></tspan></tspan></text>
+         <desc class="HyperlinkIdList">id43</desc>
+        </a>
        </g>
       </g>
       <g class="Graphic">
@@ -1103,7 +1106,8 @@
         <rect class="BoundingBox" stroke="none" fill="none" x="1179" y="8671" width="4003" height="703"/>
         <path fill="rgb(221,221,221)" stroke="none" d="M 3180,9372 L 1180,9372 1180,8672 5180,8672 5180,9372 3180,9372 Z"/>
         <path fill="none" stroke="rgb(0,0,0)" d="M 3180,9372 L 1180,9372 1180,8672 5180,8672 5180,9372 3180,9372 Z"/>
-        <text class="SVGTextShape"><tspan class="TextParagraph"><tspan class="TextPosition" x="2051" y="9193"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="400" fill="rgb(0,0,0)" stroke="none" style="white-space: pre">stem_wire</tspan></tspan></tspan></text>
+        <text class="SVGTextShape"><tspan class="TextParagraph"><tspan class="TextPosition" x="2051" y="9193"><tspan id="id44" font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="400" fill="rgb(42,96,153)" stroke="none" class="UrlField" xlink:href="https://crates.io/crates/stem_wire"><a xlink:href="https://crates.io/crates/stem_wire">stem_wire</a></tspan></tspan></tspan></text>
+        <desc class="HyperlinkIdList">id44</desc>
        </g>
       </g>
       <g class="com.sun.star.drawing.ConnectorShape">
@@ -1115,79 +1119,72 @@
       </g>
       <g class="com.sun.star.drawing.ConnectorShape">
        <g id="id33">
-        <rect class="BoundingBox" stroke="none" fill="none" x="4149" y="2919" width="1452" height="2104"/>
-        <path fill="none" stroke="rgb(42,96,153)" stroke-width="35" stroke-linejoin="round" d="M 4167,2937 C 5241,2937 4667,4503 5292,4867"/>
-        <path fill="rgb(42,96,153)" stroke="none" d="M 5305,4681 L 5600,4942 5215,5021 5305,4681 Z"/>
-       </g>
-      </g>
-      <g class="com.sun.star.drawing.ConnectorShape">
-       <g id="id34">
         <rect class="BoundingBox" stroke="none" fill="none" x="4149" y="2919" width="1452" height="5074"/>
         <path fill="none" stroke="rgb(42,96,153)" stroke-width="35" stroke-linejoin="round" d="M 4167,2937 C 5241,2937 4648,7054 5333,7857"/>
         <path fill="rgb(42,96,153)" stroke="none" d="M 5374,7670 L 5600,7992 5207,7979 5374,7670 Z"/>
        </g>
       </g>
       <g class="com.sun.star.drawing.ConnectorShape">
-       <g id="id35">
+       <g id="id34">
         <rect class="BoundingBox" stroke="none" fill="none" x="2399" y="4654" width="954" height="4019"/>
         <path fill="none" stroke="rgb(42,96,153)" stroke-width="35" stroke-linejoin="round" d="M 2417,4672 C 2417,7672 3116,5834 3176,8313"/>
         <path fill="rgb(42,96,153)" stroke="none" d="M 3352,8318 L 3180,8672 3000,8322 3352,8318 Z"/>
        </g>
       </g>
       <g class="com.sun.star.drawing.ConnectorShape">
-       <g id="id36">
+       <g id="id35">
         <rect class="BoundingBox" stroke="none" fill="none" x="3162" y="9354" width="2439" height="1309"/>
         <path fill="none" stroke="rgb(42,96,153)" stroke-width="35" stroke-linejoin="round" d="M 3180,9372 C 3180,10119 3876,10437 5270,10486"/>
         <path fill="rgb(42,96,153)" stroke="none" d="M 5251,10310 L 5600,10492 5245,10662 5251,10310 Z"/>
        </g>
       </g>
-      <g class="com.sun.star.drawing.ConnectorShape">
-       <g id="id37">
-        <rect class="BoundingBox" stroke="none" fill="none" x="12782" y="6097" width="994" height="659"/>
-        <path fill="none" stroke="rgb(0,169,51)" stroke-width="35" stroke-linejoin="round" d="M 12800,6737 C 13530,6737 13192,6397 13457,6256"/>
-        <path fill="rgb(0,169,51)" stroke="none" d="M 13394,6098 L 13775,6197 13467,6442 13394,6098 Z"/>
-       </g>
-      </g>
       <g class="com.sun.star.drawing.CustomShape">
-       <g id="id38">
+       <g id="id36">
         <rect class="BoundingBox" stroke="none" fill="none" x="19262" y="263" width="3599" height="4970"/>
         <path fill="none" stroke="rgb(0,169,51)" stroke-width="106" stroke-linejoin="round" d="M 21061,5179 L 19315,5179 19315,316 22807,316 22807,5179 21061,5179 Z"/>
         <text class="SVGTextShape"><tspan class="TextParagraph"><tspan class="TextPosition" x="20057" y="942"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="400" fill="rgb(0,0,0)" stroke="none" style="white-space: pre">Magnetic </tspan></tspan><tspan class="TextPosition" x="20262" y="1497"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="400" fill="rgb(0,0,0)" stroke="none" style="white-space: pre">models</tspan></tspan></tspan></text>
        </g>
       </g>
-      <g class="com.sun.star.drawing.ConnectorShape">
-       <g id="id39">
-        <rect class="BoundingBox" stroke="none" fill="none" x="17844" y="2705" width="1472" height="3511"/>
-        <path fill="none" stroke="rgb(0,169,51)" stroke-width="35" stroke-linejoin="round" d="M 17862,6197 C 18912,6197 18316,3416 19024,2848"/>
-        <path fill="rgb(0,169,51)" stroke="none" d="M 18924,2705 L 19315,2748 19046,3035 18924,2705 Z"/>
-       </g>
-      </g>
       <g class="com.sun.star.drawing.CustomShape">
-       <g id="id40">
+       <g id="id37">
         <rect class="BoundingBox" stroke="none" fill="none" x="19262" y="5663" width="3599" height="4970"/>
         <path fill="none" stroke="rgb(0,169,51)" stroke-width="106" stroke-linejoin="round" d="M 21061,10579 L 19315,10579 19315,5716 22807,5716 22807,10579 21061,10579 Z"/>
         <text class="SVGTextShape"><tspan class="TextParagraph"><tspan class="TextPosition" x="20152" y="6342"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="400" fill="rgb(0,0,0)" stroke="none" style="white-space: pre">Thermal </tspan></tspan><tspan class="TextPosition" x="20262" y="6897"><tspan font-family="Liberation Sans, sans-serif" font-size="494px" font-weight="400" fill="rgb(0,0,0)" stroke="none" style="white-space: pre">models</tspan></tspan></tspan></text>
        </g>
       </g>
       <g class="com.sun.star.drawing.ConnectorShape">
-       <g id="id41">
-        <rect class="BoundingBox" stroke="none" fill="none" x="17844" y="6179" width="1472" height="2062"/>
-        <path fill="none" stroke="rgb(0,169,51)" stroke-width="35" stroke-linejoin="round" d="M 17862,6197 C 18912,6197 18325,7741 19004,8082"/>
-        <path fill="rgb(0,169,51)" stroke="none" d="M 19012,7897 L 19315,8148 18932,8240 19012,7897 Z"/>
+       <g id="id38">
+        <rect class="BoundingBox" stroke="none" fill="none" x="12317" y="5280" width="1971" height="1466"/>
+        <path fill="none" stroke="rgb(0,169,51)" stroke-width="35" stroke-linejoin="round" d="M 12335,6727 C 12335,5872 12876,5523 13959,5455"/>
+        <path fill="rgb(0,169,51)" stroke="none" d="M 13929,5280 L 14287,5445 13941,5632 13929,5280 Z"/>
        </g>
       </g>
       <g class="com.sun.star.drawing.ConnectorShape">
-       <g id="id42">
+       <g id="id39">
         <rect class="BoundingBox" stroke="none" fill="none" x="22789" y="2566" width="1312" height="354"/>
         <path fill="none" stroke="rgb(201,33,30)" stroke-width="35" stroke-linejoin="round" d="M 22807,2748 C 23816,2748 23333,2744 23764,2742"/>
         <path fill="rgb(201,33,30)" stroke="none" d="M 23748,2566 L 24100,2742 23748,2918 23748,2566 Z"/>
        </g>
       </g>
       <g class="com.sun.star.drawing.ConnectorShape">
-       <g id="id43">
+       <g id="id40">
         <rect class="BoundingBox" stroke="none" fill="none" x="22789" y="2742" width="1312" height="5425"/>
         <path fill="none" stroke="rgb(201,33,30)" stroke-width="35" stroke-linejoin="round" d="M 22807,8148 C 23816,8148 23287,3810 23857,2906"/>
         <path fill="rgb(201,33,30)" stroke="none" d="M 23711,2803 L 24100,2742 23916,3090 23711,2803 Z"/>
+       </g>
+      </g>
+      <g class="com.sun.star.drawing.ConnectorShape">
+       <g id="id41">
+        <rect class="BoundingBox" stroke="none" fill="none" x="16312" y="6127" width="3004" height="2191"/>
+        <path fill="none" stroke="rgb(0,169,51)" stroke-width="35" stroke-linejoin="round" d="M 16330,6145 C 16330,7481 17215,8070 18984,8141"/>
+        <path fill="rgb(0,169,51)" stroke="none" d="M 18967,7965 L 19315,8148 18959,8317 18967,7965 Z"/>
+       </g>
+      </g>
+      <g class="com.sun.star.drawing.ConnectorShape">
+       <g id="id42">
+        <rect class="BoundingBox" stroke="none" fill="none" x="16312" y="2579" width="3004" height="2185"/>
+        <path fill="none" stroke="rgb(0,169,51)" stroke-width="35" stroke-linejoin="round" d="M 16330,4745 C 16330,3413 17215,2826 18984,2755"/>
+        <path fill="rgb(0,169,51)" stroke="none" d="M 18959,2579 L 19315,2748 18967,2931 18959,2579 Z"/>
        </g>
       </g>
      </g>
