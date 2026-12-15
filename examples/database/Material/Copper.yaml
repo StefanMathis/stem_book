@@ -1,0 +1,14 @@
+# Adapted from stem_test_database (MIT).
+Material:
+  name: Copper
+  relative_permeability: 0.9999904
+  remanence: 0.0 T
+  mass_density: 8920 kg/m^3
+  electrical_resistivity:
+    FirstOrderTaylor:
+      base_value: 1 / 56 m/MS
+      expansion_point: 20.0 °C
+      slope: 0.393 % / K
+  intrinsic_coercivity: 0.0 A/m
+  heat_capacity: 385 J/kg/K
+  thermal_conductivity: 400 W/m/K

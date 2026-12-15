@@ -1,129 +1,137 @@
 # Serialization and deserialization
 
-In stem, motors, their components and whole self-contained simulation models can
-be serialized and deserialized using the [serde](https://serde.rs/) ecosystem.
-For example, this allows defining a material programmatically, storing its
-serialized representation somewhere and using it at a later point in time
-for a motor. Similarily, it is also possible to write a file (e.g. a .yaml-file)
-describing a motor or simulation model and then use it in a program
-based on stem. The flexibility granted by serde allows using a huge variety of
-different formats such as JSON, YAML, TOML, Pickle, CSV, Postcard, BSON and so
-on. Within this book and the crates of stem, the .yaml-format is used throughout
-the examples. 
+Once the [machine description](machine_description.md) works in Rust, you
+can save it, load it in another program or edit its inputs without
+recompiling. We will first save the FLS-364 V1 as a self-contained YAML
+document and then load a database version that shares its material
+definitions with other machines.
 
-At the end of this page, there is a complete [yaml-example](#motor-yaml-example)
-for a motor showcasing the features described in the following sections. The
-[stem test database](https://github.com/StefanMathis/stem_test_database)
-contains various examples for materials and motors as well.
+[`stem_machine`][stem-machine] provides serialization and deserialization
+through its `serde` feature. [Serde][serde] supplies the Rust interfaces;
+this chapter uses [`serde_yaml`][serde-yaml] to read and write YAML.
 
-## Distributed storage in a database using serde_mosaic
+## Save and reload a machine
 
-## Units
-
-### Serialization
-
-The SI-quantities defined by the [uom](https://crates.io/crates/uom) crate are
-used extensively throughout stem to provide type-safe dimensional analysis. When
-serializing an uom `Quantity` using the `Serialize` implementation provided by
-uom, only the raw value in base units is stored. In practice, this means that
-the serialized representation (in .yaml) of this struct:
-
-```
-my_length = MyLength {length: uom::si::f64::Length::new::<uom::si::length::millimeter>(1.0)};
-```
-... looks like this:
-
-```yaml
-length: 0.001
-```
-
-Sometimes, it might be preferable to serialize the `length` field together with
-its SI units as a string. For this purpose, the
-[dyn_quantity](https://crates.io/crates/dyn_quantity) crate offers the
-[`serialize_quantity`](https://docs.rs/dyn_quantity/latest/dyn_quantity/quantity/serde_impl/fn.serialize_quantity.html)
-function, which is used for all `Quantity` fields throughout stem:
+Start with the `RotMachine` constructed in Rust. The companion example
+serializes it to a YAML string and immediately deserializes that string as a
+`RotMachine`. This is a *round trip*: the representation changes, but the
+machine data should describe the same motor.
 
 ```rust
-#[derive(Serialize)]
-struct LengthWrapper {
-    #[serde(deserialize_with = "serialize_quantity")]
-    length: Length,
-}
+{{#include ../examples/src/persistence.rs:round_trip}}
 ```
 
-When used in conjunction with the
-[`serialize_with_units`](https://docs.rs/dyn_quantity/latest/dyn_quantity/quantity/serde_impl/fn.serialize_with_units.html) wrapper (also from [dyn_quantity](https://crates.io/crates/dyn_quantity)),
-serializing `LengthWrapper` adds the units to the serialized representation:
+Prefer comparing properties of the restored machine to comparing YAML text.
+For example, the test evaluates the same stator phase resistance at **120 °C**
+on both machines. That checks that the winding and its conductor's
+temperature-dependent resistivity survived the round trip.
 
 ```rust
-let length = LengthWrapper {length: Length::new::<millimeter>(1.0)};
-serialize_with_units(||{serde_yaml::to_string(&length)}).expect("serialization succeeds");
+{{#include ../examples/tests/serialization.rs:check_resistance}}
 ```
 
-results in
+To save the YAML and read it back from disk, run these commands from the
+book repository root. The export writes YAML to standard output and status
+messages to standard error, so only the description goes into the file.
 
-```yaml
-length: 0.001 m
+```console
+cargo run --locked --manifest-path examples/Cargo.toml --example serialization > fls_364_v1.yaml
+cargo run --locked --manifest-path examples/Cargo.toml --example serialization -- fls_364_v1.yaml
 ```
 
-If this wrapper is not used, a `Quantity` gets serialized as its raw value
-(matching default uom behaviour). Due to the reduced memory footprint, this
-behaviour is preferable if the serialized representation doesn't need to be
-human-readable.
+The second command reports `FLS-364 V1: geometric air gap 0.600 mm`. It
+opens the file and deserializes it directly, without building the motor in
+Rust first:
 
 ```rust
-let length = LengthWrapper {length: Length::new::<millimeter>(1.0)};
-serde_yaml::to_string(&length);
+{{#include ../examples/src/persistence.rs:read_yaml}}
 ```
 
-results in
+## Units and the YAML representation
+
+The self-contained document starts with `name`, `stator` and `rotor`. Each
+assembly contains a `core` and may contain a `winding`. A field such as the
+core's `air_gap` includes a variant name, `SlottedAirGap` in this example,
+followed by that variant's parameters. The variant tells the deserializer
+which concrete geometry to reconstruct. Here `air_gap` describes the shape
+of a core's air-gap surface; the rotary machine's clearance is calculated
+from the assembled geometry.
+
+The round-trip example uses [`serialize_with_units`][with-units] to emit
+unit strings for fields that support them. The exported
+`stator.core.air_gap_radius` is `0.055 m`. Edit it to `55 mm` and re-run the
+load command: it should report the same geometric air gap. You can also
+write the bare number `0.055`, which this length field interprets in metres.
+With a unit string the deserializer can check the dimension; a bare number
+has no explicit dimension to check. Angle fields such as `slot_angle` can
+likewise distinguish `10 deg` from a bare value in radians.
+
+For a hand-written file, use explicit units where the field supports them.
+The unit parser also accepts expressions: the copper entry below uses
+`1 / 56 m/MS` for the reference resistivity, equivalent to
+`(1 / 56) × 10⁻⁶ Ω·m`. The database files use compact material definitions
+such as `FirstOrderTaylor`; the serializer may write a more detailed
+representation of the same property.
+
+## Reusing materials
+
+An exported file is self-contained: it includes the material data needed
+to reconstruct the machine. In a collection of machine descriptions,
+repeating the copper or electrical-steel data in every file makes updates
+harder. A [`serde_mosaic`][serde-mosaic] database stores those entries
+separately and resolves references by name when it loads a machine.
+
+In the database's FLS-364 V1, the winding's `conductor_material` contains
+only `name: Copper`. The actual definition is in `Material/Copper.yaml`.
+The reference temperature and the relative slope in this file set the same
+temperature dependence used by the Rust example.
 
 ```yaml
-length: 0.001
+{{#include ../examples/database/Material/Copper.yaml}}
 ```
 
-### Deserialization
+Pass the database root (`examples/database` when running from the repository
+root) to the database manager. `read` takes the entry name, `FLS-364 V1`,
+and uses the expected `RotMachine` type to locate and read the machine:
 
-After serializing a quantity together with its units using the aforementioned
-mechanism, it must of course be possible to deserialize the resulting string
-back into a `Quantity`. Similarily, when e.g. writing the serialized
-representation of a motor by hand, it might be preferable to write the full
-quantity instead to increase maintainability.
-
-For this reasons, everytime a quantity gets deserialized in stem, the
-[`deserialize_quantity`](https://docs.rs/dyn_quantity/latest/dyn_quantity/quantity/serde_impl/fn.deserialize_quantity.html)
-function is involved. It is a fully-fledged SI unit parser for strings, which
-allows to write the .yaml-file of the example above as:
-
-```yaml
-length: 1 mm
-```
-
-The corresponding struct definition looks like this:
 ```rust
-#[derive(Deserialize)]
-struct LengthWrapper {
-    #[serde(deserialize_with = "deserialize_quantity")]
-    length: Length,
-}
+{{#include ../examples/src/persistence.rs:read_database}}
 ```
-
-`deserialize_quantity` also allows for simple mathematical operations during
-parsing, which can be useful to cleanly express a physical quantity as a term:
-
-```yaml
-vacuum_permeability: 4 pi 10^(-7) H/m
-```
-
-When deserializing a field annotated with `deserialize_quantity`, it is checked
-if the dimensions given in the string match that of the quantity. If they don't,
-the deserialization fails and an error pointing out the issue is returned.
-
-Of course, it is still possible to use the "raw" representation from the initial
-example when manually writing a file. In this case, no dimensional checks are
-applied.
 
 <a id="motor-yaml-example"></a>
-## Example of a motor described in .yaml
 
-TODO: Copy-paste content of https://github.com/StefanMathis/stem_test_database/blob/main/src/RotMotor/FLS-364%20V1.yaml once "stem_motor" has been published.
+The [complete database entry][database-machine] is stored as
+`RotMachine/FLS-364 V1.yaml`. It starts with a `RotMachine` key, unlike the
+self-contained document, and its named materials must be resolved by the
+database manager. The [database][database] includes electrical-steel
+permeability data and additional magnetic and thermal properties beyond the
+simpler Rust example. Those extra properties are available for calculations
+that need them; the two files still describe the same machine geometry.
+
+## Validation and troubleshooting
+
+Valid YAML is only the first requirement. When a file fails to load, check
+the input at three levels:
+
+1. **Fields and units.** Check that required fields are present and that each
+   unit matches its physical quantity. The example below deliberately puts
+   kilograms in a length field.
+2. **Component variants and references.** Check the spelling of tags such
+   as `SlottedAirGap`. In a database entry, check that the referenced
+   material exists under the name given in the machine file.
+3. **Construction.** Deserialization applies the same checks as construction
+   in Rust. For example, setting the rotor's air-gap radius to `55 mm` would
+   match the stator radius and leave zero clearance, so the machine is rejected
+   even though both lengths are valid.
+
+```rust
+{{#include ../examples/tests/serialization.rs:wrong_dimensions}}
+```
+
+[stem-machine]: https://docs.rs/stem_machine/0.1.1/stem_machine/#serialization-and-deserialization
+[serde]: https://serde.rs/
+[serde-yaml]: https://crates.io/crates/serde_yaml
+[with-units]: https://docs.rs/dyn_quantity/0.6.2/dyn_quantity/quantity/serde_impl/fn.serialize_with_units.html
+[serde-mosaic]: https://crates.io/crates/serde_mosaic
+[database]: https://github.com/StefanMathis/stem_book/tree/main/examples/database
+[database-machine]: https://github.com/StefanMathis/stem_book/blob/main/examples/database/RotMachine/FLS-364%20V1.yaml

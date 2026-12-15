@@ -1,0 +1,20 @@
+# Adapted from stem_test_database (MIT); Hitachi Metals NMF series brochure, 2014.
+Material:
+  name: NMF-12J 430mT
+  relative_permeability: 1.05
+  remanence:
+    FirstOrderTaylor:
+      base_value: 0.43 T
+      expansion_point: 20.0 °C
+      slope: -0.1733 % / K
+  iron_losses: 0
+  mass_density: 4950 kg/m^3 # https://www.bomatec.com/wp-content/uploads/2021/12/BMHFa-3227.pdf
+  electrical_resistivity: 1e6 Ohm*m
+  intrinsic_coercivity:
+    FirstOrderTaylor:
+      base_value: 430 kA/m
+      expansion_point: 20.0 °C
+      slope: 0.11 % / K
+  # Thermal data: https://www.bomatec.com/wp-content/uploads/2021/12/BMHFa-3227.pdf
+  heat_capacity: 700 J/kg/K
+  thermal_conductivity: 4 W/m/K

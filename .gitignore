@@ -1,1 +1,3 @@
-book
+/book/
+/examples/target/
+/src/img/generated/

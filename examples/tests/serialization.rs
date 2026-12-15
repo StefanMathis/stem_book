@@ -1,0 +1,69 @@
+use std::{num::NonZeroU16, path::Path};
+
+use approxim::assert_abs_diff_eq;
+use stem_book_examples::{fls_364_v1, persistence};
+use stem_machine::prelude::*;
+
+#[test]
+fn round_trip_the_rust_description() {
+    let motor = fls_364_v1::build().expect("valid machine");
+    let (yaml, restored) = persistence::yaml_round_trip(&motor).expect("machine round trip");
+    assert_eq!(motor.name(), restored.name());
+    assert_eq!(motor.geometric_air_gap(), restored.geometric_air_gap());
+    assert_eq!(motor.effective_air_gap(), restored.effective_air_gap());
+    assert_eq!(motor.mass().eval(&[]), restored.mass().eval(&[]));
+
+    // ANCHOR: check_resistance
+    let phase = NonZeroU16::new(1).unwrap();
+    let hot = ThermodynamicTemperature::new::<degree_celsius>(120.0);
+    let expected = motor.stator().resistance(phase).eval(&[hot.into()]);
+    let actual = restored.stator().resistance(phase).eval(&[hot.into()]);
+    assert_abs_diff_eq!(actual.get::<ohm>(), expected.get::<ohm>(), epsilon = 1e-12);
+    // ANCHOR_END: check_resistance
+
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("fls_364_v1.yaml");
+    let mut edited: serde_yaml::Value = serde_yaml::from_str(&yaml).unwrap();
+    edited["stator"]["core"]["air_gap_radius"] = "55 mm".into();
+    serde_yaml::to_writer(std::fs::File::create(&path).unwrap(), &edited).unwrap();
+    let loaded = persistence::load_yaml(&path).unwrap();
+    assert_eq!(loaded.geometric_air_gap(), restored.geometric_air_gap());
+
+    let bare_yaml = serde_yaml::to_string(&motor).unwrap();
+    let bare: RotMachine = serde_yaml::from_str(&bare_yaml).unwrap();
+    assert_eq!(bare.geometric_air_gap(), restored.geometric_air_gap());
+
+    // ANCHOR: wrong_dimensions
+    let mut invalid: serde_yaml::Value = serde_yaml::from_str(&yaml).unwrap();
+    assert!(invalid["stator"]["core"]["air_gap_radius"].is_string());
+    invalid["stator"]["core"]["air_gap_radius"] = "55 kg".into();
+    assert!(serde_yaml::from_value::<RotMachine>(invalid).is_err());
+    // ANCHOR_END: wrong_dimensions
+
+    let mut closed_gap: serde_yaml::Value = serde_yaml::from_str(&yaml).unwrap();
+    closed_gap["rotor"]["core"]["air_gap_radius"] = "55 mm".into();
+    assert!(serde_yaml::from_value::<RotMachine>(closed_gap).is_err());
+}
+
+#[test]
+fn read_full_materials_from_database() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("database");
+    let motor = persistence::load_from_database(&path).expect("valid database entry");
+    assert_eq!(motor.name(), "FLS-364 V1");
+    assert_abs_diff_eq!(
+        motor.geometric_air_gap().get::<millimeter>(),
+        0.6,
+        epsilon = 1e-12
+    );
+    let temperature = ThermodynamicTemperature::new::<degree_celsius>(120.0);
+    let phase = NonZeroU16::new(1).unwrap();
+    assert_abs_diff_eq!(
+        motor
+            .stator()
+            .resistance(phase)
+            .eval(&[temperature.into()])
+            .get::<ohm>(),
+        1.4148,
+        epsilon = 1e-4
+    );
+}

@@ -1,7 +1,15 @@
 [book]
-title = "stem - Simulation Toolbox for Electric Motors"
+title = "stem - Simulation Toolbox for Electric Machines"
 authors = ["Stefan Mathis"]
 language = "en"
 
 [build]
 build-dir = "book"
+extra-watch-dirs = ["examples/src", "examples/examples", "scripts"]
+
+[preprocessor.check-examples]
+command = "python3 scripts/check_examples.py"
+before = ["links"]
+
+[output.html.redirect]
+"/description_of_electric_motors.html" = "machine_description.html"

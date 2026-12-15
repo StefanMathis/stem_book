@@ -1,0 +1,23 @@
+[package]
+name = "stem_book_examples"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+plot = ["stem_machine/cairo", "dep:cairo_viewport"]
+
+[dependencies]
+stem_machine = { version = "=0.1.1", features = ["serde"] }
+serde_mosaic = { version = "0.3", features = ["serde_yaml"] }
+serde_yaml = "0.8"
+dyn_quantity = { version = "0.6", features = ["serde"] }
+cairo_viewport = { version = "0.3", optional = true }
+
+[dev-dependencies]
+approxim = "0.6"
+tempfile = "3"
+
+[[example]]
+name = "plot"
+required-features = ["plot"]
