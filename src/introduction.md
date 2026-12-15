@@ -26,9 +26,16 @@ workflows like S1 torque characteristc calculation using
 - create interactive GUIs for winding analysis,
 - ... and many more!
 
+TODO: WHY STEM?
+
 The individual crates of the ecosystem are designed to be modular and
 extensible. This makes it easy to define your own custom motor components (e.g.
 custom magnets), magnetic / thermal models or even optimization routines.
+
+Electrical machines are highly configurable, and there is rarely a single implementation that covers every winding topology or modelling assumption. stem therefore does not try to prescribe which windings you may use. Instead, it provides traits, building blocks, and calculation methods that you can combine with your own implementations. Because you're not constrained by the winding models somebody else decided to implement.
+
+
+TODO: WHaT IS THIS
 
 This book is a tutorial / manual for stem, showcasing how to use it, its general
 design philosophy, its components and how to extend it. The API documentation
@@ -36,13 +43,19 @@ of the individual crates can be found on [https://docs.rs/](https://docs.rs/).
 Where appropriate, this book provides links to them. The book assumes knowledge
 of [Rust](https://rust-lang.org/) and [yaml](https://yaml.org/).
 
-As of now, all the features hinted at above exist, but most of the ecosystem is
+As of now, all the mentioned features above exist, but most of the ecosystem is
 not yet uploaded to crates.io due to a lack of documentation (and in practice,
 software without good documentation is hardly usable). Over the following
 months, I strive to fix this one crate at a time and to upload them individually
 to Github and crates.io.
 
 TODO: stem only for radial flux machines
+
+## Structure of this book
+
+Part 1: How to define a motor
+Part 2: How to create magnetic and thermal models for it
+Part 3: How to use these models to simulate the operating behaviour
 
 ## License
 
