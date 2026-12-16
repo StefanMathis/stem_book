@@ -17,8 +17,11 @@ input; the unit in `get` specifies how to express the result. The call to
 the type that `Material` uses for this property whether it varies or stays
 constant.
 
+Append this function to `src/main.rs`, outside the existing `main`.
+
+<!-- tutorial: append -->
 ```rust
-{{#include ../../examples/src/fls_364_v1/materials.rs:steel}}
+{{#include ../../book_examples/src/fls_364_v1.rs:steel}}
 ```
 
 The example sets the name and density of M270-50A. `Material::default()`
@@ -33,8 +36,9 @@ At 20 °C, the copper in this example has resistivity `10⁻⁶/56 Ω·m`.
 Start by storing that reference value as a constant. Evaluating it with
 `eval(&[])` requires no operating inputs.
 
+<!-- tutorial: append -->
 ```rust
-{{#include ../../examples/src/fls_364_v1/materials.rs:constant_copper}}
+{{#include ../../book_examples/src/fls_364_v1.rs:constant_copper}}
 ```
 
 For a comparison between cold and hot windings, replace the constant with a
@@ -51,8 +55,9 @@ return a resistivity. `VarQuantity` gives that function a physically typed
 result and lets the same material interface accept either a constant or a
 function.
 
+<!-- tutorial: append -->
 ```rust
-{{#include ../../examples/src/fls_364_v1/materials.rs:variable_copper}}
+{{#include ../../book_examples/src/fls_364_v1.rs:variable_copper}}
 ```
 
 The `FirstOrderTaylor` coefficient is relative to the reference value:
@@ -68,11 +73,20 @@ The same first-order form applies here with a different reference value
 (0.43 T at 20 °C) and a negative coefficient (`−0.001733 K⁻¹`), so the
 specified remanence decreases as temperature rises.
 
+<!-- tutorial: append -->
 ```rust
-{{#include ../../examples/src/fls_364_v1/materials.rs:ferrite}}
+{{#include ../../book_examples/src/fls_364_v1.rs:ferrite}}
 ```
 
 The [database example](../serialization_and_deserialization.md#reusing-materials)
 has richer descriptions, including tabulated electrical-steel permeability
 and additional magnetic and thermal properties. The component geometry can
 stay the same as you refine its material data.
+
+**Optional experiment:** Replace only `main` with this function and run
+`cargo run` to compare copper resistivity at the two temperatures.
+
+<!-- tutorial: experiment -->
+```rust
+{{#include ../../book_examples/tutorial/experiments.rs:copper_resistivity}}
+```

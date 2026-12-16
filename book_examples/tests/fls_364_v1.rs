@@ -1,12 +1,13 @@
 use std::{num::NonZeroU16, sync::Arc};
 
 use approxim::assert_abs_diff_eq;
-use stem_book_examples::fls_364_v1::{self, cores, materials, windings};
+use book_examples::custom_slot::CustomRotorSlot;
+use book_examples::fls_364_v1::{self, copper, copper_at_20_c, electrical_steel, ferrite};
 use stem_machine::prelude::*;
 
 #[test]
 fn evaluate_materials() {
-    let steel = materials::electrical_steel();
+    let steel = electrical_steel();
     assert_eq!(
         steel
             .mass_density()
@@ -17,15 +18,15 @@ fn evaluate_materials() {
 
     let reference_temperature = ThermodynamicTemperature::new::<degree_celsius>(20.0);
     let hot_temperature = ThermodynamicTemperature::new::<degree_celsius>(120.0);
-    let constant = materials::copper_at_20_c();
-    let copper = materials::copper();
+    let constant = copper_at_20_c();
+    let copper = copper();
     assert_eq!(
         constant.electrical_resistivity().eval(&[]),
         copper
             .electrical_resistivity()
             .eval(&[reference_temperature.into()])
     );
-    let ferrite = materials::ferrite();
+    let ferrite = ferrite();
     assert_abs_diff_eq!(
         ferrite
             .remanence()
@@ -37,20 +38,55 @@ fn evaluate_materials() {
 }
 
 #[test]
+fn custom_rotor_slot_matches_the_drawing_and_the_predefined_slot() {
+    let predefined = fls_364_v1::rotor_slot();
+    let custom = CustomRotorSlot;
+    // Two trapezoids, excluding the rectangular opening.
+    let area = (6.76 + 8.0) * 5.54 / 2.0 + (8.0 + 1.5) * 0.5 / 2.0;
+    assert_abs_diff_eq!(
+        custom.winding_area().get::<square_millimeter>(),
+        area,
+        epsilon = 1e-12
+    );
+
+    let layout = fls_364_v1::rotor_winding(copper()).coil_layout();
+    assert_eq!(layout, CoilLayout::Single);
+    let coefficient = custom.self_inductance_leakage_coefficient(0, &layout);
+    // Integrating the two linear width profiles separately gives 0.330738696.
+    // stem_slot 0.5.2 uses one 16-point rule across the change of slope.
+    assert_abs_diff_eq!(coefficient, 0.330738696, epsilon = 4e-4);
+    assert_abs_diff_eq!(
+        coefficient,
+        predefined.self_inductance_leakage_coefficient(0, &layout),
+        epsilon = 1e-12
+    );
+
+    let reference = fls_364_v1::rotor_core(electrical_steel(), ferrite(), Arc::new(predefined));
+    let alternate = fls_364_v1::rotor_core(electrical_steel(), ferrite(), Arc::new(custom));
+    assert_abs_diff_eq!(
+        alternate.cross_section_area().get::<square_meter>(),
+        reference.cross_section_area().get::<square_meter>(),
+        epsilon = 1e-15
+    );
+    assert_abs_diff_eq!(
+        alternate.mass().eval(&[]).get::<kilogram>(),
+        reference.mass().eval(&[]).get::<kilogram>(),
+        epsilon = 1e-12
+    );
+}
+
+#[test]
 fn rejects_a_winding_with_the_wrong_slot_count() {
-    // ANCHOR: wrong_slot_count
-    let core = cores::stator_core(materials::electrical_steel()); // 36 slots
-    let cage = windings::rotor_winding(materials::copper()); // 28 slots
+    let core = fls_364_v1::stator_core(electrical_steel()); // 36 slots
+    let cage = fls_364_v1::rotor_winding(copper()); // 28 slots
     let result = RotAssembly::new(core, Some(Arc::new(cage)), None, None);
     assert!(result.is_err());
-    // ANCHOR_END: wrong_slot_count
 }
 
 #[test]
 fn evaluate_the_finished_machine() {
     let motor = fls_364_v1::build().expect("valid machine");
 
-    // ANCHOR: check_geometry
     assert_eq!(motor.stator().slots(), 36);
     assert_eq!(motor.rotor().slots(), 28);
     assert_eq!(motor.stator().pole_pairs().get(), 2);
@@ -59,9 +95,7 @@ fn evaluate_the_finished_machine() {
     assert_abs_diff_eq!(gap.get::<millimeter>(), 55.0 - 54.4, epsilon = 1e-12);
     assert_eq!(motor.core_air_gap(), gap);
     assert!(motor.effective_air_gap() > gap);
-    // ANCHOR_END: check_geometry
 
-    // ANCHOR: stator_fill_factors
     let stator = motor.stator();
     assert_abs_diff_eq!(
         stator.slot_fill_factor_conductor_at(0),
@@ -69,7 +103,6 @@ fn evaluate_the_finished_machine() {
         epsilon = 1e-3
     );
     assert_abs_diff_eq!(stator.slot_fill_factor_overall_at(0), 0.574, epsilon = 1e-3);
-    // ANCHOR_END: stator_fill_factors
 
     let phase = NonZeroU16::new(1).unwrap();
     let resistance = stator.resistance(phase);
@@ -111,11 +144,9 @@ fn evaluate_the_finished_machine() {
 #[test]
 fn inspect_a_machine_whose_type_is_known_at_runtime() {
     let motor = fls_364_v1::build().expect("valid machine");
-    // ANCHOR: machine_enum
     let machine: Machine = motor.into();
     let stator: AssemblyRef<'_> = machine.stator();
     assert_eq!(stator.slots(), 36);
-    // ANCHOR_END: machine_enum
 }
 
 #[cfg(feature = "plot")]
@@ -123,12 +154,14 @@ fn inspect_a_machine_whose_type_is_known_at_runtime() {
 fn draw_the_book_figures() {
     let dir = tempfile::tempdir().unwrap();
     let motor = fls_364_v1::build().expect("valid machine");
-    stem_book_examples::visualization::plot_book_figures(&motor, dir.path()).unwrap();
+    book_examples::visualization::plot_book_figures(&motor, dir.path()).unwrap();
 
     for name in [
         "fls_364_v1",
         "stator_slot",
         "rotor_slot",
+        "custom_slot",
+        "slot_leakage",
         "stator_core",
         "rotor_core",
         "stator_assembly",

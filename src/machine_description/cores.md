@@ -28,27 +28,46 @@ winding and magnet cavities empty.
 
 ## Stator core
 
-`SlottedAirGap` repeats the stator profile 36 times around the bore. The
-two pole pairs describe the magnetic periodicity; four pole pitches fit
+`SlottedAirGap` uses the profile from `stator_slot()` in [Slots](slots.md)
+and repeats it 36 times around the bore. The two pole pairs describe the
+magnetic periodicity; four pole pitches fit
 around the circumference, with nine stator slot pitches per pole.
 The stator has no flux barrier.
 
+<!-- tutorial: append -->
 ```rust
-{{#include ../../examples/src/fls_364_v1/cores.rs:stator_core}}
+{{#include ../../book_examples/src/fls_364_v1.rs:stator_core}}
 ```
 
 ## Rotor core
 
-The rotor repeats its own slot profile 28 times around the outside. It
-places the V-shaped flux barrier once per pole, so the four-pole rotor has
-four V-shaped pairs of magnets. Both cores share the same electrical-steel
+The rotor repeats one slot profile 28 times around the outside. It places
+the barrier from `rotor_flux_barrier()` once per pole, so the four-pole
+rotor has four V-shaped pairs of magnets. Both cores share the same electrical-steel
 definition. `RotCoreBuilder` accepts `Box<dyn AirGap>` and an optional
 `Box<dyn FluxBarrier>` so the same core type can combine different
 air-gap contours and barrier geometries.
 
+This time, pass the slot into the function. `SlottedAirGap::new` accepts
+an `Arc<dyn Slot>`, so the caller can choose any profile that implements
+`Slot`. We'll use `Arc::new(rotor_slot())` in the [assembly](assemblies.md).
+
+<!-- tutorial: append -->
 ```rust
-{{#include ../../examples/src/fls_364_v1/cores.rs:rotor_core}}
+{{#include ../../book_examples/src/fls_364_v1.rs:rotor_core}}
 ```
+
+**Optional experiment:** If you defined
+[`CustomRotorSlot`](slots.md#defining-your-own-slot), replace only `main`
+and run `cargo run`. The two calls differ only in the slot argument.
+
+<!-- tutorial: extension_experiment -->
+```rust
+{{#include ../../book_examples/tutorial/experiments.rs:custom_core}}
+```
+
+Both cores have a mass of **5.861 kg**. The same geometry removes the
+same amount of steel at each of the 28 slot positions.
 
 ## Slot pitch and the angular reference
 
@@ -69,3 +88,12 @@ with both conventions in mind.
 `CarterFactorModel::Bin12` selects the slotting correction used when the
 [effective air gap](machine.md#three-air-gap-widths) is calculated. It does
 not change the repeated slot geometry shown here.
+
+**Optional experiment:** Replace only `main` and run `cargo run` to
+inspect the stator core on its own. `slot_pitch()` gives a length along the
+bore, whereas `360° / N` gives the corresponding mechanical angle.
+
+<!-- tutorial: experiment -->
+```rust
+{{#include ../../book_examples/tutorial/experiments.rs:core_mass}}
+```

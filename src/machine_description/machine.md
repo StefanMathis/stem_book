@@ -7,8 +7,12 @@ positive clearance; in the FLS-364 V1 the stator is the outer assembly.
 The rotor and stator must both have two pole pairs in this example.
 Their slot counts, 28 and 36, do not have to agree with each other.
 
+Append `build()` to `src/main.rs`. It calls the `build_assemblies()`
+function from the [previous page](assemblies.md).
+
+<!-- tutorial: append -->
 ```rust
-{{#include ../../examples/src/fls_364_v1/machine.rs:machine}}
+{{#include ../../book_examples/src/fls_364_v1.rs:machine}}
 ```
 
 ## Three air-gap widths
@@ -29,10 +33,6 @@ gap by the Carter factors of the stator and rotor. The correction
 represents the effect of slotting on permeance; it does not alter the
 geometry or the manufacturing clearance.
 
-```rust
-{{#include ../../examples/tests/fls_364_v1.rs:check_geometry}}
-```
-
 ## Evaluate properties
 
 With `MachineExt` and `AssemblyExt` in scope, you can query the whole
@@ -42,8 +42,13 @@ one-based even though the slot fill functions use zero-based slot indices.
 `resistance` returns a `VarQuantity`: supply the winding temperature when
 evaluating it and request the numerical result in ohms.
 
+Replace your current `main` with the finished one below and run `cargo run`.
+Keep the imports, constants and all the construction functions in the same
+file.
+
+<!-- tutorial: main -->
 ```rust
-{{#include ../../examples/examples/fls_364_v1.rs:resistance}}
+{{#include ../../book_examples/examples/fls_364_v1.rs:main}}
 ```
 
 The phase resistance increases from 1.0157 Ω at 20 °C to 1.4148 Ω at
@@ -69,13 +74,16 @@ the dimensions.
 The stator and rotor drawables are already in the same coordinate system.
 Draw both in one viewport to see the gap, the stator winding zones coloured
 by phase, and the relationship between the rotor cage and the interior
-magnets. To regenerate the cross section from the book repository root,
-enable the companion crate's `plot` feature, which enables Cairo support.
+magnets. To regenerate the full set of book figures from the repository
+root, enable the companion crate's `plot` feature and pass an output
+directory:
 
 ```console
-cargo run --locked --manifest-path examples/Cargo.toml --features plot --example plot -- fls_364_v1.svg
+cargo run --locked --manifest-path book_examples/Cargo.toml --features plot --example plot -- figures
 ```
 
-```rust
-{{#include ../../examples/src/visualization.rs:plot}}
-```
+The [plotting example][plot-source] writes `figures/fls_364_v1.svg` using
+one viewport for both streams of drawables. Run the command above in the
+book repository; plotting is separate from the program you built here.
+
+[plot-source]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/src/visualization.rs

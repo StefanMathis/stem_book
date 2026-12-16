@@ -20,8 +20,9 @@ distinguishes opposite conductor directions for the same phase. The
 [assembly plot](assemblies.md) shows the phases in different colours
 and marks the polarity of their winding zones.
 
+<!-- tutorial: append -->
 ```rust
-{{#include ../../examples/src/fls_364_v1/windings.rs:stator_winding}}
+{{#include ../../book_examples/src/fls_364_v1.rs:stator_winding}}
 ```
 
 Each coil has 30 turns made from the five-strand wire. There is one
@@ -40,8 +41,9 @@ described by an axial width of 11 mm and a radial height of 11.2 mm.
 The given pole-pair count matches the rotor core and the stator winding;
 it does not imply that the bars are grouped into separately wired phases.
 
+<!-- tutorial: append -->
 ```rust
-{{#include ../../examples/src/fls_364_v1/windings.rs:rotor_winding}}
+{{#include ../../book_examples/src/fls_364_v1.rs:rotor_winding}}
 ```
 
 With `consider_current_displacement: true`, the resistance and slot leakage
@@ -49,3 +51,12 @@ calculations for the rotor bars can account for the effect of electrical
 frequency on current distribution in the bar. The setting does not change
 the bar cross section. The [assembly](assemblies.md) brings the bar and
 coil definitions together with the geometry of their slots.
+
+**Optional experiment:** Replace only `main` and run `cargo run` to print
+the stator winding table. Passing `true` shows the full table rather than
+only its repeating part.
+
+<!-- tutorial: experiment -->
+```rust
+{{#include ../../book_examples/tutorial/experiments.rs:winding_table}}
+```

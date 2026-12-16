@@ -1,7 +1,7 @@
-use std::{num::NonZeroU16, path::Path};
+use std::{num::NonZeroU16, path::Path, sync::Arc};
 
 use approxim::assert_abs_diff_eq;
-use stem_book_examples::{fls_364_v1, persistence};
+use book_examples::{custom_slot::CustomRotorSlot, fls_364_v1, persistence};
 use stem_machine::prelude::*;
 
 #[test]
@@ -43,6 +43,20 @@ fn round_trip_the_rust_description() {
     let mut closed_gap: serde_yaml::Value = serde_yaml::from_str(&yaml).unwrap();
     closed_gap["rotor"]["core"]["air_gap_radius"] = "55 mm".into();
     assert!(serde_yaml::from_value::<RotMachine>(closed_gap).is_err());
+}
+
+#[test]
+fn restore_a_rotor_core_with_a_custom_slot() {
+    let core = fls_364_v1::rotor_core(
+        fls_364_v1::electrical_steel(),
+        fls_364_v1::ferrite(),
+        Arc::new(CustomRotorSlot),
+    );
+    let yaml = serde_yaml::to_string(&core).unwrap();
+    let restored: RotCore = serde_yaml::from_str(&yaml).unwrap();
+    let slot = restored.slot().expect("slotted rotor");
+    assert_eq!(slot.type_id(), std::any::TypeId::of::<CustomRotorSlot>());
+    assert_eq!(slot.outline(), CustomRotorSlot.outline());
 }
 
 #[test]

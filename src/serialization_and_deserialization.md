@@ -10,6 +10,13 @@ definitions with other machines.
 through its `serde` feature. [Serde][serde] supplies the Rust interfaces;
 this chapter uses [`serde_yaml`][serde-yaml] to read and write YAML.
 
+Run the worked example for this chapter from the book repository. It is
+a separate program with its own imports and dependencies; keep the
+`src/main.rs` you built in the machine description chapter as it is.
+The fragments below show parts of the
+[serialization program][serialization-source] and its
+[persistence helpers][persistence-source].
+
 ## Save and reload a machine
 
 Start with the `RotMachine` constructed in Rust. The companion example
@@ -18,16 +25,18 @@ serializes it to a YAML string and immediately deserializes that string as a
 machine data should describe the same motor.
 
 ```rust
-{{#include ../examples/src/persistence.rs:round_trip}}
+{{#include ../book_examples/src/persistence.rs:round_trip}}
 ```
 
 Prefer comparing properties of the restored machine to comparing YAML text.
 For example, the test evaluates the same stator phase resistance at **120 °C**
 on both machines. That checks that the winding and its conductor's
-temperature-dependent resistivity survived the round trip.
+temperature-dependent resistivity survived the round trip. In this test
+excerpt, `motor` is the original machine and `restored` comes from
+`yaml_round_trip`. The test imports `assert_abs_diff_eq!` from `approxim`.
 
 ```rust
-{{#include ../examples/tests/serialization.rs:check_resistance}}
+{{#include ../book_examples/tests/serialization.rs:check_resistance}}
 ```
 
 To save the YAML and read it back from disk, run these commands from the
@@ -35,8 +44,8 @@ book repository root. The export writes YAML to standard output and status
 messages to standard error, so only the description goes into the file.
 
 ```console
-cargo run --locked --manifest-path examples/Cargo.toml --example serialization > fls_364_v1.yaml
-cargo run --locked --manifest-path examples/Cargo.toml --example serialization -- fls_364_v1.yaml
+cargo run --locked --manifest-path book_examples/Cargo.toml --example serialization > fls_364_v1.yaml
+cargo run --locked --manifest-path book_examples/Cargo.toml --example serialization -- fls_364_v1.yaml
 ```
 
 The second command reports `FLS-364 V1: geometric air gap 0.600 mm`. It
@@ -44,7 +53,7 @@ opens the file and deserializes it directly, without building the motor in
 Rust first:
 
 ```rust
-{{#include ../examples/src/persistence.rs:read_yaml}}
+{{#include ../book_examples/src/persistence.rs:read_yaml}}
 ```
 
 ## Units and the YAML representation
@@ -56,6 +65,14 @@ followed by that variant's parameters. The variant tells the deserializer
 which concrete geometry to reconstruct. Here `air_gap` describes the shape
 of a core's air-gap surface; the rotary machine's clearance is calculated
 from the assembled geometry.
+
+What about the [custom rotor slot](machine_description/slots.md#defining-your-own-slot)?
+With `stem_machine`'s `serde` feature enabled, the [companion example][custom-slot]
+derives `serde::Serialize` and `serde::Deserialize` for `CustomRotorSlot`
+and adds `#[typetag::serde]` to its `impl Slot` block. This registers the
+type so the reader can reconstruct it behind `Arc<dyn Slot>`. The dimensions
+are fixed in Rust, so the YAML identifies the type but contains no point
+coordinates. The program reading the file must include that implementation.
 
 The round-trip example uses [`serialize_with_units`][with-units] to emit
 unit strings for fields that support them. The exported
@@ -87,15 +104,15 @@ The reference temperature and the relative slope in this file set the same
 temperature dependence used by the Rust example.
 
 ```yaml
-{{#include ../examples/database/Material/Copper.yaml}}
+{{#include ../book_examples/database/Material/Copper.yaml}}
 ```
 
-Pass the database root (`examples/database` when running from the repository
+Pass the database root (`book_examples/database` when running from the repository
 root) to the database manager. `read` takes the entry name, `FLS-364 V1`,
 and uses the expected `RotMachine` type to locate and read the machine:
 
 ```rust
-{{#include ../examples/src/persistence.rs:read_database}}
+{{#include ../book_examples/src/persistence.rs:read_database}}
 ```
 
 <a id="motor-yaml-example"></a>
@@ -125,7 +142,7 @@ the input at three levels:
    even though both lengths are valid.
 
 ```rust
-{{#include ../examples/tests/serialization.rs:wrong_dimensions}}
+{{#include ../book_examples/tests/serialization.rs:wrong_dimensions}}
 ```
 
 [stem-machine]: https://docs.rs/stem_machine/0.1.1/stem_machine/#serialization-and-deserialization
@@ -133,5 +150,8 @@ the input at three levels:
 [serde-yaml]: https://crates.io/crates/serde_yaml
 [with-units]: https://docs.rs/dyn_quantity/0.6.2/dyn_quantity/quantity/serde_impl/fn.serialize_with_units.html
 [serde-mosaic]: https://crates.io/crates/serde_mosaic
-[database]: https://github.com/StefanMathis/stem_book/tree/main/examples/database
-[database-machine]: https://github.com/StefanMathis/stem_book/blob/main/examples/database/RotMachine/FLS-364%20V1.yaml
+[database]: https://github.com/StefanMathis/stem_book/tree/main/book_examples/database
+[database-machine]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/database/RotMachine/FLS-364%20V1.yaml
+[serialization-source]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/examples/serialization.rs
+[persistence-source]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/src/persistence.rs
+[custom-slot]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/src/custom_slot.rs

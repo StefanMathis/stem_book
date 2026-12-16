@@ -34,8 +34,12 @@ can hold either one. `MachineExt` exposes common queries such as `stator`;
 the returned `AssemblyRef` borrows either kind of assembly, and `AssemblyExt`
 lets you inspect it without first matching on the geometry.
 
+**Optional experiment:** Replace only `main` to query the FLS-364 V1
+through this interface. `cargo run` reports the same 36 stator slots.
+
+<!-- tutorial: experiment -->
 ```rust
-{{#include ../../examples/tests/fls_364_v1.rs:machine_enum}}
+{{#include ../../book_examples/tutorial/experiments.rs:machine_enum}}
 ```
 
 Keep the concrete type or match the enum when you need a geometry-specific

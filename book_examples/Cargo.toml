@@ -1,5 +1,5 @@
 [package]
-name = "stem_book_examples"
+name = "book_examples"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -9,6 +9,8 @@ plot = ["stem_machine/cairo", "dep:cairo_viewport"]
 
 [dependencies]
 stem_machine = { version = "=0.1.1", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+typetag = "0.2"
 serde_mosaic = { version = "0.3", features = ["serde_yaml"] }
 serde_yaml = "0.8"
 dyn_quantity = { version = "0.6", features = ["serde"] }

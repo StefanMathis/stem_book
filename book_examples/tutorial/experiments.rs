@@ -1,0 +1,139 @@
+//! Optional replacements for the tutorial's `main`. The book build runs
+//! each replacement with the cumulative construction code for its page.
+
+use book_examples::{custom_slot::CustomRotorSlot, fls_364_v1::*};
+use stem_machine::prelude::*;
+
+mod material {
+    use super::*;
+
+    // ANCHOR: copper_resistivity
+    fn main() {
+        let copper = copper();
+        for celsius in [20.0, 120.0] {
+            let temperature = ThermodynamicTemperature::new::<degree_celsius>(celsius);
+            let resistivity = copper
+                .electrical_resistivity()
+                .eval(&[temperature.into()])
+                .get::<ohm_meter>();
+            println!("Copper resistivity at {celsius} °C: {resistivity:.4e} Ω·m");
+        }
+    }
+    // ANCHOR_END: copper_resistivity
+}
+
+mod slots {
+    use super::*;
+
+    // ANCHOR: slot_area
+    fn main() {
+        let slot = stator_slot();
+        let area = slot.area().get::<square_millimeter>();
+        let winding_area = slot.winding_area().get::<square_millimeter>();
+        println!("Stator slot: {area:.2} mm², of which {winding_area:.2} mm² is winding area");
+    }
+    // ANCHOR_END: slot_area
+}
+
+mod custom_slot {
+    use super::*;
+
+    // ANCHOR: slot_leakage
+    fn main() {
+        let predefined = rotor_slot();
+        let custom = CustomRotorSlot;
+        let layout = CoilLayout::Single;
+
+        println!(
+            "Predefined slot: {:.6}",
+            predefined.self_inductance_leakage_coefficient(0, &layout)
+        );
+        println!(
+            "Custom slot:     {:.6}",
+            custom.self_inductance_leakage_coefficient(0, &layout)
+        );
+    }
+    // ANCHOR_END: slot_leakage
+}
+
+mod custom_core {
+    use super::*;
+    use std::sync::Arc;
+
+    // ANCHOR: custom_core
+    fn main() {
+        let predefined = rotor_core(electrical_steel(), ferrite(), Arc::new(rotor_slot()));
+        let custom = rotor_core(electrical_steel(), ferrite(), Arc::new(CustomRotorSlot));
+
+        for core in [predefined, custom] {
+            let mass = core.mass().eval(&[]).get::<kilogram>();
+            println!("Rotor core mass: {mass:.3} kg");
+        }
+    }
+    // ANCHOR_END: custom_core
+}
+
+mod cores {
+    use super::*;
+
+    // ANCHOR: core_mass
+    fn main() {
+        let core = stator_core(electrical_steel());
+        let mass = core.mass().eval(&[]).get::<kilogram>();
+        let pitch = core.slot_pitch().get::<millimeter>();
+        println!("Stator core mass: {mass:.3} kg");
+        println!("Stator slot pitch along the bore: {pitch:.2} mm");
+    }
+    // ANCHOR_END: core_mass
+}
+
+mod wires {
+    use super::*;
+
+    // ANCHOR: bar_area
+    fn main() {
+        let bar = rotor_bar(copper());
+        let conductor_area = bar.conductor_area().get::<square_millimeter>();
+        let overall_area = bar.overall_area().get::<square_millimeter>();
+        println!("Rotor bar: {conductor_area:.2} mm² of copper, {overall_area:.2} mm² overall");
+    }
+    // ANCHOR_END: bar_area
+}
+
+mod windings {
+    use super::*;
+
+    // ANCHOR: winding_table
+    fn main() {
+        let winding = stator_winding(copper());
+        println!("{}", winding.winding_table(true));
+    }
+    // ANCHOR_END: winding_table
+}
+
+mod assemblies {
+    use super::*;
+
+    // ANCHOR: slot_fill
+    fn main() -> Result<(), stem_machine::error::Error> {
+        let (stator, _) = build_assemblies()?;
+        let conductor = 100.0 * stator.slot_fill_factor_conductor_at(0);
+        let overall = 100.0 * stator.slot_fill_factor_overall_at(0);
+        println!("Conductor fill: {conductor:.1}%; overall fill: {overall:.1}%");
+        Ok(())
+    }
+    // ANCHOR_END: slot_fill
+}
+
+mod configurations {
+    use super::*;
+
+    // ANCHOR: machine_enum
+    fn main() -> Result<(), stem_machine::error::Error> {
+        let machine: Machine = build()?.into();
+        let stator: AssemblyRef<'_> = machine.stator();
+        println!("Stator slots: {}", stator.slots());
+        Ok(())
+    }
+    // ANCHOR_END: machine_enum
+}

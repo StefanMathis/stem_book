@@ -20,8 +20,9 @@ insulated strand areas separately. The former is relevant to resistance;
 the latter is used in the overall [slot fill factor](assemblies.md#inspect-slot-fill).
 It does not describe the exact packing of the strands in the slot.
 
+<!-- tutorial: append -->
 ```rust
-{{#include ../../examples/src/fls_364_v1/wires.rs:stator_wire}}
+{{#include ../../book_examples/src/fls_364_v1.rs:stator_wire}}
 ```
 
 The five strands conduct in parallel **within each turn**. This is
@@ -36,6 +37,16 @@ insulation thickness is zero, so the overall and conductor areas are both
 and the geometry of the end rings are accounted for when the cage is
 combined with its core.
 
+<!-- tutorial: append -->
 ```rust
-{{#include ../../examples/src/fls_364_v1/wires.rs:rotor_bar}}
+{{#include ../../book_examples/src/fls_364_v1.rs:rotor_bar}}
+```
+
+**Optional experiment:** Replace only `main` and run `cargo run` to
+calculate the two bar areas. There is no insulation on the bar, so both
+values are 36.85 mm².
+
+<!-- tutorial: experiment -->
+```rust
+{{#include ../../book_examples/tutorial/experiments.rs:bar_area}}
 ```

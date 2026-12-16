@@ -14,8 +14,9 @@ sections near the V; `leakage_path_width` describes the iron path between
 the sides of the V and the air gap. These dimensions describe the rotor
 cross section independently of how a magnetic model uses it.
 
+<!-- tutorial: append -->
 ```rust
-{{#include ../../examples/src/fls_364_v1/flux_barriers.rs:rotor_flux_barrier}}
+{{#include ../../book_examples/src/fls_364_v1.rs:rotor_flux_barrier}}
 ```
 
 `Some(ferrite)` supplies the [magnet material](materials.md#ferrite-density-and-remanence).

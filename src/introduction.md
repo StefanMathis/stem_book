@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="img/generated/stem-book.svg" alt="stem" width="304">
+</p>
+
 # Introduction
 
 stem is a **S**imulation **T**oolbox for **E**lectric **M**achines written in

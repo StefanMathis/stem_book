@@ -1,0 +1,268 @@
+//! FLS-364 V1 geometry and winding data adapted from the `stem_machine` example.
+//! See Stefan Mathis, *Permanentmagneterregte Line-Start-Antriebe in Ferrittechnik*,
+//! 2019, <https://kluedo.ub.rptu.de/frontdoor/index/index/docId/8192>.
+
+// ANCHOR: setup
+use std::{f64::consts::FRAC_PI_2, num::NonZeroU16, sync::Arc};
+
+use stem_machine::prelude::*;
+
+const POLE_PAIRS: NonZeroU16 = NonZeroU16::new(2).unwrap();
+const STATOR_SLOTS: NonZeroU16 = NonZeroU16::new(36).unwrap();
+const ROTOR_SLOTS: NonZeroU16 = NonZeroU16::new(28).unwrap();
+// ANCHOR_END: setup
+
+// ANCHOR: steel
+pub fn electrical_steel() -> Arc<Material> {
+    let mut steel = Material::default();
+    steel.set_name("M270-50A".into());
+    steel.set_mass_density(MassDensity::new::<kilogram_per_cubic_meter>(7650.0).into());
+    Arc::new(steel)
+}
+// ANCHOR_END: steel
+
+// ANCHOR: constant_copper
+pub fn copper_at_20_c() -> Material {
+    let mut copper = Material::default();
+    copper.set_name("Copper".into());
+    copper.set_mass_density(MassDensity::new::<kilogram_per_cubic_meter>(8920.0).into());
+    let resistivity = ElectricalResistivity::new::<ohm_meter>(1e-6 / 56.0);
+    copper.set_electrical_resistivity(resistivity.into());
+    copper
+}
+// ANCHOR_END: constant_copper
+
+// ANCHOR: variable_copper
+pub fn copper() -> Arc<Material> {
+    let mut copper = copper_at_20_c();
+    let reference = copper.electrical_resistivity().eval(&[]);
+    let reference_temperature = ThermodynamicTemperature::new::<degree_celsius>(20.0);
+    let temperature_interval = DynQuantity::new(1.0, PredefUnit::Temperature);
+    let coefficient = DynQuantity::new(0.00393, PredefUnit::None) / temperature_interval;
+    let resistivity =
+        unary::FirstOrderTaylor::new(reference.into(), coefficient, reference_temperature.into())
+            .expect("valid resistivity law");
+    copper.set_electrical_resistivity(VarQuantity::new(resistivity).expect("resistivity units"));
+    Arc::new(copper)
+}
+// ANCHOR_END: variable_copper
+
+// ANCHOR: ferrite
+pub fn ferrite() -> Arc<Material> {
+    let mut ferrite = Material::default();
+    ferrite.set_name("NMF-12J 430mT".into());
+    ferrite.set_mass_density(MassDensity::new::<kilogram_per_cubic_meter>(4950.0).into());
+    let reference = MagneticFluxDensity::new::<tesla>(0.43);
+    let reference_temperature = ThermodynamicTemperature::new::<degree_celsius>(20.0);
+    let temperature_interval = DynQuantity::new(1.0, PredefUnit::Temperature);
+    let coefficient = DynQuantity::new(-0.001733, PredefUnit::None) / temperature_interval;
+    let remanence =
+        unary::FirstOrderTaylor::new(reference.into(), coefficient, reference_temperature.into())
+            .expect("valid remanence law");
+    ferrite.set_remanence(VarQuantity::new(remanence).expect("flux density units"));
+    Arc::new(ferrite)
+}
+// ANCHOR_END: ferrite
+
+// ANCHOR: stator_slot
+pub fn stator_slot() -> SemiTrapezoidSlot {
+    let mm = Length::new::<millimeter>;
+    SemiTrapezoidWithoutSlopesBuilder {
+        opening_width: mm(2.0),
+        opening_height: mm(0.75),
+        consider_tooth_tip_leakage: true,
+        top_radius: mm(1.0),
+        opening_radius: mm(0.0),
+        bottom_radius: mm(0.5),
+        bottom_width: mm(9.21),
+        height: mm(17.75),
+        slot_angle: 10.0_f64.to_radians(),
+    }
+    .try_into()
+    .expect("valid stator slot")
+}
+// ANCHOR_END: stator_slot
+
+// ANCHOR: rotor_slot
+pub fn rotor_slot() -> SemiTrapezoidSlot {
+    let mm = Length::new::<millimeter>;
+    SemiTrapezoidWidthsAndHeightsBuilder {
+        opening_width: mm(1.5),
+        opening_height: mm(0.75),
+        consider_tooth_tip_leakage: true,
+        top_radius: mm(0.0),
+        opening_radius: mm(0.0),
+        bottom_radius: mm(0.0),
+        bottom_width: mm(6.76),
+        top_width: mm(1.5),
+        bottom_side_radius: mm(0.0),
+        top_side_radius: mm(0.0),
+        top_side_width: mm(8.0),
+        bottom_side_width: mm(6.76),
+        bottom_height: mm(0.0),
+        side_height: mm(5.54),
+        top_height: mm(0.5),
+    }
+    .try_into()
+    .expect("valid rotor slot")
+}
+// ANCHOR_END: rotor_slot
+
+// ANCHOR: rotor_flux_barrier
+pub fn rotor_flux_barrier(ferrite: Arc<Material>) -> V1rFluxBarrier {
+    let mm = Length::new::<millimeter>;
+    V1rFluxBarrier {
+        yoke_distance: mm(4.5),
+        relief_path_air_gap_width: mm(3.5),
+        relief_path_length: mm(1.33),
+        relief_path_width: mm(4.0),
+        opening_angle: FRAC_PI_2,
+        magnet_space_width: mm(10.0),
+        magnet_space_height: mm(20.0),
+        glue_gap: mm(0.2),
+        leakage_path_width: mm(1.0),
+        magnet_material: Some(ferrite),
+        cache: None,
+    }
+}
+// ANCHOR_END: rotor_flux_barrier
+
+// ANCHOR: stator_core
+pub fn stator_core(steel: Arc<Material>) -> RotCore {
+    let mm = Length::new::<millimeter>;
+    RotCore::new(RotCoreBuilder {
+        air_gap_radius: mm(55.0),
+        yoke_radius: mm(85.0),
+        axial_length: mm(165.0),
+        axial_coil_overhang: mm(0.0),
+        skew_angle: 0.0,
+        iron_fill_factor: 0.95,
+        material: steel,
+        pole_pairs: POLE_PAIRS,
+        air_gap: Box::new(SlottedAirGap::new(
+            STATOR_SLOTS,
+            false,
+            CarterFactorModel::Bin12,
+            Arc::new(stator_slot()),
+        )),
+        flux_barrier: None,
+    })
+    .expect("valid stator core")
+}
+// ANCHOR_END: stator_core
+
+// ANCHOR: rotor_core
+pub fn rotor_core(steel: Arc<Material>, ferrite: Arc<Material>, slot: Arc<dyn Slot>) -> RotCore {
+    let mm = Length::new::<millimeter>;
+    RotCore::new(RotCoreBuilder {
+        air_gap_radius: mm(54.4),
+        yoke_radius: mm(19.0),
+        axial_length: mm(165.0),
+        axial_coil_overhang: mm(0.0),
+        skew_angle: 0.0,
+        iron_fill_factor: 0.95,
+        material: steel,
+        pole_pairs: POLE_PAIRS,
+        air_gap: Box::new(SlottedAirGap::new(
+            ROTOR_SLOTS,
+            false,
+            CarterFactorModel::Bin12,
+            slot,
+        )),
+        flux_barrier: Some(Box::new(rotor_flux_barrier(ferrite))),
+    })
+    .expect("valid rotor core")
+}
+// ANCHOR_END: rotor_core
+
+// ANCHOR: stator_wire
+pub fn stator_wire(copper: Arc<Material>) -> StrandedWire {
+    let mm = Length::new::<millimeter>;
+    let group = |diameter, insulation, count: usize| WireGroup {
+        wire: Arc::new(
+            RoundWire::new(Arc::clone(&copper), mm(diameter), mm(0.0), mm(insulation))
+                .expect("valid round wire"),
+        ),
+        num_wires: count.try_into().expect("nonzero strand count"),
+    };
+    let groups = vec![group(0.67, 0.05025, 2), group(0.71, 0.05325, 3)];
+    StrandedWire::new(groups).expect("valid stranded wire")
+}
+// ANCHOR_END: stator_wire
+
+// ANCHOR: rotor_bar
+pub fn rotor_bar(copper: Arc<Material>) -> RectangularWire {
+    let mm = Length::new::<millimeter>;
+    RectangularWire::new(copper, mm(5.5), mm(6.7), mm(0.0)).expect("valid rotor bar")
+}
+// ANCHOR_END: rotor_bar
+
+// ANCHOR: stator_winding
+pub fn stator_winding(copper: Arc<Material>) -> DistributedWinding {
+    DistributedWinding::new(DistributedBuilder {
+        slots: STATOR_SLOTS,
+        pole_pairs: POLE_PAIRS,
+        phases: NonZeroU16::new(3).unwrap(),
+        layers: NonZeroU16::MIN,
+        winding_table_constructor: WindingTableConstructor::Tingley,
+        turns_per_coil: 30.try_into().unwrap(),
+        parallel_paths: NonZeroU16::MIN,
+        connection: Connection::Star,
+        end_winding_leakage_coefficient: 0.25,
+        wire: Arc::new(stator_wire(copper)),
+        end_winding_half_turn_length_override: None,
+        coil_throw_reduction: 0,
+        zone_shift: 0,
+        concentric_coils: false,
+    })
+    .expect("valid distributed winding")
+}
+// ANCHOR_END: stator_winding
+
+// ANCHOR: rotor_winding
+pub fn rotor_winding(copper: Arc<Material>) -> SquirrelCageWinding {
+    let mm = Length::new::<millimeter>;
+    SquirrelCageWinding::new(SquirrelCageBuilder {
+        slots: ROTOR_SLOTS,
+        pole_pairs: POLE_PAIRS,
+        end_winding_leakage_coefficient: 0.35,
+        wire: Arc::new(rotor_bar(copper)),
+        end_ring_width: mm(11.0),
+        end_ring_height: mm(11.2),
+        consider_current_displacement: true,
+    })
+    .expect("valid cage winding")
+}
+// ANCHOR_END: rotor_winding
+
+// ANCHOR: assemblies
+pub fn build_assemblies() -> Result<(RotAssembly, RotAssembly), stem_machine::error::Error> {
+    let steel = electrical_steel();
+    let copper = copper();
+    let stator_core = stator_core(Arc::clone(&steel));
+    let rotor_core = rotor_core(steel, ferrite(), Arc::new(rotor_slot()));
+    let stator_winding = stator_winding(Arc::clone(&copper));
+    let rotor_winding = rotor_winding(copper);
+
+    let stator = RotAssembly::new(
+        stator_core,
+        Some(Arc::new(stator_winding)),
+        None, // No surface magnets
+        None, // No sleeve
+    )?;
+    let rotor = RotAssembly::new(
+        rotor_core,
+        Some(Arc::new(rotor_winding)),
+        None, // The interior magnets are part of the rotor core
+        None,
+    )?;
+    Ok((stator, rotor))
+}
+// ANCHOR_END: assemblies
+
+// ANCHOR: machine
+pub fn build() -> Result<RotMachine, stem_machine::error::Error> {
+    let (stator, rotor) = build_assemblies()?;
+    RotMachine::new("FLS-364 V1".into(), stator, rotor)
+}
+// ANCHOR_END: machine

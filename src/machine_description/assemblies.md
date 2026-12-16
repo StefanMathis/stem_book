@@ -14,9 +14,20 @@ shows the cage winding zones and the interior magnets seated in the flux barrier
 | --- | --- |
 | ![Stator assembly with colour-coded winding zones](../img/generated/stator_assembly.svg) | ![Rotor assembly with cage winding zones near the air gap and interior magnet pairs](../img/generated/rotor_assembly.svg) |
 
+`build_assemblies()` calls the [core](cores.md) and [winding](windings.md)
+functions you've added and passes each pair to `RotAssembly::new`. The `?`
+propagates a construction error if they are incompatible. Returning the
+two assemblies separately lets you inspect either one before building
+the machine.
+
+<!-- tutorial: append -->
 ```rust
-{{#include ../../examples/src/fls_364_v1/assemblies.rs:assemblies}}
+{{#include ../../book_examples/src/fls_364_v1.rs:assemblies}}
 ```
+
+If you followed the [custom slot extension](slots.md#defining-your-own-slot),
+you can use `Arc::new(CustomRotorSlot)` in place of `Arc::new(rotor_slot())`
+in the call to `rotor_core`. The same cage winding fits either profile.
 
 ## Compatibility and inspection
 
@@ -24,10 +35,6 @@ Within an assembly the winding and its slotted core must agree on the
 slot count and pole-pair count. Combining the 28-slot cage with the
 36-slot stator core therefore fails even though both specify two pole
 pairs. The constructor also checks component geometry for collisions.
-
-```rust
-{{#include ../../examples/tests/fls_364_v1.rs:wrong_slot_count}}
-```
 
 A valid assembly still needs engineering checks. For example, a
 cross-section calculation does not prove that the conductors can be
@@ -50,8 +57,12 @@ For stator slot index `0` (the first slot), the ratios are approximately
 round strands. The narrow slot opening is excluded from the winding
 area in this layout.
 
+**Optional experiment:** Replace only `main` and run `cargo run` to
+calculate both values on the stator assembly. No `RotMachine` is needed.
+
+<!-- tutorial: experiment -->
 ```rust
-{{#include ../../examples/tests/fls_364_v1.rs:stator_fill_factors}}
+{{#include ../../book_examples/tutorial/experiments.rs:slot_fill}}
 ```
 
 The assembled rotor is also ready for inspection: the cage winding zones
