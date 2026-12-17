@@ -5,7 +5,7 @@ language = "en"
 
 [build]
 build-dir = "book"
-extra-watch-dirs = ["book_examples/src", "book_examples/examples", "book_examples/tutorial", "scripts"]
+extra-watch-dirs = ["book_examples/src", "book_examples/examples", "book_examples/tutorial", "book_examples/database", "scripts"]
 
 [preprocessor.check-examples]
 command = "python3 scripts/check_examples.py"

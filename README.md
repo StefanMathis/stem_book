@@ -41,8 +41,30 @@ cargo run --locked --manifest-path book_examples/Cargo.toml --example serializat
 cargo run --locked --manifest-path book_examples/Cargo.toml --features plot --example plot -- figures
 ```
 
-The plot example writes all nine machine figures to the requested directory,
-including the custom rotor slot and the leakage coefficient diagram.
+The plot example writes the FLS-364 V1 and custom slot figures to the requested
+directory. It also generates the inputs for the introduction.
+
+### MEAS-Servo workflow
+
+`mdbook build` runs both stages automatically. To work on the diagram alone,
+run the `plot` command above, then:
+
+```bash
+python3 scripts/generate_workflow.py figures
+```
+
+1. Rust loads [MEAS-Servo](https://github.com/StefanMathis/stem_test_database/blob/00cf8ebdd6fc74d43481966e534077175ec299be/src/RotMachine/MEAS-Servo.yaml)
+   from the book's local database, draws `meas_servo_winding.svg`,
+   `meas_servo_stator.svg` and `meas_servo_motor.svg`, and exports phase 1
+   winding factors and stator properties as CSV. The local YAML uses the
+   `surface_magnet_assembly` and `BlockMagnet` names expected by `stem_machine`.
+2. Python embeds those SVGs and plots the CSV data in `meas_servo_workflow.svg`
+   using only the standard library. Rerun this stage to adjust the layout.
+
+The copper bar marks the working harmonic (five pole pairs). The MTPA sketch
+assumes a non-salient motor with constant magnet flux. The mesh and stress
+colours illustrate the external FEM workflow. Neither sketch represents a
+simulation of the MEAS-Servo.
 
 Source examples live in `book_examples/` and are included in the chapters with
 mdBook's named anchors. Keep the working source and the book's assertions in

@@ -2,3 +2,4 @@
 /examples/target/
 /book_examples/target/
 /src/img/generated/
+/scripts/__pycache__/

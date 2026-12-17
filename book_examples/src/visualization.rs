@@ -1,10 +1,81 @@
-use std::{fs, path::Path};
+use std::{fs, io::Write, num::NonZeroU16, path::Path};
 
 use cairo_viewport::{BoundingBox, SideLength, Viewport, bounding_box::ToBoundingBox, cairo};
+use serde_mosaic::{DatabaseManager, SerdeYaml};
 use stem_machine::prelude::*;
 use stem_machine::stem_slot::SLOT_STYLE;
 
 use crate::custom_slot::CustomRotorSlot;
+
+/// Export the MEAS-Servo views and phase 1 data for the introduction.
+pub fn plot_meas_servo(dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    fs::create_dir_all(dir)?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("database");
+    let mut database = DatabaseManager::open(path, SerdeYaml)?;
+    let motor: RotMachine = database.read("MEAS-Servo")?;
+    // An obsolete YAML key can silently leave the optional magnets out.
+    if motor.rotor().num_surface_magnets() != 10 * 3 * 3 {
+        return Err("expected three tangential and three axial magnets per MEAS-Servo pole".into());
+    }
+    let stator = motor.stator();
+    let winding = stator.winding().ok_or("MEAS-Servo has no stator winding")?;
+
+    let coils = CoilDrawablesConfig::from(stator.core());
+    let layout = padded_viewport(coils.bounding_box(winding), 1000);
+    write_figure(&layout, &dir.join("meas_servo_winding.svg"), |cr| {
+        for (mut drawable, kind) in winding.coil_drawables(&coils) {
+            // Emphasize the coils at book width without thickening the arrows.
+            match kind {
+                DrawableKind::Coil(_) => drawable.style.line_width = 5.0,
+                DrawableKind::Annotation(_) => continue,
+                _ => {}
+            }
+            drawable.draw(cr)?;
+        }
+        Ok(())
+    })?;
+
+    let viewport = padded_viewport(motor.bounding_box(), 800);
+    let (stator_zones, rotor_zones) = winding_zones();
+    for (name, with_rotor) in [("stator", false), ("motor", true)] {
+        let path = dir.join(format!("meas_servo_{name}.svg"));
+        write_figure(&viewport, &path, |cr| {
+            for drawable in stator.drawables(&stator_zones, true) {
+                drawable.draw(cr)?;
+            }
+            if with_rotor {
+                for drawable in motor.rotor().drawables(&rotor_zones, true) {
+                    drawable.draw(cr)?;
+                }
+            }
+            Ok(())
+        })?;
+    }
+
+    let phase = NonZeroU16::MIN;
+    let mut factors = fs::File::create(dir.join("meas_servo_factors.csv"))?;
+    writeln!(factors, "mechanical_order,winding_factor")?;
+    for order in (1..12).step_by(2) {
+        let factor = winding.winding_factor(phase, SpatialOrder::Mechanical(order));
+        writeln!(factors, "{order},{factor}")?;
+    }
+
+    let mut properties = fs::File::create(dir.join("meas_servo_stator.csv"))?;
+    writeln!(
+        properties,
+        "temperature_celsius,resistance_ohm,slot_leakage_mh"
+    )?;
+    let r = stator.resistance(phase);
+    let leakage = stator.slot_leakage_inductance(phase);
+    for t in (20..=120).step_by(20) {
+        let temperature = ThermodynamicTemperature::new::<degree_celsius>(f64::from(t));
+        let inputs = [temperature.into()];
+        let value = r.eval(&inputs).get::<ohm>();
+        let inductance = leakage.eval(&inputs).get::<millihenry>();
+        writeln!(properties, "{t},{value},{inductance}")?;
+    }
+    Ok(())
+}
 
 /// Generate the FLS-364 V1 figures used in the book.
 pub fn plot_book_figures(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn std::error::Error>> {

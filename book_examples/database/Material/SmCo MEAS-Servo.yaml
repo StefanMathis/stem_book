@@ -1,0 +1,23 @@
+# Adapted from stem_test_database (MIT).
+Material:
+  name: SmCo MEAS-Servo
+  relative_permeability: 1.05
+  remanence:
+    FirstOrderTaylor:
+      base_value: 1.04 T
+      expansion_point: 20 °C
+      slope: -0.035 % / K
+  iron_losses: 0
+  mass_density: 8300 kg/m^3
+  electrical_resistivity:
+    FirstOrderTaylor:
+      base_value: 0.8e-6 Ohm*m
+      expansion_point: 20 °C
+      slope: 0.375 % / K
+  intrinsic_coercivity:
+    FirstOrderTaylor:
+      base_value: 2e6 A/m
+      expansion_point: 20 °C
+      slope: -0.11 % / K
+  heat_capacity: 370 J/kg/K
+  thermal_conductivity: 10 W/m/K

@@ -129,6 +129,10 @@ def generate_figures(examples, destination):
             stdout=sys.stderr,
             check=True,
         )
+        subprocess.run(
+            [sys.executable, "-B", Path(__file__).with_name("generate_workflow.py"), temporary],
+            check=True,
+        )
         destination.mkdir(parents=True, exist_ok=True)
         for figure in Path(temporary).glob("*.svg"):
             output = destination / figure.name

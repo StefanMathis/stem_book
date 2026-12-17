@@ -1,0 +1,73 @@
+# Adapted from stem_test_database (MIT).
+RotMachine:
+  name: MEAS-Servo
+  stator:
+    core:
+      air_gap_radius: 37.5 mm
+      yoke_radius: 63 mm
+      axial_length: 60 mm
+      axial_coil_overhang: 6 mm
+      iron_fill_factor: 1.0
+      material:
+        name: M330-35A
+      pole_pairs: 5
+      skew_angle: 0.0 deg
+      air_gap:
+        SlottedAirGap:
+          slots: 12
+          starts_in_slot_middle: false
+          carter_factor_model: Bin12
+          slot:
+            OpenTrapezoidSlot:
+              opening_width: 9.6 mm
+              side_height: 19 mm
+              opening_height: 1 mm
+              slot_angle: 30.0 deg
+              bottom_radius: 0.0 mm
+              consider_tooth_tip_leakage: false
+    winding:
+      ToothCoilWinding:
+        slots: 12
+        pole_pairs: 5
+        phases: 3
+        layers: 2
+        turns_per_coil: 50
+        parallel_paths: 1
+        connection: Star
+        end_winding_leakage_coefficient: 0.25
+        wire:
+          SffWire:
+            conductor_material:
+              name: Copper
+            slot_fill_factor_conductor: 0.375
+            slot_fill_factor_overall: 0.4
+        winding_table_constructor: Tingley
+    surface_magnet_assembly: ~
+  rotor:
+    core:
+      air_gap_radius: 31.5 mm
+      yoke_radius: 11.5 mm
+      axial_length: 60 mm
+      iron_fill_factor: 1.0
+      material:
+        name: M330-35A
+      pole_pairs: 5
+      skew_angle: 0.0 deg
+      air_gap:
+        StraightIndentsAirGap:
+          num_segments: 1
+          indent_width: 5.8 mm
+          indent_depth: 0.0 mm
+          indents_per_pole: 3
+    winding: ~
+    surface_magnet_assembly:
+      magnet:
+        BlockMagnet:
+          length: 20 mm
+          width: 5.8 mm
+          thickness: 5 mm
+          fillet: 0.0 mm
+          material:
+            name: SmCo MEAS-Servo
+      num_axial: 3
+      num_tangential: 3

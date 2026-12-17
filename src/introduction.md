@@ -38,6 +38,8 @@ the centrifugal forces at maximum speed. You can use the same machine
 description to supply the geometry and material data to a mechanical FEM solver
 which isn't even part of stem.
 
+![From the MEAS-Servo winding to the complete motor: calculate winding factors, resistance and slot leakage, then explore MTPA or supply geometry and materials to a mechanical FEM solver.](img/generated/meas_servo_workflow.svg)
+
 In short, stem adapts to your workflow rather than the other way around. You
 don't need to commit to the framework to benefit from it as a toolbox.
 

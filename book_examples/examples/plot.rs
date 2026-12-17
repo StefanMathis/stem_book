@@ -8,5 +8,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("usage: plot <output-directory>".into());
     };
     let motor = fls_364_v1::build()?;
-    visualization::plot_book_figures(&motor, &PathBuf::from(dir))
+    let dir = PathBuf::from(dir);
+    visualization::plot_book_figures(&motor, &dir)?;
+    visualization::plot_meas_servo(&dir)
 }
