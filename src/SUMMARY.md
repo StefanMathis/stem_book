@@ -19,3 +19,5 @@
 # Appendix
 
 - [The stem ecosystem](./appendix/ecosystem.md)
+
+[License](./license.md)

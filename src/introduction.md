@@ -8,56 +8,66 @@ stem is a **S**imulation **T**oolbox for **E**lectric **M**achines written in
 Rust. It provides building blocks for describing electrical machines,
 calculating their properties and simulating their operation.
 
-A machine's dimensions, materials and winding layout are useful in more than
-one calculation. For example, the conductor and winding data can be used to
-calculate phase resistance, and the same machine description can later serve
-as input to a thermal model. Keeping these descriptions separate from the
-models that use them lets you reuse the data and choose the assumptions
-appropriate to each calculation.
-
 ## Why stem?
 
-You can work with a single component, such as a winding, before defining the
-rest of a machine. When a built-in component does not fit your design,
-component traits let you supply your own implementation, for example a
-custom slot geometry. Physical quantities carry their dimensions, so
-you can specify a length in millimetres and retrieve it in metres. Material
-properties can also depend on other quantities, such as copper resistivity
-on temperature.
+- You have an idea for a new winding. What's its winding factor? What
+  spatial harmonics does it produce? You could implement the underlying
+  winding theory yourself, but you'd rather spend your time experimenting
+  with different layouts. And eventually, you'd like to use the most
+  promising ones in a coupled electromagnetic–thermal simulation.
+- You want to reduce the slot leakage inductance of your machine without
+  sacrificing too much winding area. How should you change the shape of
+  the slots?
+- You've developed a new analytical model for a surface-mounted permanent-magnet
+  machine. You really don't want to write an entire simulation framework just to
+  put it to use - isn't there an existing one you can adapt for your problem?
+- Or perhaps you just want to generate vector graphics of your motor for a
+  publication.
+
+stem is designed to give you all of this or just the parts you need.
+
+You can evaluate a winding without ever needing to think about the magnetic core
+holding it. However, if you combine the winding with a core, you can calculate
+the slot leakage inductance. Add a second core with surface-mounted magnets, and
+you have a complete electrical machine. You can now determine its
+maximum-torque-per-ampere (MTPA) characteristic or simply find out how much it
+weighs.
+
+And why stop there? Perhaps you're wondering whether the rotor will withstand
+the centrifugal forces at maximum speed. You can use the same machine
+description to supply the geometry and material data to a mechanical FEM solver
+which isn't even part of stem.
+
+In short, stem adapts to your workflow rather than the other way around. You
+don't need to commit to the framework to benefit from it as a toolbox.
 
 ## About this book
 
-This book shows how to turn engineering data into a machine description and
-how to use that description. It assumes basic Rust and familiarity with
-electrical machines. The linked API documentation covers individual types
-and methods. The code in this book comes from a runnable companion crate
-that is tested as part of the book build.
+This book shows you how to describe, analyze, simulate and optimize electrical
+machines using stem. It assumes basic Rust and familiarity with electrical
+machines. Like stem itself, the book is organized into three layers:
+1. **Machine descriptions**. What does the machine look like? What
+   materials is it made of? How are its windings connected? Even
+   without a simulation, we can already determine the mass of the
+   rotor or the phase resistance at a given winding temperature.
+2. **Physical models**. How much electromagnetic torque does the
+   machine produce at a given current? How much heat is generated
+   in its windings? Physical models use machine descriptions to
+   answer questions like these.
+3. **Applications**. How long does a loaded motor take to start?
+   What torque can it deliver continuously without overheating?
+   Applications use physical models to answer engineering questions
+   about the operation of a machine.
 
-The framework has three layers:
+Each of the layers is composed of multiple libraries ("crates"),
+which can be used on their own or within the framework. This book does not aim
+at explaining their individual APIs; each crate is documented to stand on its
+own. See the [ecosystem](appendix/ecosystem.md) page for details.
 
-1. **Machine descriptions** specify the geometry, materials and arrangement
-   of the components. A description can already answer questions such as
-   how much the rotor weighs or what the stator phase resistance is at a
-   given winding temperature.
-2. **Physical models** use the description to predict behaviour. Calculating
-   electromagnetic torque, for example, requires a magnetic model.
-3. **Applications** combine models and calculations to answer engineering
-   questions, such as how long a loaded motor takes to start.
+## Let's get started
 
-Part I covers the description layer. It builds the
-[FLS-364 V1](machine_description.md) component by component, then shows how to
-[save and reload it](serialization_and_deserialization.md). YAML is introduced
-at that point. The [ecosystem overview](appendix/ecosystem.md) is a reference
-for finding the crates behind each layer.
+What do you get when you combine the squirrel cage of an induction
+motor with the permanent magnets of a synchronous motor?
 
-## Scope
-
-The description layer supports radial-flux rotary machines and linear machines.
-The tutorial focuses on a rotary machine with an inner rotor. The section on
-[other configurations](machine_description/configurations.md) shows where
-the same concepts apply to other designs.
-
-## License
-
-This book is licensed under the [MIT license](https://opensource.org/license/mit).
-See each crate for its own license.
+In the first chapter, we'll build a description of just such a machine, starting
+with its materials and working our way up to the complete motor.
