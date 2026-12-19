@@ -22,6 +22,22 @@ mod material {
     // ANCHOR_END: copper_resistivity
 }
 
+mod steel {
+    use super::*;
+
+    // ANCHOR: iron_losses
+    fn main() {
+        let steel = electrical_steel();
+        let peak = MagneticFluxDensity::new::<tesla>(1.5);
+        for f in [50.0, 100.0] {
+            let frequency = Frequency::new::<hertz>(f);
+            let loss = steel.iron_losses().eval(&[peak.into(), frequency.into()]);
+            println!("{f} Hz: {:.4} W/kg", loss.get::<watt_per_kilogram>());
+        }
+    }
+    // ANCHOR_END: iron_losses
+}
+
 mod slots {
     use super::*;
 

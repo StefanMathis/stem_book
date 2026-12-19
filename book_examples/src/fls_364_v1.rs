@@ -7,19 +7,10 @@ use std::{f64::consts::FRAC_PI_2, num::NonZeroU16, sync::Arc};
 
 use stem_machine::prelude::*;
 
-const POLE_PAIRS: NonZeroU16 = NonZeroU16::new(2).unwrap();
-const STATOR_SLOTS: NonZeroU16 = NonZeroU16::new(36).unwrap();
-const ROTOR_SLOTS: NonZeroU16 = NonZeroU16::new(28).unwrap();
+const POLE_PAIRS: NonZeroU16 = NonZeroU16::new(2).expect("compile-time error if 0");
+const STATOR_SLOTS: NonZeroU16 = NonZeroU16::new(36).expect("compile-time error if 0");
+const ROTOR_SLOTS: NonZeroU16 = NonZeroU16::new(28).expect("compile-time error if 0");
 // ANCHOR_END: setup
-
-// ANCHOR: steel
-pub fn electrical_steel() -> Arc<Material> {
-    let mut steel = Material::default();
-    steel.set_name("M270-50A".into());
-    steel.set_mass_density(MassDensity::new::<kilogram_per_cubic_meter>(7650.0).into());
-    Arc::new(steel)
-}
-// ANCHOR_END: steel
 
 // ANCHOR: constant_copper
 pub fn copper_at_20_c() -> Material {
@@ -63,6 +54,53 @@ pub fn ferrite() -> Arc<Material> {
     Arc::new(ferrite)
 }
 // ANCHOR_END: ferrite
+
+// ANCHOR: permeability
+const IRON_FILL_FACTOR: f64 = 0.95;
+
+pub const H_A_PER_M: [f64; 27] = [
+    0.0, 11.57, 22.11, 31.71, 40.47, 48.50, 55.29, 64.02, 75.66, 89.24, 107.67, 134.83, 179.45,
+    276.45, 582.98, 1583.11, 3578.65, 6665.91, 11303.32, 18871.00, 29765.16, 45905.16, 69372.42,
+    102918.79, 150142.01, 215692.99, 219224.15,
+];
+pub const B_TESLA: [f64; 27] = [
+    0.0, 0.0970, 0.1940, 0.2910, 0.3880, 0.4851, 0.5821, 0.6791, 0.7761, 0.8731, 0.9701, 1.0672,
+    1.1642, 1.2614, 1.3588, 1.4571, 1.5566, 1.6576, 1.7606, 1.8674, 1.9674, 2.0674, 2.1674, 2.2674,
+    2.3674, 2.4674, 2.4720,
+];
+
+pub fn steel_permeability() -> FerromagneticPermeability {
+    let curve = MagnetizationCurve::new(
+        H_A_PER_M
+            .map(MagneticFieldStrength::new::<ampere_per_meter>)
+            .into(),
+        B_TESLA.map(MagneticFluxDensity::new::<tesla>).into(),
+        IRON_FILL_FACTOR,
+    )
+    .expect("valid magnetization curve");
+    FerromagneticPermeability::from_magnetization(curve).expect("valid permeability")
+}
+// ANCHOR_END: permeability
+
+// ANCHOR: losses
+pub fn steel_losses() -> JordanModel {
+    JordanModel {
+        hysteresis_coefficient: SpecificPower::new::<watt_per_kilogram>(2.109),
+        eddy_current_coefficient: SpecificPower::new::<watt_per_kilogram>(0.5977),
+    }
+}
+// ANCHOR_END: losses
+
+// ANCHOR: steel
+pub fn electrical_steel() -> Arc<Material> {
+    let mut steel = Material::default();
+    steel.set_name("M270-50A".into());
+    steel.set_mass_density(MassDensity::new::<kilogram_per_cubic_meter>(7650.0).into());
+    steel.set_relative_permeability(VarQuantity::new(steel_permeability()).expect("dimensionless"));
+    steel.set_iron_losses(VarQuantity::new(steel_losses()).expect("specific power"));
+    Arc::new(steel)
+}
+// ANCHOR_END: steel
 
 // ANCHOR: stator_slot
 pub fn stator_slot() -> SemiTrapezoidSlot {
@@ -136,7 +174,7 @@ pub fn stator_core(steel: Arc<Material>) -> RotCore {
         axial_length: mm(165.0),
         axial_coil_overhang: mm(0.0),
         skew_angle: 0.0,
-        iron_fill_factor: 0.95,
+        iron_fill_factor: IRON_FILL_FACTOR,
         material: steel,
         pole_pairs: POLE_PAIRS,
         air_gap: Box::new(SlottedAirGap::new(
@@ -160,7 +198,7 @@ pub fn rotor_core(steel: Arc<Material>, ferrite: Arc<Material>, slot: Arc<dyn Sl
         axial_length: mm(165.0),
         axial_coil_overhang: mm(0.0),
         skew_angle: 0.0,
-        iron_fill_factor: 0.95,
+        iron_fill_factor: IRON_FILL_FACTOR,
         material: steel,
         pole_pairs: POLE_PAIRS,
         air_gap: Box::new(SlottedAirGap::new(

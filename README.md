@@ -16,22 +16,93 @@ on Debian and Ubuntu). From the repository root, run:
 mdbook build
 ```
 
-Every build, including via `mdbook serve --open`, checks the snippet anchors,
-runs the locked companion crate's tests, and checks the cumulative FLS-364 V1
+By default, both `mdbook build` and `mdbook serve --open` check the snippet anchors,
+run the locked companion crate's tests, and check the cumulative FLS-364 V1
 tutorial in a separate Cargo project using the manifest shown in the book.
-It also runs the optional experiments and generates the SVG figures before
+They also run the optional experiments and generate the SVG figures before
 rendering. The same build runs on pull requests and must pass before deployment.
 
-## Logo
+### Quick preview without tests
 
-The book build generates the stem logo in `src/img/generated/`. To export it
-independently, run `python3 scripts/generate_logo.py <output-directory>`.
-The script uses only the Python standard library and includes the lettering
-as paths, so no font installation is needed.
+While editing the book, skip the `check-examples` preprocessor for a
+single build:
+
+```bash
+MDBOOK_PREPROCESSOR__CHECK_EXAMPLES__RENDERERS='[]' mdbook build
+```
+
+For a live preview that reloads as you edit:
+
+```bash
+MDBOOK_PREPROCESSOR__CHECK_EXAMPLES__RENDERERS='[]' mdbook serve --open
+```
+
+mdBook still includes the Rust snippets and displays the existing figures.
+It skips the companion tests, tutorial checks, optional experiments and
+figure generation. Run `mdbook build` without the override before committing
+to verify the examples and refresh the figures.
+
+## Python scripts
+
+Run these commands from the repository root. Both SVG generators use only
+the Python standard library. The workflow inputs are checked in, so you can
+edit either illustration without installing Rust or building the book.
+
+### Logo
+
+```bash
+python3 scripts/generate_logo.py src/img/generated
+```
+
+The script creates the output directory if needed. To export a separate
+copy, replace `src/img/generated` with a directory such as `logos`.
+The lettering is drawn as paths, so no font installation is needed.
 
 `stem.svg` is the full logo and `stem-symbol.svg` is the machine symbol.
 Both have `-black` and `-white` variants. The introduction uses `stem-book.svg`,
 which switches the navy parts to white in dark themes.
+
+### MEAS-Servo workflow
+
+```bash
+python3 scripts/generate_workflow.py src/img/generated
+```
+
+The script reads three drawings (`meas_servo_winding.svg`,
+`meas_servo_stator.svg`, `meas_servo_motor.svg`) and two data files
+(`meas_servo_factors.csv`, `meas_servo_stator.csv`) from the specified
+directory. It writes `meas_servo_workflow.svg` there. Rerun this command
+after each layout change. The script embeds the logo directly from
+`generate_logo.py`, so you can run the generators in either order.
+
+If any input is missing or the machine data have changed, regenerate the
+inputs with Rust, then redraw the workflow:
+
+```bash
+cargo run --locked --manifest-path book_examples/Cargo.toml --features plot --example plot -- src/img/generated
+python3 scripts/generate_workflow.py src/img/generated
+```
+
+The Rust example loads [MEAS-Servo](https://github.com/StefanMathis/stem_test_database/blob/00cf8ebdd6fc74d43481966e534077175ec299be/src/RotMachine/MEAS-Servo.yaml)
+from the book's local database and calculates the phase 1 winding factors
+and stator properties. The local YAML uses the `surface_magnet_assembly`
+and `BlockMagnet` names expected by `stem_machine`.
+
+The copper bar marks the working harmonic (five pole pairs). The feedback
+loop shows how stem couples electromagnetic losses and temperatures to
+determine the torque available in continuous duty (S1) at each speed.
+The torque–speed curve is schematic. The external FEM illustration uses
+the analytical plane-stress solution for a thin, homogeneous, isotropic
+rotating disc of constant thickness with a free bore and rim (Poisson's
+ratio 0.30). Colours span the von Mises stress range from blue (minimum)
+to red (maximum at the bore). Neither plot is a simulation of the MEAS-Servo.
+
+### Build checks
+
+Run `mdbook build` to invoke `scripts/check_examples.py`. It expects the
+book as JSON on standard input from mdBook. It checks the examples and
+regenerates the SVGs and CSVs in `src/img/generated/`. Edit the generators
+or their source data to make changes that survive the next build.
 
 ## Running the examples
 
@@ -43,28 +114,6 @@ cargo run --locked --manifest-path book_examples/Cargo.toml --features plot --ex
 
 The plot example writes the FLS-364 V1 and custom slot figures to the requested
 directory. It also generates the inputs for the introduction.
-
-### MEAS-Servo workflow
-
-`mdbook build` runs both stages automatically. To work on the diagram alone,
-run the `plot` command above, then:
-
-```bash
-python3 scripts/generate_workflow.py figures
-```
-
-1. Rust loads [MEAS-Servo](https://github.com/StefanMathis/stem_test_database/blob/00cf8ebdd6fc74d43481966e534077175ec299be/src/RotMachine/MEAS-Servo.yaml)
-   from the book's local database, draws `meas_servo_winding.svg`,
-   `meas_servo_stator.svg` and `meas_servo_motor.svg`, and exports phase 1
-   winding factors and stator properties as CSV. The local YAML uses the
-   `surface_magnet_assembly` and `BlockMagnet` names expected by `stem_machine`.
-2. Python embeds those SVGs and plots the CSV data in `meas_servo_workflow.svg`
-   using only the standard library. Rerun this stage to adjust the layout.
-
-The copper bar marks the working harmonic (five pole pairs). The MTPA sketch
-assumes a non-salient motor with constant magnet flux. The mesh and stress
-colours illustrate the external FEM workflow. Neither sketch represents a
-simulation of the MEAS-Servo.
 
 Source examples live in `book_examples/` and are included in the chapters with
 mdBook's named anchors. Keep the working source and the book's assertions in

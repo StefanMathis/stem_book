@@ -64,6 +64,13 @@ fn read_full_materials_from_database() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("database");
     let motor = persistence::load_from_database(&path).expect("valid database entry");
     assert_eq!(motor.name(), "FLS-364 V1");
+    let database_steel = motor.stator().core().material();
+    let steel = fls_364_v1::electrical_steel();
+    assert_eq!(database_steel.iron_losses(), steel.iron_losses());
+    assert_eq!(
+        database_steel.relative_permeability(),
+        steel.relative_permeability()
+    );
     assert_abs_diff_eq!(
         motor.geometric_air_gap().get::<millimeter>(),
         0.6,

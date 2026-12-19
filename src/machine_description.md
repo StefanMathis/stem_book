@@ -1,35 +1,16 @@
 # Machine description
 
-This chapter builds a machine description from the dimensions, material data
-and winding specification of a real motor. The running example is the
-FLS-364 V1, a line-start permanent-magnet motor described in the
+This chapter shows how to create a machine description from the dimensions,
+material data and winding specification of a real motor. This motor is the
+"FLS-364 V1", a line-start permanent-magnet motor developed in the
 [PhD thesis of the author](https://kluedo.ub.rptu.de/frontdoor/index/index/docId/8192).
 It has a three-phase distributed stator winding in 36 slots, a 28-bar rotor
 cage, and a V-shaped pair of interior ferrite magnets at each of its four
-poles. The cage produces induction torque during run-up; in synchronous
-operation, the rotor field is provided by the permanent magnets. Here we
-describe the components that make both modes possible.
+poles. Line-start motors can start directly on the grid like an asynchronous
+motor, but run in synchronous with the stator field during steady-state
+operation, using the rotor field provided by the permanent magnets.
 
 ![Cross section of the FLS-364 V1 showing the distributed stator winding, rotor cage and V-shaped pairs of interior magnets](img/generated/fls_364_v1.svg)
-
-## Working through the examples
-
-This chapter builds the motor from complete Rust functions. Each function
-names the inputs needed to construct a component and returns the result.
-Later sections call the functions you have already copied. This lets you
-try a slot, core or winding before assembling the entire machine.
-
-Start with the project setup below. Then copy the construction functions
-into `src/main.rs` in the order shown, keeping the existing `main` until
-the chapter tells you to replace it. The project compiles after every
-step. An **optional experiment** temporarily replaces `main` so you can
-inspect a result; leave the construction functions in place. Skip those
-experiments if you just want to build the motor. The optional
-[custom slot extension](machine_description/slots.md#defining-your-own-slot)
-adds a second way to describe the rotor slot. The book build checks
-the main sequence and the extension in a fresh Cargo project.
-
-## Getting started
 
 With Rust and Cargo installed, create a binary project:
 
@@ -48,7 +29,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-stem_machine = "=0.1.1"
+stem_machine = "=0.1.2"
 ```
 
 Paste the imports and constants at the top of `src/main.rs`, above the
@@ -59,66 +40,39 @@ Paste the imports and constants at the top of `src/main.rs`, above the
 {{#include ../book_examples/src/fls_364_v1.rs:setup}}
 ```
 
-The [`stem_machine` prelude](https://docs.rs/stem_machine/0.1.1/stem_machine/prelude/)
-brings the component types, units and extension traits into scope. Define
-the pole-pair count and the two slot counts once so the cores and windings
-use the same values. `cargo run` still prints `Hello, world!` at this
-point. Unused imports and constants can produce warnings while you're
-building up the program.
+The [`stem_machine` prelude](https://docs.rs/stem_machine/0.1.2/stem_machine/prelude/)
+brings the required component types, units and extension traits into scope. In
+addition, we define a couple of constants used throughout the chapter.
 
-### Preview the finished motor
+> **Why `NonZeroU16`?**
+>
+> One of Rust's strengths compared to languages traditionally used for
+scientific computing, such as Python, is its expressive static type system. It
+allows us to encode constraints directly in types rather than relying on
+documentation and runtime checks. In many cases, errors that would otherwise
+occur at runtime can be caught at compile time.
+>
+> stem makes extensive use of this capability. For example, a machine must have
+at least one pole pair, and a slotted core must have at least one slot. Both
+quantities are therefore represented by `NonZeroU16`, an unsigned 16-bit integer
+from the Rust standard library that cannot represent zero.
+>
+> Once such a value has been constructed, every function receiving it can rely
+on this guarantee without having to check it again.
 
-If you prefer to run the finished example first, use the
-[book repository](https://github.com/StefanMathis/stem_book). From its root:
+Throughout this chapter, we will define individual construction functions for
+the components: `stator_slot()` will construct the stator slot, `stator_wires()`
+provides the conductors for the stator winding, `stator_core()` uses the slot
+constructor to build the stator core and so on.
 
-```console
-cargo run --locked --manifest-path book_examples/Cargo.toml --example fls_364_v1
-```
+Copy these functions into `src/main.rs` in the order in which they appear,
+outside the existing `main` function. The project compiles after every step.
+This allows you to experiment with individual components before assembling the
+entire machine.
 
-The program reports a geometric air gap of **0.600 mm** and a stator phase
-resistance of **1.0157 Ω at 20 °C**, rising to **1.4148 Ω at 120 °C**. The air
-gap follows from the stator and rotor radii. The resistance depends on the
-conductor geometry, the winding layout and the temperature supplied when
-evaluating it. Both results come from the same machine description.
+Occasionally, you will encounter an **optional experiment**. If you want to
+perform it, temporarily replace `main` with the function shown and run
+`cargo run`. Leave the construction functions in place.
 
-The companion crate uses the same [construction functions][construction-source]
-and [finished `main`][example-source] as the book.
-
-## Anatomy of the example
-
-The top-level type is a [`RotMachine`][rot-machine]. It combines two
-[`RotAssembly`][rot-assembly] values, one for the stator and one for the rotor.
-Each has a magnetic core. In this motor both assemblies also have a winding,
-though their roles and construction differ:
-
-| Assembly | Core | Winding |
-| --- | --- | --- |
-| Stator | Outer core with slots opening towards the bore | Distributed winding with stranded wire |
-| Rotor | Slotted inner core with V-shaped flux barriers and interior magnets | Squirrel cage with rectangular bars and end rings |
-
-A slot profile belongs to the core and describes the space available to the
-winding. The winding describes how the conductors are arranged and connected.
-The rotor's interior magnets belong to its core description through the flux
-barrier; surface-mounted magnets, where present, are added at assembly level.
-
-We start with the [materials](machine_description/materials.md) shared by
-several components. Next we define the [slots](machine_description/slots.md)
-and [flux barriers](machine_description/flux_barriers.md) and place them in
-the [magnetic cores](machine_description/cores.md). In parallel, the
-[wires](machine_description/wires.md) become the conductors of the
-[windings](machine_description/windings.md). At the
-[assembly](machine_description/assemblies.md) step, each winding must match
-the slot and pole-pair counts of its core. When
-[combining the stator and rotor](machine_description/machine.md), their
-slot counts may differ, but their pole-pair counts must agree and there
-must be positive clearance between them.
-
-Once the machine is assembled, we can inspect its cross section and check
-properties such as air gaps, phase resistance, mass and rotor inertia. The
-[serialization chapter](serialization_and_deserialization.md) then shows how
-to store the description and reuse it in another program.
-
-[rot-machine]: https://docs.rs/stem_machine/0.1.1/stem_machine/machine/struct.RotMachine.html
-[rot-assembly]: https://docs.rs/stem_machine/0.1.1/stem_machine/assembly/struct.RotAssembly.html
-[construction-source]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/src/fls_364_v1.rs
-[example-source]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/examples/fls_364_v1.rs
+In the next section, we will start by defining the materials used for the
+wires, cores and magnets.

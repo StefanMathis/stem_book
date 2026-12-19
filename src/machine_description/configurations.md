@@ -23,7 +23,7 @@ assembly may have no winding, and surface magnets and a sleeve can be
 added where the design calls for them. A sleeve that faces the gap takes
 up clearance, so distinguish the assembly surfaces from the core surfaces
 when specifying dimensions. The
-[linear example in `stem_machine`](https://docs.rs/stem_machine/0.1.1/stem_machine/#defining-electrical-machines)
+[linear example in `stem_machine`](https://docs.rs/stem_machine/0.1.2/stem_machine/#defining-electrical-machines)
 combines these choices in a complete runnable machine.
 
 ## Inspect machines through a common interface

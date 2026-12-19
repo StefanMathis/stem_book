@@ -80,6 +80,7 @@ pub fn plot_meas_servo(dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
 /// Generate the FLS-364 V1 figures used in the book.
 pub fn plot_book_figures(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir_all(dir)?;
+    plot_steel(motor.stator().core().material(), dir)?;
     // Keep the core and assembly figures at the same scale as the full motor.
     let viewport = padded_viewport(motor.bounding_box(), 800);
     let (stator_zones, rotor_zones) = winding_zones();
@@ -134,6 +135,105 @@ pub fn plot_book_figures(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn s
         })?;
     }
     Ok(())
+}
+
+fn plot_steel(steel: &Material, dir: &Path) -> Result<(), cairo_viewport::Error> {
+    use crate::fls_364_v1::{B_TESLA, H_A_PER_M};
+
+    let viewport = Viewport::new([0.0, 0.0], 1.0, 360, 240);
+    // Each plot spans four intervals on both axes.
+    let axes = |cr: &cairo::Context, x_title: &str, y_title: &str, xmax: f64, ymax: f64| {
+        let point = move |x: f64, y: f64| (60.0 + 264.0 * x / xmax, 179.0 - 144.0 * y / ymax);
+        let tick = |value: f64| format!("{value:.1}").trim_end_matches(".0").to_owned();
+        cr.set_font_size(15.0);
+        cr.set_line_width(1.0);
+        for i in 0..=4 {
+            let t = f64::from(i) / 4.0;
+            let (x, y) = point(t * xmax, t * ymax);
+            cr.set_source_rgb(0.08, 0.16, 0.24);
+            label(cr, x, 196.0, &tick(t * xmax))?;
+            label(cr, 31.0, y, &tick(t * ymax))?;
+            if i > 0 {
+                cr.set_source_rgb(0.80, 0.86, 0.89);
+            }
+            cr.move_to(60.0, y);
+            cr.line_to(324.0, y);
+            cr.move_to(x, 179.0);
+            cr.line_to(x, 35.0);
+            cr.stroke()?;
+        }
+        cr.set_source_rgb(0.08, 0.16, 0.24);
+        cr.set_font_size(16.0);
+        label(cr, 192.0, 15.0, y_title)?;
+        label(cr, 192.0, 222.0, x_title)?;
+        cr.new_path();
+        cr.set_source_rgb(0.74, 0.33, 0.12);
+        cr.set_line_width(2.5);
+        Ok::<_, cairo::Error>(point)
+    };
+    write_figure(&viewport, &dir.join("steel_magnetization.svg"), |cr| {
+        let point = axes(
+            cr,
+            "Field strength H (A/m)",
+            "Sheet flux density B (T)",
+            1600.0,
+            1.6,
+        )?;
+        let points = H_A_PER_M
+            .into_iter()
+            .zip(B_TESLA)
+            .take_while(|(h, _)| *h <= 1600.0)
+            .map(|(h, b)| point(h, b));
+        for (x, y) in points.clone() {
+            cr.line_to(x, y);
+        }
+        cr.stroke()?;
+        for (x, y) in points {
+            cr.arc(x, y, 3.0, 0.0, std::f64::consts::TAU);
+            cr.fill()?;
+        }
+        Ok(())
+    })?;
+    write_figure(&viewport, &dir.join("steel_permeability.svg"), |cr| {
+        let point = axes(
+            cr,
+            "Stack flux density B (T)",
+            "Relative permeability",
+            2.0,
+            10000.0,
+        )?;
+        for i in 0..=200 {
+            let b = MagneticFluxDensity::new::<tesla>(f64::from(i) / 100.0);
+            let mu = steel.relative_permeability().eval(&[b.into()]);
+            let (x, y) = point(b.get::<tesla>(), mu);
+            cr.line_to(x, y);
+        }
+        cr.stroke()
+    })?;
+    write_figure(&viewport, &dir.join("steel_losses.svg"), |cr| {
+        let point = axes(
+            cr,
+            "Peak flux density (T)",
+            "Specific iron losses (W/kg)",
+            2.0,
+            12.0,
+        )?;
+        for (hz, x, y) in [(50.0, 293.0, 116.0), (100.0, 258.0, 55.0)] {
+            if hz == 100.0 {
+                cr.set_source_rgb(0.05, 0.35, 0.55);
+            }
+            let frequency = Frequency::new::<hertz>(hz);
+            for i in 0..=200 {
+                let b = MagneticFluxDensity::new::<tesla>(f64::from(i) / 100.0);
+                let loss = steel.iron_losses().eval(&[b.into(), frequency.into()]);
+                let (x, y) = point(b.get::<tesla>(), loss.get::<watt_per_kilogram>());
+                cr.line_to(x, y);
+            }
+            cr.stroke()?;
+            label(cr, x, y, &format!("{hz} Hz"))?;
+        }
+        Ok(())
+    })
 }
 
 fn plot_custom_slot(dir: &Path) -> Result<(), cairo_viewport::Error> {

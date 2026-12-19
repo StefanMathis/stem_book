@@ -4,7 +4,7 @@
 
 | Crate | Role |
 | --- | --- |
-| [`stem_machine`](https://docs.rs/stem_machine/0.1.1) | Rotary and linear machines and assemblies; reexports component types |
+| [`stem_machine`](https://docs.rs/stem_machine/0.1.2) | Rotary and linear machines and assemblies; reexports component types |
 | [`stem_core`](https://docs.rs/stem_core) | Magnetic cores, air-gap geometry and flux barriers |
 | [`stem_material`](https://docs.rs/stem_material) | Material properties and their dependencies |
 | [`stem_slot`](https://docs.rs/stem_slot) | Slot cross sections and their properties |

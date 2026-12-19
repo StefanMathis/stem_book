@@ -38,6 +38,35 @@ fn evaluate_materials() {
 }
 
 #[test]
+fn lamination_properties_match_the_sheet_data() {
+    let steel = electrical_steel();
+    // At a tabulated H above the permeability maximum, the stack averages
+    // the flux densities in the steel and the nonmagnetic insulation.
+    let h = MagneticFieldStrength::new::<ampere_per_meter>(582.98);
+    let air = VACUUM_PERMEABILITY_UNITLESS * h.get::<ampere_per_meter>();
+    let stack = 0.95 * 1.3588 + 0.05 * air;
+    let b = MagneticFluxDensity::new::<tesla>(stack);
+    for input in [h.into(), b.into()] {
+        let mu = steel.relative_permeability().eval(&[input]);
+        // The two splines use resampled data, so check the stack flux
+        // density to the nearest millitesla as quoted in the book.
+        assert_eq!((mu * air * 1000.0).round(), 1291.0);
+    }
+
+    for (hz, peak, expected) in [
+        (50.0, 1.5, 2.7067),
+        (100.0, 1.5, 6.6088),
+        (50.0, 1.0, 2.7067 / 2.25),
+        (50.0, 0.0, 0.0),
+    ] {
+        let frequency = Frequency::new::<hertz>(hz);
+        let b = MagneticFluxDensity::new::<tesla>(peak);
+        let loss = steel.iron_losses().eval(&[b.into(), frequency.into()]);
+        assert_abs_diff_eq!(loss.get::<watt_per_kilogram>(), expected, epsilon = 1e-14);
+    }
+}
+
+#[test]
 fn custom_rotor_slot_matches_the_drawing_and_the_predefined_slot() {
     let predefined = fls_364_v1::rotor_slot();
     let custom = CustomRotorSlot;
@@ -53,7 +82,7 @@ fn custom_rotor_slot_matches_the_drawing_and_the_predefined_slot() {
     assert_eq!(layout, CoilLayout::Single);
     let coefficient = custom.self_inductance_leakage_coefficient(0, &layout);
     // Integrating the two linear width profiles separately gives 0.330738696.
-    // stem_slot 0.5.2 uses one 16-point rule across the change of slope.
+    // stem_slot 0.5.3 uses one 16-point rule across the change of slope.
     assert_abs_diff_eq!(coefficient, 0.330738696, epsilon = 4e-4);
     assert_abs_diff_eq!(
         coefficient,
@@ -162,6 +191,9 @@ fn draw_the_book_figures() {
         "rotor_slot",
         "custom_slot",
         "slot_leakage",
+        "steel_magnetization",
+        "steel_permeability",
+        "steel_losses",
         "stator_core",
         "rotor_core",
         "stator_assembly",

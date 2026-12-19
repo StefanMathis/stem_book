@@ -153,9 +153,9 @@ The same approach extends to other components. Implement [`Magnet`][magnet],
 [`Wire`][wire] or [`Winding`][winding] to use your own designs alongside
 the predefined ones. Each trait lists its required and provided methods.
 
-[slot]: https://docs.rs/stem_slot/0.5.2/stem_slot/slot/trait.Slot.html
-[leakage]: https://docs.rs/stem_slot/0.5.2/stem_slot/slot/trait.Slot.html#method.self_inductance_leakage_coefficient
-[slices]: https://docs.rs/stem_slot/0.5.2/stem_slot/slot/trait.Slot.html#method.slices
-[magnet]: https://docs.rs/stem_magnet/0.6.3/stem_magnet/magnet/trait.Magnet.html
-[wire]: https://docs.rs/stem_wire/0.4.0/stem_wire/wire/trait.Wire.html
-[winding]: https://docs.rs/stem_winding/0.2.1/stem_winding/winding/trait.Winding.html
+[slot]: https://docs.rs/stem_slot/0.5.3/stem_slot/slot/trait.Slot.html
+[leakage]: https://docs.rs/stem_slot/0.5.3/stem_slot/slot/trait.Slot.html#method.self_inductance_leakage_coefficient
+[slices]: https://docs.rs/stem_slot/0.5.3/stem_slot/slot/trait.Slot.html#method.slices
+[magnet]: https://docs.rs/stem_magnet/0.6.4/stem_magnet/magnet/trait.Magnet.html
+[wire]: https://docs.rs/stem_wire/0.4.1/stem_wire/wire/trait.Wire.html
+[winding]: https://docs.rs/stem_winding/0.2.2/stem_winding/winding/trait.Winding.html

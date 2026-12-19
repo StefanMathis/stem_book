@@ -134,12 +134,15 @@ def generate_figures(examples, destination):
             check=True,
         )
         destination.mkdir(parents=True, exist_ok=True)
-        for figure in Path(temporary).glob("*.svg"):
-            output = destination / figure.name
-            svg = figure.read_bytes()
-            # Avoid triggering a rebuild in `mdbook serve` for unchanged figures.
-            if not output.exists() or output.read_bytes() != svg:
-                output.write_bytes(svg)
+        # Keep the CSV inputs so the workflow can be redrawn with Python alone.
+        for asset in Path(temporary).iterdir():
+            if asset.suffix not in (".svg", ".csv"):
+                continue
+            output = destination / asset.name
+            data = asset.read_bytes()
+            # Avoid triggering a rebuild in `mdbook serve` for unchanged files.
+            if not output.exists() or output.read_bytes() != data:
+                output.write_bytes(data)
 
 
 if __name__ == "__main__":

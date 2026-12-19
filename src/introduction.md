@@ -29,16 +29,16 @@ stem is designed to give you all of this or just the parts you need.
 You can evaluate a winding without ever needing to think about the magnetic core
 holding it. However, if you combine the winding with a core, you can calculate
 the slot leakage inductance. Add a second core with surface-mounted magnets, and
-you have a complete electrical machine. You can now determine its
-maximum-torque-per-ampere (MTPA) characteristic or simply find out how much it
-weighs.
+you have a complete electrical machine. You can now determine its torque over
+speed (S1) characteristic via coupled electromagnetic-thermal simulations or
+simply find out how much it weighs.
 
 And why stop there? Perhaps you're wondering whether the rotor will withstand
 the centrifugal forces at maximum speed. You can use the same machine
 description to supply the geometry and material data to a mechanical FEM solver
 which isn't even part of stem.
 
-![From the MEAS-Servo winding to the complete motor: calculate winding factors, resistance and slot leakage, then explore MTPA or supply geometry and materials to a mechanical FEM solver.](img/generated/meas_servo_workflow.svg)
+![From the MEAS-Servo winding to the complete motor: calculate winding factors, resistance and slot leakage, then explore the S1 characteristic or supply geometry and materials to a mechanical FEM solver.](img/generated/meas_servo_workflow.svg)
 
 In short, stem adapts to your workflow rather than the other way around. You
 don't need to commit to the framework to benefit from it as a toolbox.

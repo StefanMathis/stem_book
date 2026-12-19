@@ -120,10 +120,9 @@ and uses the expected `RotMachine` type to locate and read the machine:
 The [complete database entry][database-machine] is stored as
 `RotMachine/FLS-364 V1.yaml`. It starts with a `RotMachine` key, unlike the
 self-contained document, and its named materials must be resolved by the
-database manager. The [database][database] includes electrical-steel
-permeability data and additional magnetic and thermal properties beyond the
-simpler Rust example. Those extra properties are available for calculations
-that need them; the two files still describe the same machine geometry.
+database manager. The [database][database] uses the same M270-50A magnetization
+data and Jordan coefficients as the [Rust example](machine_description/materials.md#electrical-steel).
+It also supplies properties such as heat capacity and thermal conductivity.
 
 ## Validation and troubleshooting
 
@@ -145,7 +144,7 @@ the input at three levels:
 {{#include ../book_examples/tests/serialization.rs:wrong_dimensions}}
 ```
 
-[stem-machine]: https://docs.rs/stem_machine/0.1.1/stem_machine/#serialization-and-deserialization
+[stem-machine]: https://docs.rs/stem_machine/0.1.2/stem_machine/#serialization-and-deserialization
 [serde]: https://serde.rs/
 [serde-yaml]: https://crates.io/crates/serde_yaml
 [with-units]: https://docs.rs/dyn_quantity/0.6.2/dyn_quantity/quantity/serde_impl/fn.serialize_with_units.html

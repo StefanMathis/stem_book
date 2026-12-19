@@ -2,18 +2,26 @@
     viewBox="0 0 800 1050" width="800" height="1050" role="img" aria-labelledby="title description">
   <title id="title">From winding to motor: MEAS-Servo</title>
   <desc id="description">Phase 1 winding factors, resistance and slot leakage inductance
-  are calculated with stem. The MTPA and external mechanical FEM examples are schematic.</desc>
+  are calculated with stem. In a coupled stem simulation, the electromagnetic model
+  supplies losses to the thermal model, which returns temperatures. The continuous
+  torque–speed curve (S1) is schematic. The external FEM example illustrates
+  analytical von Mises stress in a rotating annular disc, highest at the bore.</desc>
   <style>
     text { font: 17px sans-serif; fill: #14283D; text-anchor: middle }
+    .step { text-anchor: start }
     .heading { font-size: 23px; font-weight: bold }
     .note { fill: #476174; font-size: 16px }
     .axis { fill: none; stroke: #637f91; stroke-width: 1.6 }
     .grid { fill: none; stroke: #cddae2; stroke-width: 1.2 }
     .arrow { fill: none; stroke: #BD6335; stroke-width: 3; marker-end: url(#tip) }
+    .feedback { stroke: #356787; marker-end: url(#feedback) }
   </style>
   <defs>
     <marker id="tip" markerWidth="5" markerHeight="5" refX="4.8" refY="2.5" orient="auto">
       <path d="M0 0L5 2.5L0 5L1 2.5Z" fill="#BD6335"/>
+    </marker>
+    <marker id="feedback" markerWidth="5" markerHeight="5" refX="4.8" refY="2.5" orient="auto">
+      <path d="M0 0L5 2.5L0 5L1 2.5Z" fill="#356787"/>
     </marker>
   </defs>
   <rect width="800" height="1050" fill="white"/>
@@ -129,7 +137,7 @@
       <text x="600" y="248">Mechanical order</text>
     </g>
   <path class="arrow" d="M196 226V275"/>
-  <text x="276" y="256">+ stator core</text>
+  <text class="step" x="218" y="256">+ Stator core</text>
   <text x="196" y="304" class="heading">Stator</text>
   <svg xmlns="http://www.w3.org/2000/svg" width="204" height="204" viewBox="0 0 800 800" x="94" y="312">
 <rect x="-80" y="-80" width="960" height="960" fill="rgb(100%, 100%, 100%)" fill-opacity="1" />
@@ -232,11 +240,10 @@
       <polyline points="476,423.34 526,406.62 576,389.91 626,373.19 676,356.47 726,339.76" fill="none" stroke="#BD6335" stroke-width="3"/>
       <circle cx="476" cy="423.34" r="4.5" fill="#BD6335"/><text x="476" y="455">20</text><circle cx="526" cy="406.62" r="4.5" fill="#BD6335"/><text x="526" y="455">40</text><circle cx="576" cy="389.91" r="4.5" fill="#BD6335"/><text x="576" y="455">60</text><circle cx="626" cy="373.19" r="4.5" fill="#BD6335"/><text x="626" y="455">80</text><circle cx="676" cy="356.47" r="4.5" fill="#BD6335"/><text x="676" y="455">100</text><circle cx="726" cy="339.76" r="4.5" fill="#BD6335"/><text x="726" y="455">120</text>
       <text x="600" y="480">Winding temperature (°C)</text>
-      <text x="595" y="518">Slot leakage inductance: 1.84 mH</text>
     </g>
   <path class="arrow" d="M196 520V557"/>
-  <text x="248" y="545">+ rotor</text>
-  <text x="196" y="585" class="heading">MEAS-Servo</text>
+  <text class="step" x="218" y="545">+ Rotor</text>
+  <text x="196" y="585" class="heading">Machine</text>
   <svg xmlns="http://www.w3.org/2000/svg" width="204" height="204" viewBox="0 0 800 800" x="94" y="590">
 <rect x="-80" y="-80" width="960" height="960" fill="rgb(100%, 100%, 100%)" fill-opacity="1" />
 <path fill-rule="evenodd" fill="rgb(50%, 50%, 50%)" fill-opacity="1" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 763.636719 400 C 763.636719 600.832031 600.832031 763.636719 400 763.636719 C 199.167969 763.636719 36.363281 600.832031 36.363281 400 C 36.363281 199.167969 199.167969 36.363281 400 36.363281 C 600.832031 36.363281 763.636719 199.167969 763.636719 400 Z M 185.472656 428.800781 L 66.234375 429.816406 L 96.042969 541.058594 L 199.816406 482.320312 C 207.148438 500.15625 216.835938 516.933594 228.613281 532.203125 L 125.859375 592.703125 L 207.296875 674.140625 L 267.796875 571.386719 C 283.066406 583.164062 299.84375 592.851562 317.679688 600.183594 L 258.941406 703.957031 L 370.183594 733.765625 L 371.199219 614.527344 C 390.316406 617.089844 409.683594 617.089844 428.800781 614.527344 L 429.816406 733.765625 L 541.058594 703.957031 L 482.320312 600.183594 C 500.15625 592.851562 516.933594 583.164062 532.203125 571.386719 L 592.703125 674.140625 L 674.140625 592.703125 L 571.386719 532.203125 C 583.164062 516.933594 592.851562 500.15625 600.183594 482.320312 L 703.957031 541.058594 L 733.765625 429.816406 L 614.527344 428.800781 C 617.089844 409.683594 617.089844 390.316406 614.527344 371.199219 L 733.765625 370.183594 L 703.957031 258.941406 L 600.183594 317.679688 C 592.851562 299.84375 583.164062 283.066406 571.386719 267.796875 L 674.140625 207.296875 L 592.703125 125.859375 L 532.203125 228.613281 C 516.933594 216.835938 500.15625 207.148438 482.320312 199.816406 L 541.058594 96.042969 L 429.816406 66.234375 L 428.800781 185.472656 C 409.683594 182.910156 390.316406 182.910156 371.199219 185.472656 L 370.183594 66.234375 L 258.941406 96.042969 L 317.679688 199.816406 C 299.84375 207.148438 283.066406 216.835938 267.796875 228.613281 L 207.296875 125.859375 L 125.859375 207.296875 L 228.613281 267.796875 C 216.835938 283.066406 207.148438 299.84375 199.816406 317.679688 L 96.042969 258.941406 L 66.234375 370.183594 L 185.472656 371.199219 C 182.910156 390.316406 182.910156 409.683594 185.472656 428.800781 Z M 185.472656 428.800781 " />
@@ -386,30 +393,79 @@
 <path fill-rule="evenodd" fill="rgb(0%, 50%, 0%)" fill-opacity="1" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 222.640625 359.972656 L 218.308594 393.167969 L 204 391.300781 L 208.332031 358.105469 Z M 222.640625 359.972656 " />
 <path fill-rule="evenodd" fill="rgb(100%, 0%, 0%)" fill-opacity="1" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 208.332031 358.105469 L 204 391.300781 L 189.691406 389.433594 L 194.023438 356.238281 Z M 208.332031 358.105469 " />
 </svg>
-  <path class="arrow" d="M312 688H417"/>
-  <text x="595" y="585" class="heading">MTPA characteristic</text>
   
     <g>
-      <path class="axis" d="M476 605V720H734"/>
-      <text transform="translate(453 664) rotate(-90)">Torque</text>
-      <path d="M476 720L688 668.00" stroke="#66879c" stroke-width="2.5" stroke-dasharray="6 4"/><text x="719" y="673.00">30°</text><path d="M476 720L688 640.33" stroke="#66879c" stroke-width="2.5" stroke-dasharray="6 4"/><text x="719" y="645.33">50°</text><path d="M476 720L688 616.00" stroke="#BD6335" stroke-width="4"/><text x="719" y="621.00">90°</text>
-      <text x="603" y="744">Current magnitude</text>
-      <text x="595" y="773" class="note">Schematic · angle from the d-axis</text>
+      <text x="405" y="585" class="heading">Coupled simulation</text>
+      <path class="arrow" d="M298 688H327"/>
+      <rect x="312" y="608" width="186" height="49" rx="7" fill="#e6eff5"/>
+      <text x="405" y="628">Electromagnetic</text>
+      <text x="405" y="648">model</text>
+      <rect x="312" y="724" width="186" height="42" rx="7" fill="#faece3"/>
+      <text x="405" y="751">Thermal model</text>
+      <path class="arrow" d="M341 657V723"/>
+      <text x="382" y="683" style="fill:#97481f">Losses</text>
+      <path class="arrow feedback" d="M477 724V658"/>
+      <text x="409" y="710" style="fill:#356787">Temperatures</text>
+      <path class="arrow" d="M490 688H524"/>
+    </g>
+    <g>
+      <text x="650" y="585" class="heading">S1 continuous duty</text>
+      <path class="axis" d="M562 610V723H753"/>
+      <text transform="translate(546 667) rotate(-90)">Torque</text>
+      <path d="M563 626 C599 626 620 628 642 633 C668 639 686 676 748 693"
+            fill="none" stroke="#BD6335" stroke-width="4"/>
+      <text x="657" y="746">Speed</text>
     </g>
   <path class="arrow" d="M196 790V842"/>
-  <text x="328" y="833">Geometry and materials</text>
+  <text class="step" x="218" y="833">Export of geometry and materials</text>
   <text x="196" y="875" class="heading">External FEM solver</text>
-  <text x="595" y="875" class="heading">Rotor stresses</text>
+  <text x="595" y="875" class="heading">Von Mises stress</text>
   
     <defs>
       <path id="sector" d="M22 0L21.52 4.57 M22 0H32L21.52 4.57 M32 0L31.30 6.65 M32 0H42L31.30 6.65 M42 0L41.08 8.73 M42 0H52L41.08 8.73 M52 0L50.86 10.81 M52 0H62L50.86 10.81 M62 0L60.65 12.89" fill="none"/>
       <g id="mesh"><use xlink:href="#sector" transform="rotate(0)"/><use xlink:href="#sector" transform="rotate(12)"/><use xlink:href="#sector" transform="rotate(24)"/><use xlink:href="#sector" transform="rotate(36)"/><use xlink:href="#sector" transform="rotate(48)"/><use xlink:href="#sector" transform="rotate(60)"/><use xlink:href="#sector" transform="rotate(72)"/><use xlink:href="#sector" transform="rotate(84)"/><use xlink:href="#sector" transform="rotate(96)"/><use xlink:href="#sector" transform="rotate(108)"/><use xlink:href="#sector" transform="rotate(120)"/><use xlink:href="#sector" transform="rotate(132)"/><use xlink:href="#sector" transform="rotate(144)"/><use xlink:href="#sector" transform="rotate(156)"/><use xlink:href="#sector" transform="rotate(168)"/><use xlink:href="#sector" transform="rotate(180)"/><use xlink:href="#sector" transform="rotate(192)"/><use xlink:href="#sector" transform="rotate(204)"/><use xlink:href="#sector" transform="rotate(216)"/><use xlink:href="#sector" transform="rotate(228)"/><use xlink:href="#sector" transform="rotate(240)"/><use xlink:href="#sector" transform="rotate(252)"/><use xlink:href="#sector" transform="rotate(264)"/><use xlink:href="#sector" transform="rotate(276)"/><use xlink:href="#sector" transform="rotate(288)"/><use xlink:href="#sector" transform="rotate(300)"/><use xlink:href="#sector" transform="rotate(312)"/><use xlink:href="#sector" transform="rotate(324)"/><use xlink:href="#sector" transform="rotate(336)"/><use xlink:href="#sector" transform="rotate(348)"/></g>
       <radialGradient id="stress">
-        <stop offset="35%" stop-color="#c44035"/>
-        <stop offset="50%" stop-color="#ef9440"/>
-        <stop offset="66%" stop-color="#f4d96c"/>
-        <stop offset="82%" stop-color="#49b4ad"/>
-        <stop offset="100%" stop-color="#245a99"/>
+        <stop offset="0.354839" stop-color="#c44035"/>
+        <stop offset="0.370968" stop-color="#d45f39"/>
+        <stop offset="0.387097" stop-color="#e27a3d"/>
+        <stop offset="0.403226" stop-color="#ee9140"/>
+        <stop offset="0.419355" stop-color="#f0a349"/>
+        <stop offset="0.435484" stop-color="#f1b153"/>
+        <stop offset="0.451613" stop-color="#f2bf5b"/>
+        <stop offset="0.467742" stop-color="#f3ca63"/>
+        <stop offset="0.483871" stop-color="#f4d569"/>
+        <stop offset="0.500000" stop-color="#e7d671"/>
+        <stop offset="0.516129" stop-color="#d2d279"/>
+        <stop offset="0.532258" stop-color="#becd80"/>
+        <stop offset="0.548387" stop-color="#acc987"/>
+        <stop offset="0.564516" stop-color="#9bc68e"/>
+        <stop offset="0.580645" stop-color="#8cc294"/>
+        <stop offset="0.596774" stop-color="#7dbf99"/>
+        <stop offset="0.612903" stop-color="#6fbc9e"/>
+        <stop offset="0.629032" stop-color="#62b9a3"/>
+        <stop offset="0.645161" stop-color="#56b7a8"/>
+        <stop offset="0.661290" stop-color="#4ab4ad"/>
+        <stop offset="0.677419" stop-color="#47afac"/>
+        <stop offset="0.693548" stop-color="#44a9aa"/>
+        <stop offset="0.709677" stop-color="#42a3a9"/>
+        <stop offset="0.725806" stop-color="#409ea8"/>
+        <stop offset="0.741935" stop-color="#3e98a7"/>
+        <stop offset="0.758065" stop-color="#3c93a6"/>
+        <stop offset="0.774194" stop-color="#3a8ea5"/>
+        <stop offset="0.790323" stop-color="#388aa4"/>
+        <stop offset="0.806452" stop-color="#3685a3"/>
+        <stop offset="0.822581" stop-color="#3480a2"/>
+        <stop offset="0.838710" stop-color="#327ca1"/>
+        <stop offset="0.854839" stop-color="#3078a0"/>
+        <stop offset="0.870968" stop-color="#2f749f"/>
+        <stop offset="0.887097" stop-color="#2d709e"/>
+        <stop offset="0.903226" stop-color="#2b6c9d"/>
+        <stop offset="0.919355" stop-color="#2a689c"/>
+        <stop offset="0.935484" stop-color="#29659b"/>
+        <stop offset="0.951613" stop-color="#27629b"/>
+        <stop offset="0.967742" stop-color="#265f9a"/>
+        <stop offset="0.983871" stop-color="#255c9a"/>
+        <stop offset="1.000000" stop-color="#245a99"/>
       </radialGradient>
     </defs>
     <g transform="translate(196 955)">
@@ -423,5 +479,4 @@
       <circle r="22" fill="white"/>
     </g>
   <path class="arrow" d="M289 955H502"/>
-  <text x="395" y="940" class="note">Schematic</text>
 </svg>
