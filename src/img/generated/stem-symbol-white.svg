@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -64 128 128" fill="#fff" role="img">
+  <title>stem</title>
+  
+  <g transform="scale(1)">
+  <g>
+    <path fill-rule="evenodd" d="M-53 0 a53 53 0 1 0 106 0 a53 53 0 1 0 -106 0 Z M-43 0 a43 43 0 1 0 86 0 a43 43 0 1 0 -86 0 Z"/>
+    <path transform="rotate(0)" d="M-7.2 -46 H7.2 L5.8 -36.5 H-5.8 Z"/>
+    <path transform="rotate(30)" d="M-7.2 -46 H7.2 L5.8 -36.5 H-5.8 Z"/>
+    <path transform="rotate(60)" d="M-7.2 -46 H7.2 L5.8 -36.5 H-5.8 Z"/>
+    <path transform="rotate(90)" d="M-7.2 -46 H7.2 L5.8 -36.5 H-5.8 Z"/>
+    <path transform="rotate(120)" d="M-7.2 -46 H7.2 L5.8 -36.5 H-5.8 Z"/>
+    <path transform="rotate(150)" d="M-7.2 -46 H7.2 L5.8 -36.5 H-5.8 Z"/>
+    <path transform="rotate(180)" d="M-7.2 -46 H7.2 L5.8 -36.5 H-5.8 Z"/>
+    <path transform="rotate(210)" d="M-7.2 -46 H7.2 L5.8 -36.5 H-5.8 Z"/>
+    <path transform="rotate(240)" d="M-7.2 -46 H7.2 L5.8 -36.5 H-5.8 Z"/>
+    <path transform="rotate(270)" d="M-7.2 -46 H7.2 L5.8 -36.5 H-5.8 Z"/>
+    <path transform="rotate(300)" d="M-7.2 -46 H7.2 L5.8 -36.5 H-5.8 Z"/>
+    <path transform="rotate(330)" d="M-7.2 -46 H7.2 L5.8 -36.5 H-5.8 Z"/>
+  </g>
+  <defs>
+    <mask id="rotor">
+      <circle r="29.5" fill="white"/>
+      <path d="M20 -25 C-7 -30 -20 -12 0 0 C20 12 7 30 -20 25" stroke="black" stroke-width="4.8" fill="none"/>
+    </mask>
+  </defs>
+  <g mask="url(#rotor)">
+    <rect x="-29.5" y="-29.5" width="59.0" height="59.0"/>
+    <path d="M20 -25 C-7 -30 -20 -12 0 0 C20 12 7 30 -20 25 L-29.5 29.5 H29.5 V-29.5 Z" fill="#fff"/>
+  </g>
+  </g>
+
+</svg>

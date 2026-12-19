@@ -171,15 +171,15 @@ def generate(directory):
   <path class="arrow" d="M363 162H412"/>
   {winding_factors(directory)}
   <path class="arrow" d="M196 226V275"/>
-  <text x="276" y="256">+ stator core</text>
+  <text x="276" y="256">+ Stator core</text>
   <text x="196" y="304" class="heading">Stator</text>
   {component(directory, 'stator', 94, 312, 204, 204)}
   <path class="arrow" d="M312 413H417"/>
   <text x="595" y="304" class="heading">Phase resistance (Ω)</text>
   {stator_properties(directory)}
   <path class="arrow" d="M196 520V557"/>
-  <text x="248" y="545">+ rotor</text>
-  <text x="196" y="585" class="heading">MEAS-Servo</text>
+  <text x="248" y="545">+ Rotor</text>
+  <text x="196" y="585" class="heading">Machine</text>
   {component(directory, 'motor', 94, 590, 204, 204)}
   <path class="arrow" d="M312 688H417"/>
   <text x="595" y="585" class="heading">MTPA characteristic</text>
