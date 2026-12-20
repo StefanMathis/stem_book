@@ -2,7 +2,7 @@ use std::{num::NonZeroU16, sync::Arc};
 
 use approxim::assert_abs_diff_eq;
 use book_examples::custom_slot::CustomRotorSlot;
-use book_examples::fls_364_v1::{self, copper, copper_at_20_c, electrical_steel, ferrite};
+use book_examples::fls_364_v1::{self, copper, copper_const, electrical_steel, ferrite};
 use stem_machine::prelude::*;
 
 #[test]
@@ -18,7 +18,7 @@ fn evaluate_materials() {
 
     let reference_temperature = ThermodynamicTemperature::new::<degree_celsius>(20.0);
     let hot_temperature = ThermodynamicTemperature::new::<degree_celsius>(120.0);
-    let constant = copper_at_20_c();
+    let constant = copper_const();
     let copper = copper();
     assert_eq!(
         constant.electrical_resistivity().eval(&[]),
@@ -193,7 +193,6 @@ fn draw_the_book_figures() {
         "slot_leakage",
         "steel_magnetization",
         "steel_permeability",
-        "steel_losses",
         "stator_core",
         "rotor_core",
         "stator_assembly",

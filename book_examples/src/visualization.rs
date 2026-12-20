@@ -138,7 +138,7 @@ pub fn plot_book_figures(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn s
 }
 
 fn plot_steel(steel: &Material, dir: &Path) -> Result<(), cairo_viewport::Error> {
-    use crate::fls_364_v1::{B_TESLA, H_A_PER_M};
+    use crate::fls_364_v1::{B_TESLA, H_A_PER_M, IRON_FILL_FACTOR};
 
     let viewport = Viewport::new([0.0, 0.0], 1.0, 360, 240);
     // Each plot spans four intervals on both axes.
@@ -208,29 +208,21 @@ fn plot_steel(steel: &Material, dir: &Path) -> Result<(), cairo_viewport::Error>
             let (x, y) = point(b.get::<tesla>(), mu);
             cr.line_to(x, y);
         }
-        cr.stroke()
-    })?;
-    write_figure(&viewport, &dir.join("steel_losses.svg"), |cr| {
-        let point = axes(
-            cr,
-            "Peak flux density (T)",
-            "Specific iron losses (W/kg)",
-            2.0,
-            12.0,
-        )?;
-        for (hz, x, y) in [(50.0, 293.0, 116.0), (100.0, 258.0, 55.0)] {
-            if hz == 100.0 {
-                cr.set_source_rgb(0.05, 0.35, 0.55);
+        cr.stroke()?;
+
+        // Compare the model with the stack data before the low-field approximation.
+        cr.set_source_rgb(0.05, 0.35, 0.55);
+        for (h, b_sheet) in H_A_PER_M.into_iter().zip(B_TESLA) {
+            if h == 0.0 {
+                continue; // B / (μ₀ H) is undefined at the origin.
             }
-            let frequency = Frequency::new::<hertz>(hz);
-            for i in 0..=200 {
-                let b = MagneticFluxDensity::new::<tesla>(f64::from(i) / 100.0);
-                let loss = steel.iron_losses().eval(&[b.into(), frequency.into()]);
-                let (x, y) = point(b.get::<tesla>(), loss.get::<watt_per_kilogram>());
-                cr.line_to(x, y);
+            let b_air = VACUUM_PERMEABILITY_UNITLESS * h;
+            let b_stack = IRON_FILL_FACTOR * b_sheet + (1.0 - IRON_FILL_FACTOR) * b_air;
+            if b_stack <= 2.0 {
+                let (x, y) = point(b_stack, b_stack / b_air);
+                cr.arc(x, y, 3.0, 0.0, std::f64::consts::TAU);
+                cr.fill()?;
             }
-            cr.stroke()?;
-            label(cr, x, y, &format!("{hz} Hz"))?;
         }
         Ok(())
     })

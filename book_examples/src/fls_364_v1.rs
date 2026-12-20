@@ -13,50 +13,88 @@ const ROTOR_SLOTS: NonZeroU16 = NonZeroU16::new(28).expect("compile-time error i
 // ANCHOR_END: setup
 
 // ANCHOR: constant_copper
-pub fn copper_at_20_c() -> Material {
+pub fn copper_const() -> Arc<Material> {
     let mut copper = Material::default();
     copper.set_name("Copper".into());
-    copper.set_mass_density(MassDensity::new::<kilogram_per_cubic_meter>(8920.0).into());
-    let resistivity = ElectricalResistivity::new::<ohm_meter>(1e-6 / 56.0);
-    copper.set_electrical_resistivity(resistivity.into());
-    copper
+
+    let mass_density: VarQuantity<MassDensity> =
+        MassDensity::new::<kilogram_per_cubic_meter>(8920.0).into();
+    copper.set_mass_density(mass_density);
+
+    let resistivity: VarQuantity<ElectricalResistivity> =
+        ElectricalResistivity::new::<ohm_meter>(1e-6 / 56.0).into();
+    copper.set_electrical_resistivity(resistivity);
+
+    Arc::new(copper)
 }
 // ANCHOR_END: constant_copper
 
 // ANCHOR: variable_copper
 pub fn copper() -> Arc<Material> {
-    let mut copper = copper_at_20_c();
-    let reference = copper.electrical_resistivity().eval(&[]);
-    let reference_temperature = ThermodynamicTemperature::new::<degree_celsius>(20.0);
-    let temperature_interval = DynQuantity::new(1.0, PredefUnit::Temperature);
-    let coefficient = DynQuantity::new(0.00393, PredefUnit::None) / temperature_interval;
-    let resistivity =
-        unary::FirstOrderTaylor::new(reference.into(), coefficient, reference_temperature.into())
-            .expect("valid resistivity law");
-    copper.set_electrical_resistivity(VarQuantity::new(resistivity).expect("resistivity units"));
+    let mut copper = Material::default();
+    copper.set_name("Copper".into());
+
+    // Keep the mass density constant
+    let mass_density: VarQuantity<MassDensity> =
+        MassDensity::new::<kilogram_per_cubic_meter>(8920.0).into();
+    copper.set_mass_density(mass_density);
+
+    // Resistivity at the reference temperature of 20 °C.
+    let rho_ref = ElectricalResistivity::new::<ohm_meter>(1e-6 / 56.0);
+    // Relative temperature coefficient at 20 °C, in inverse kelvin.
+    let alpha = DynQuantity::new(0.00393, PredefUnit::None)
+        / DynQuantity::new(1.0, PredefUnit::Temperature);
+    let t_ref = ThermodynamicTemperature::new::<degree_celsius>(20.0);
+
+    // Note 1
+    let first_order_taylor = var_quantity::unary::FirstOrderTaylor::new(
+        DynQuantity::from(rho_ref),
+        alpha,
+        DynQuantity::from(t_ref),
+    )
+    .expect("alpha has units of inverse temperature");
+
+    // Note 2
+    copper.set_electrical_resistivity(
+        VarQuantity::new(first_order_taylor)
+            .expect("rho_ref has dimension of electrical resistivity"),
+    );
+
     Arc::new(copper)
 }
 // ANCHOR_END: variable_copper
 
 // ANCHOR: ferrite
-pub fn ferrite() -> Arc<Material> {
-    let mut ferrite = Material::default();
-    ferrite.set_name("NMF-12J 430mT".into());
-    ferrite.set_mass_density(MassDensity::new::<kilogram_per_cubic_meter>(4950.0).into());
+pub fn ferrite_remanence() -> VarQuantity<MagneticFluxDensity> {
     let reference = MagneticFluxDensity::new::<tesla>(0.43);
     let reference_temperature = ThermodynamicTemperature::new::<degree_celsius>(20.0);
     let temperature_interval = DynQuantity::new(1.0, PredefUnit::Temperature);
     let coefficient = DynQuantity::new(-0.001733, PredefUnit::None) / temperature_interval;
-    let remanence =
+    let first_order_taylor =
         unary::FirstOrderTaylor::new(reference.into(), coefficient, reference_temperature.into())
-            .expect("valid remanence law");
-    ferrite.set_remanence(VarQuantity::new(remanence).expect("flux density units"));
+            .expect("alpha has units of inverse temperature");
+    VarQuantity::new(first_order_taylor).expect("reference has units of magnetic flux density")
+}
+
+pub fn ferrite() -> Arc<Material> {
+    let mut ferrite = Material::default();
+    ferrite.set_name("NMF-12J 430mT".into());
+    ferrite.set_mass_density(MassDensity::new::<kilogram_per_cubic_meter>(4950.0).into());
+
+    // Bound the magnitude of the remanence from below.
+    let remanence = ferrite_remanence().clamp(
+        MagneticFluxDensity::new::<tesla>(0.0),
+        MagneticFluxDensity::new::<tesla>(f64::INFINITY),
+    );
+
+    ferrite.set_remanence(remanence);
     Arc::new(ferrite)
 }
 // ANCHOR_END: ferrite
 
 // ANCHOR: permeability
-const IRON_FILL_FACTOR: f64 = 0.95;
+// Note 1
+pub(crate) const IRON_FILL_FACTOR: f64 = 0.95;
 
 pub const H_A_PER_M: [f64; 27] = [
     0.0, 11.57, 22.11, 31.71, 40.47, 48.50, 55.29, 64.02, 75.66, 89.24, 107.67, 134.83, 179.45,
@@ -70,6 +108,7 @@ pub const B_TESLA: [f64; 27] = [
 ];
 
 pub fn steel_permeability() -> FerromagneticPermeability {
+    // Note 2
     let curve = MagnetizationCurve::new(
         H_A_PER_M
             .map(MagneticFieldStrength::new::<ampere_per_meter>)
@@ -78,7 +117,7 @@ pub fn steel_permeability() -> FerromagneticPermeability {
         IRON_FILL_FACTOR,
     )
     .expect("valid magnetization curve");
-    FerromagneticPermeability::from_magnetization(curve).expect("valid permeability")
+    FerromagneticPermeability::from_magnetization(curve).expect("valid permeability splines")
 }
 // ANCHOR_END: permeability
 

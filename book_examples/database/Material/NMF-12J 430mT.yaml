@@ -3,10 +3,15 @@ Material:
   name: NMF-12J 430mT
   relative_permeability: 1.05
   remanence:
-    FirstOrderTaylor:
-      base_value: 0.43 T
-      expansion_point: 20.0 °C
-      slope: -0.1733 % / K
+    tokens:
+      - OperandFn:
+          FirstOrderTaylor:
+            base_value: 0.43 T
+            expansion_point: 20.0 °C
+            slope: -0.1733 % / K
+      - Clamp:
+          min: 0.0 # T
+          max: .inf
   iron_losses: 0
   mass_density: 4950 kg/m^3 # https://www.bomatec.com/wp-content/uploads/2021/12/BMHFa-3227.pdf
   electrical_resistivity: 1e6 Ohm*m

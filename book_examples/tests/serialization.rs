@@ -64,6 +64,17 @@ fn read_full_materials_from_database() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("database");
     let motor = persistence::load_from_database(&path).expect("valid database entry");
     assert_eq!(motor.name(), "FLS-364 V1");
+    let mut database = serde_mosaic::DatabaseManager::open(&path, serde_mosaic::SerdeYaml).unwrap();
+    let ferrite = fls_364_v1::ferrite();
+    let database_ferrite: Material = database.read(ferrite.name()).unwrap();
+    for temp in [20.0, 120.0, 650.0] {
+        let inputs = [ThermodynamicTemperature::new::<degree_celsius>(temp).into()];
+        assert_abs_diff_eq!(
+            database_ferrite.remanence().eval(&inputs).get::<tesla>(),
+            ferrite.remanence().eval(&inputs).get::<tesla>(),
+            epsilon = 1e-12
+        );
+    }
     let database_steel = motor.stator().core().material();
     let steel = fls_364_v1::electrical_steel();
     assert_eq!(database_steel.iron_losses(), steel.iron_losses());

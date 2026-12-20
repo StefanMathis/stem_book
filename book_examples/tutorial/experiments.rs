@@ -9,17 +9,44 @@ mod material {
 
     // ANCHOR: copper_resistivity
     fn main() {
+        let copper_const = copper_const();
         let copper = copper();
-        for celsius in [20.0, 120.0] {
-            let temperature = ThermodynamicTemperature::new::<degree_celsius>(celsius);
+
+        for temp in [20.0, 120.0] {
+            let temperature = ThermodynamicTemperature::new::<degree_celsius>(temp);
+
+            let resistivity = copper_const
+                .electrical_resistivity()
+                .eval(&[temperature.into()])
+                .get::<ohm_meter>();
+            println!("Resistivity of copper_const at {temp} °C: {resistivity:.4e} Ω·m");
+
             let resistivity = copper
                 .electrical_resistivity()
                 .eval(&[temperature.into()])
                 .get::<ohm_meter>();
-            println!("Copper resistivity at {celsius} °C: {resistivity:.4e} Ω·m");
+            println!("Resistivity of copper at {temp} °C: {resistivity:.4e} Ω·m");
         }
     }
     // ANCHOR_END: copper_resistivity
+}
+
+mod magnet {
+    use super::*;
+
+    // ANCHOR: compare_remanence
+    fn main() {
+        let linear = ferrite_remanence();
+        let magnet = ferrite();
+        for temp in [20.0, 120.0, 650.0] {
+            let temperature = ThermodynamicTemperature::new::<degree_celsius>(temp);
+            let inputs = [temperature.into()];
+            let raw = linear.eval(&inputs).get::<tesla>();
+            let clamped = magnet.remanence().eval(&inputs).get::<tesla>();
+            println!("{temp} °C: linear {raw:.4} T, clamped {clamped:.4} T");
+        }
+    }
+    // ANCHOR_END: compare_remanence
 }
 
 mod steel {
@@ -34,6 +61,12 @@ mod steel {
             let loss = steel.iron_losses().eval(&[peak.into(), frequency.into()]);
             println!("{f} Hz: {:.4} W/kg", loss.get::<watt_per_kilogram>());
         }
+
+        let loss = steel.iron_losses().eval(&[peak.into()]);
+        println!(
+            "Frequency omitted: {:.4} W/kg",
+            loss.get::<watt_per_kilogram>()
+        );
     }
     // ANCHOR_END: iron_losses
 }
