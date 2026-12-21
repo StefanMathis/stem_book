@@ -91,6 +91,8 @@ mod custom_slot {
     fn main() {
         let predefined = rotor_slot();
         let custom = CustomRotorSlot;
+
+        // One layer in the slot
         let layout = CoilLayout::Single;
 
         println!(

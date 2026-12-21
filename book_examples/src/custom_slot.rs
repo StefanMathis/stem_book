@@ -22,14 +22,14 @@ impl Slot for CustomRotorSlot {
 
     fn outline(&self) -> std::borrow::Cow<'_, Polysegment> {
         let points_mm = [
-            [-0.75, 0.00],
+            [-0.75, 0.00], // Point 1
             [-0.75, 0.75],
             [-4.00, 1.25],
             [-3.38, 6.79],
             [3.38, 6.79],
             [4.00, 1.25],
             [0.75, 0.75],
-            [0.75, 0.00],
+            [0.75, 0.00], // Point 8
         ];
         let points_m = points_mm.map(|[x, y]| [x * 1e-3, y * 1e-3]);
         std::borrow::Cow::Owned(Polysegment::from_points(&points_m))
