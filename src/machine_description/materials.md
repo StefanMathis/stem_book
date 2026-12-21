@@ -17,10 +17,11 @@ Append this function to `src/main.rs`, outside `main`:
 {{#include ../../book_examples/src/fls_364_v1.rs:constant_copper}}
 ```
 
-Four details are worth a closer look:
+Four aspects are worth a closer look:
 
-- `Arc<Material>` lets the wires share the same material. Cloning the `Arc`
-  gives us another reference without copying the material data.
+- `Arc<Material>` lets us reuse the return value of the function across multiple
+  motor components without copying the material data. For example, each wire of
+  a winding has its own `Arc<Material>` instance.
 - In the [database example](../serialization_and_deserialization.md#reusing-materials),
   we use the name `Copper` to look up a `Material` entry.
 - The [`uom`](https://crates.io/crates/uom) crate encodes the dimensions of a
@@ -177,8 +178,9 @@ motor.
 Why is the orange permeability curve flat at low flux densities? The blue dots
 in the right-hand plot show `μᵣ` calculated from the measured data, taking into
 account the iron fill factor discussed below. To improve stability in iterative
-calculations, stem replaces the initial rise with a horizontal line at the
-maximum permeability. The model curve then decreases as the steel saturates.
+calculations, [`FerromagneticPermeability`][permeability] replaces the initial
+rise with a horizontal line at the maximum permeability. The model curve then
+decreases as the steel saturates.
 
 When the steel is far from saturation, its permeability is usually so high that
 the air gap accounts for most of the reluctance along the main flux path. That
@@ -246,9 +248,9 @@ For frequency *f* and peak flux density *B̂* in the steel, define
 
 For brevity, the following example uses the loss coefficients already
 determined for M270-50A.[^m270-loss-coefficients] Alternatively,
-[`JordanModel`](https://docs.rs/stem_material/0.5.1/stem_material/jordan_loss_model/struct.JordanModel.html)
-can determine the coefficients directly from measured loss curves by
-least-squares fitting. See the [`stem_material` README][jordan] for an example.
+[`JordanModel`][jordan_model] can determine the coefficients directly from
+measured loss curves by least-squares fitting. See the
+[`stem_material` README][jordan] for an example.
 
 <!-- tutorial: append -->
 ```rust
@@ -305,9 +307,10 @@ designed to stand on its own. This is true for all crates within the framework.
 On the next page, we'll define the [stator and rotor slots](slots.md).
 
 [steel-data]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/database/Material/M270-50A.yaml
-[permeability]: https://docs.rs/stem_material/0.5.1/stem_material/ferromagnetic_permeability/struct.FerromagneticPermeability.html
+[permeability]: https://docs.rs/stem_material/latest/stem_material/ferromagnetic_permeability/struct.FerromagneticPermeability.html
+[jordan_model]: https://docs.rs/stem_material/latest/stem_material/jordan_loss_model/struct.JordanModel.html
 [saturation]: https://modelica.org/events/conference2008/sessions/session2d2.pdf
-[quantity-function]: https://docs.rs/var_quantity/0.7.0/var_quantity/trait.QuantityFunction.html
+[quantity-function]: https://docs.rs/var_quantity/latest/var_quantity/trait.QuantityFunction.html
 [jordan]: https://crates.io/crates/stem_material
 
 [^jordan-model]: A. Krings and J. Soulard, [*Overview and Comparison of Iron Loss Models for Electrical Machines*](https://kth.diva-portal.org/smash/get/diva2:472996/FULLTEXT01.pdf), 2010, Eq. (2). The paper writes the model in terms of unnormalized frequency and peak flux density.
