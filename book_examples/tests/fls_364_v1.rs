@@ -191,6 +191,7 @@ fn draw_the_book_figures() {
         "rotor_slot",
         "custom_slot",
         "slot_leakage",
+        "rotor_flux_barrier",
         "steel_magnetization",
         "steel_permeability",
         "stator_core",

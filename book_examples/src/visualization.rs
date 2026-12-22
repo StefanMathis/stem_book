@@ -118,6 +118,7 @@ pub fn plot_book_figures(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn s
         rotor_slot.draw(cr)
     })?;
     plot_custom_slot(dir)?;
+    plot_flux_barrier(motor.rotor().core(), dir)?;
 
     for (name, assembly, zones) in [
         ("stator", motor.stator(), &stator_zones),
@@ -134,6 +135,29 @@ pub fn plot_book_figures(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn s
             Ok(())
         })?;
     }
+    Ok(())
+}
+
+fn plot_flux_barrier(core: &RotCore, dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    use crate::fls_364_v1::{ferrite, rotor_flux_barrier};
+    use std::f64::consts::FRAC_PI_2;
+
+    let mut contour = rotor_flux_barrier(ferrite())
+        .combine(core.as_core_ref())?
+        .into_iter()
+        .next()
+        .ok_or("rotor flux barrier has no cutouts")?;
+    // Align the first pole with negative y so the V opens upwards in the SVG.
+    let pole_axis = core.d_axis_offset() / f64::from(core.pole_pairs().get());
+    contour.rotate([0.0, 0.0], pole_axis + FRAC_PI_2);
+    let mut outline = SLOT_STYLE;
+    outline.background_color.a = 0.0;
+    outline.line_width = 1.0;
+    let barrier = DrawableCow::new(contour, outline);
+    let viewport = padded_viewport(barrier.bounding_box(), 600);
+    write_figure(&viewport, &dir.join("rotor_flux_barrier.svg"), |cr| {
+        barrier.draw(cr)
+    })?;
     Ok(())
 }
 

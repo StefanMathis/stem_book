@@ -1,6 +1,6 @@
 # Slots
 
-A slot is a cavity on the air-gap side of a magnetic core that accommodates
+A _slot_ is a cavity on the air-gap side of a magnetic core that accommodates
 the conductors of a winding. In the [cross section of the FLS-364 V1](../machine_description.md),
 you can see 36 slots evenly spaced around the stator bore and 28 around
 the outer circumference of the rotor.

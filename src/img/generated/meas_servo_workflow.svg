@@ -395,7 +395,7 @@
 </svg>
   
     <g>
-      <text x="405" y="585" class="heading">Coupled simulation</text>
+      <text x="405" y="585" class="heading" textLength="205" lengthAdjust="spacingAndGlyphs">Coupled simulation</text>
       <path class="arrow" d="M298 688H327"/>
       <rect x="312" y="608" width="186" height="49" rx="7" fill="#e6eff5"/>
       <text x="405" y="628">Electromagnetic</text>
@@ -409,7 +409,7 @@
       <path class="arrow" d="M490 688H524"/>
     </g>
     <g>
-      <text x="650" y="585" class="heading">S1 continuous duty</text>
+      <text x="650" y="585" class="heading" textLength="205" lengthAdjust="spacingAndGlyphs">S1 continuous duty</text>
       <path class="axis" d="M562 610V723H753"/>
       <text transform="translate(546 667) rotate(-90)">Torque</text>
       <path d="M563 626 C599 626 620 628 642 633 C668 639 686 676 748 693"

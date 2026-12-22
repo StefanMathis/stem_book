@@ -198,8 +198,8 @@ pub fn rotor_flux_barrier(ferrite: Arc<Material>) -> V1rFluxBarrier {
         magnet_space_height: mm(20.0),
         glue_gap: mm(0.2),
         leakage_path_width: mm(1.0),
-        magnet_material: Some(ferrite),
-        cache: None,
+        magnet_material: Some(ferrite), // Note 1
+        cache: None,                    // Note 2
     }
 }
 // ANCHOR_END: rotor_flux_barrier
