@@ -22,7 +22,7 @@ the machine.
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:assemblies}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:assemblies}}
 ```
 
 If you followed the [custom slot extension](slots.md#defining-your-own-slot),

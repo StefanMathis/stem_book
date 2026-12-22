@@ -1,0 +1,5 @@
+# Illustrative assumptions for the glass-fibre reinforced polymer sleeves.
+Material:
+  name: GFRP
+  relative_permeability: 1.0
+  mass_density: 1900 kg/m^3

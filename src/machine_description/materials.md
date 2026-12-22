@@ -14,7 +14,7 @@ Append this function to `src/main.rs`, outside `main`:
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:constant_copper}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:constant_copper}}
 ```
 
 Four aspects are worth a closer look:
@@ -47,7 +47,7 @@ from [`var_quantity`](https://crates.io/crates/var_quantity):
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:variable_copper}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:variable_copper}}
 ```
 
 At **Note 1**, `FirstOrderTaylor::new` takes three values of type
@@ -101,7 +101,7 @@ We can keep the linear approximation and impose a lower bound of 0 T with
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:ferrite}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:ferrite}}
 ```
 
 **Optional experiment:** Compare the two functions at 20 °C and 120 °C.
@@ -168,7 +168,7 @@ motor.
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:permeability}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:permeability}}
 ```
 
 | Sheet data near the knee of the curve | Permeability of the laminated stack |
@@ -254,7 +254,7 @@ measured loss curves by least-squares fitting. See the
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:losses}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:losses}}
 ```
 
 ### Material
@@ -264,7 +264,7 @@ iron losses into a single material definition for M270-50A:
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:steel}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:steel}}
 ```
 
 When evaluating the electrical resistivity of copper, we supplied a single

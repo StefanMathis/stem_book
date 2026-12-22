@@ -1,4 +1,4 @@
-//! An alternative description of the FLS-364 V1 rotor slot.
+//! An alternative description of the FLS-364 V1 rotor slot for the Slots chapter.
 
 use stem_machine::prelude::*;
 

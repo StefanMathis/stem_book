@@ -107,12 +107,19 @@ temperature dependence used by the Rust example.
 {{#include ../book_examples/database/Material/Copper.yaml}}
 ```
 
-Pass the database root (`book_examples/database` when running from the repository
-root) to the database manager. `read` takes the entry name, `FLS-364 V1`,
-and uses the expected `RotMachine` type to locate and read the machine:
+The companion crate opens its database relative to its own `Cargo.toml`.
+That way, all examples can share the same materials regardless of the
+directory from which we run Cargo.
 
 ```rust
-{{#include ../book_examples/src/persistence.rs:read_database}}
+{{#include ../book_examples/src/persistence.rs:database}}
+```
+
+`read` takes the entry name, `FLS-364 V1`, and uses the expected
+`RotMachine` type to locate and read the machine:
+
+```rust
+{{#include ../book_examples/examples/serialization.rs:read_database}}
 ```
 
 <a id="motor-yaml-example"></a>
@@ -153,4 +160,4 @@ the input at three levels:
 [database-machine]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/database/RotMachine/FLS-364%20V1.yaml
 [serialization-source]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/examples/serialization.rs
 [persistence-source]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/src/persistence.rs
-[custom-slot]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/src/custom_slot.rs
+[custom-slot]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/src/machines/fls_364_v1/custom_slot.rs

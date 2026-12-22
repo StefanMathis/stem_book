@@ -37,7 +37,7 @@ Paste the imports and constants at the top of `src/main.rs`, above the
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../book_examples/src/fls_364_v1.rs:setup}}
+{{#include ../book_examples/src/machines/fls_364_v1.rs:setup}}
 ```
 
 The [`stem_machine` prelude](https://docs.rs/stem_machine/0.1.2/stem_machine/prelude/)

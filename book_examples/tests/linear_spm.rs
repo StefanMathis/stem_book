@@ -1,0 +1,32 @@
+use approxim::assert_abs_diff_eq;
+use book_examples::{machines::linear_spm, persistence};
+use stem_machine::prelude::*;
+
+#[test]
+fn compare_linear_spm_descriptions() -> Result<(), Box<dyn std::error::Error>> {
+    let mut database = persistence::database()?;
+    let built = linear_spm::build(&mut database)?;
+    let loaded: LinMachine = database.read("Linear SPM")?;
+
+    for motor in [&built, &loaded] {
+        assert_eq!(motor.stator().slots(), 12);
+        assert_eq!(motor.rotor().num_surface_magnets(), 20);
+        assert!(motor.rotor().winding().is_none());
+        // The cores are separated by two sleeves, the clearance and one magnet layer.
+        let clearance = motor.geometric_air_gap().get::<millimeter>();
+        let core_gap = motor.core_air_gap().get::<millimeter>();
+        assert_abs_diff_eq!(clearance, 2.0, epsilon = 1e-12);
+        assert_abs_diff_eq!(core_gap, 11.0, epsilon = 1e-12);
+        // Twenty 20 × 8 × 5 mm³ blocks of SmCo at 8300 kg/m³.
+        let mass = motor.rotor().surface_magnets_mass().eval(&[]);
+        assert_abs_diff_eq!(mass.get::<kilogram>(), 0.1328, epsilon = 1e-12);
+    }
+    assert_eq!(built.mass().eval(&[]), loaded.mass().eval(&[]));
+    let phase = std::num::NonZeroU16::MIN;
+    let inputs = [ThermodynamicTemperature::new::<degree_celsius>(20.0).into()];
+    assert_eq!(
+        built.stator().resistance(phase).eval(&inputs),
+        loaded.stator().resistance(phase).eval(&inputs)
+    );
+    Ok(())
+}

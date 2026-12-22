@@ -1,0 +1,76 @@
+# Illustrative design, matching machines::linear_spm::build.
+LinMachine:
+  name: Linear SPM
+  geometric_air_gap: 2 mm
+  stator:
+    core:
+      width: 200 mm
+      height: 20 mm
+      axial_length: 20 mm
+      axial_coil_overhang: 6 mm
+      skew_angle: 0.0
+      iron_fill_factor: 0.95
+      material:
+        name: M330-35A
+      pole_pairs: 5
+      air_gap:
+        SlottedAirGap:
+          slots: 12
+          starts_in_slot_middle: true
+          carter_factor_model: Bin12
+          slot:
+            RectangularSlot:
+              width: 10 mm
+              opening_width: 2 mm
+              height: 12 mm
+              opening_height: 1 mm
+              consider_tooth_tip_leakage: true
+    winding:
+      ToothCoilWinding:
+        slots: 12
+        pole_pairs: 5
+        phases: 3
+        layers: 2
+        winding_table_constructor: Tingley
+        turns_per_coil: 50
+        parallel_paths: 1
+        connection: Star
+        wire:
+          SffWire:
+            conductor_material:
+              name: Copper
+            slot_fill_factor_conductor: 0.375
+            slot_fill_factor_overall: 0.4
+        end_winding_leakage_coefficient: 0.25
+    sleeve:
+      material:
+        name: GFRP
+      thickness: 2 mm
+  rotor:
+    core:
+      width: 200 mm
+      height: 10 mm
+      axial_length: 20 mm
+      axial_coil_overhang: 0 mm
+      skew_angle: 0.0
+      iron_fill_factor: 0.95
+      material:
+        name: M330-35A
+      pole_pairs: 5
+      air_gap:
+        PlainAirGap: {}
+    surface_magnet_assembly:
+      magnet:
+        BlockMagnet:
+          length: 20 mm
+          width: 8 mm
+          thickness: 5 mm
+          fillet: 0 mm
+          material:
+            name: SmCo MEAS-Servo
+      num_axial: 1
+      num_tangential: 2
+    sleeve:
+      material:
+        name: GFRP
+      thickness: 2 mm

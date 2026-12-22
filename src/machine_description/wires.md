@@ -22,7 +22,7 @@ It does not describe the exact packing of the strands in the slot.
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:stator_wire}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:stator_wire}}
 ```
 
 The five strands conduct in parallel **within each turn**. This is
@@ -39,7 +39,7 @@ combined with its core.
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:rotor_bar}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:rotor_bar}}
 ```
 
 **Optional experiment:** Replace only `main` and run `cargo run` to

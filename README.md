@@ -108,12 +108,20 @@ or their source data to make changes that survive the next build.
 
 ```bash
 cargo run --locked --manifest-path book_examples/Cargo.toml --example fls_364_v1
+cargo run --locked --manifest-path book_examples/Cargo.toml --example linear_spm
 cargo run --locked --manifest-path book_examples/Cargo.toml --example serialization
 cargo run --locked --manifest-path book_examples/Cargo.toml --features plot --example plot -- figures
 ```
 
-The plot example writes the FLS-364 V1 and custom slot figures to the requested
-directory. It also generates the inputs for the introduction.
+The plot example writes the FLS-364 V1, custom slot and linear SPM figures
+to the requested directory. It also generates the inputs for the introduction.
+
+Each worked machine has a module in `book_examples/src/machines/`, a runnable
+example in `book_examples/examples/` and checks in `book_examples/tests/`.
+Use the same file stem for all three (for example, `linear_spm.rs`). Register
+new modules in `book_examples/src/lib.rs`. The examples share the material
+database through `persistence::database()` and the cross-section renderer
+through `visualization::plot_machine()`.
 
 Source examples live in `book_examples/` and are included in the chapters with
 mdBook's named anchors. Keep the working source and the book's assertions in

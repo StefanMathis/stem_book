@@ -59,7 +59,7 @@ sides. The builder expects the angle in radians, hence `to_radians()`.
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:stator_slot}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:stator_slot}}
 ```
 
 **Optional experiment:** The stator slot has a rectangular opening 2 mm
@@ -93,7 +93,7 @@ slope.
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:rotor_slot}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:rotor_slot}}
 ```
 
 Both builders set `consider_tooth_tip_leakage` to `true`. This includes
@@ -121,9 +121,9 @@ Append the following block to `src/main.rs` alongside `rotor_slot()`.
 
 <!-- tutorial: extension -->
 ```rust
-{{#include ../../book_examples/src/custom_slot.rs:custom_slot}}
+{{#include ../../book_examples/src/machines/fls_364_v1/custom_slot.rs:custom_slot}}
 
-{{#include ../../book_examples/src/custom_slot.rs:custom_slot_impl}}
+{{#include ../../book_examples/src/machines/fls_364_v1/custom_slot.rs:custom_slot_impl}}
 ```
 
 The outline starts at the left edge of the opening and follows the numbered

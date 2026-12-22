@@ -2,6 +2,8 @@
 //! See Stefan Mathis, *Permanentmagneterregte Line-Start-Antriebe in Ferrittechnik*,
 //! 2019, <https://kluedo.ub.rptu.de/frontdoor/index/index/docId/8192>.
 
+pub mod custom_slot;
+
 // ANCHOR: setup
 use std::{f64::consts::FRAC_PI_2, num::NonZeroU16, sync::Arc};
 

@@ -1,26 +1,40 @@
 # Magnetic cores
 
-A rotary core locates the [slot profile](slots.md) and any
-[flux barriers](flux_barriers.md) in the machine cross section. The
-`air_gap_radius` gives the nominal radius of the core face looking towards
-the gap. The `yoke_radius` gives the radius of the opposite face. Comparing
-the two tells stem whether the core is outside or inside the air gap.
+A _magnetic core_ (or _core_ for short) forms the backbone of a stator or
+rotor assembly. It provides a low-reluctance path for the magnetic flux and
+serves as a mounting point for other motor components such as magnets,
+windings or sleeves. Magnetic cores are often manufactured by stacking thin
+sheets of electrical steel, such as the M270-50A we defined on the
+[Materials](materials.md#electrical-steel) page.
+
+For the stator and rotor of the FLS-364 V1, we use two instances of
+[`RotCore`][rot-core] from the [`stem_core`](https://crates.io/crates/stem_core)
+crate. The basic shape of a `RotCore` is a hollow cylinder. Two radii
+characterise its cross section: `air_gap_radius` gives the nominal radius
+of the surface facing the air gap, and `yoke_radius` gives the radius of
+the opposite surface.
+
+If `air_gap_radius` is smaller than `yoke_radius`, the core surrounds the
+air gap and is therefore an _outer core_. Conversely, if `air_gap_radius`
+is larger, it is an _inner core_.
 
 | Core | Air-gap radius | Yoke radius |
 | --- | ---: | ---: |
 | Outer stator | 55.0 mm (bore) | 85.0 mm (outside) |
 | Inner rotor | 54.4 mm (outside) | 19.0 mm (bore) |
 
-Both stacks are 165 mm long along the shaft, a dimension you cannot see in
-the cross section. The `iron_fill_factor` of 0.95 accounts for the portion
-of the laminated stack occupied by iron. This is separate from the amount
-of copper in a slot. Skew would displace the slot pattern circumferentially
-along the stack; here it is zero. The axial coil overhang is also zero:
-there is no extra straight length specified beyond the two ends of the
-stack. This still leaves the end winding that connects the coil sides.
+Notice that the radii tell us which core is on the outside, but not which
+one belongs to the stator. In an external-rotor motor, for example, the
+outer core belongs to the rotor. We assign the two assemblies their roles
+in the machine once we [combine them](machine.md) with `RotMachine::new`.
 
-The bare core cross sections show the slots and flux barriers with the
-winding and magnet cavities empty.
+To describe the exact core geometry, we now add the [slots](slots.md) and
+[flux barriers](flux_barriers.md) defined on the previous pages. The slot
+profile returned by `stator_slot()` is repeated 36 times around the stator bore. Similarly, the profile returned by `rotor_slot()` is repeated 28 times around
+the outer circumference of the rotor. While the stator core has no flux barrier,
+the rotor core uses the V-shaped barrier from `rotor_flux_barrier()`, whose
+contour is repeated once for each pole. The resulting core geometries are shown
+below.
 
 | Stator core | Rotor core |
 | --- | --- |
@@ -28,25 +42,48 @@ winding and magnet cavities empty.
 
 ## Stator core
 
-`SlottedAirGap` uses the profile from `stator_slot()` in [Slots](slots.md)
-and repeats it 36 times around the bore. The two pole pairs describe the
-magnetic periodicity; four pole pitches fit
-around the circumference, with nine stator slot pitches per pole.
-The stator has no flux barrier.
+Let's start with the stator. In [`RotCoreBuilder`][rot-core-builder], we
+use [`SlottedAirGap`][slotted-air-gap] to specify the slot profile and how
+often to repeat it. With two pole pairs, the 36 stator slots give us nine
+slots per pole. The stator has no flux barrier.
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:stator_core}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:stator_core}}
 ```
+
+Unlike slots and flux barriers, magnetic cores come in only two variants:
+[`RotCore`][rot-core] for rotary machines and [`LinCore`][lin-core] for
+linear machines. It is neither necessary nor possible to implement additional
+core types in stem.
+
+Instead, stem delegates the definition of the more complex geometric
+features of a core to two traits:
+
+- [`AirGap`][air-gap] describes the geometry of the core surface facing
+  the air gap.
+- [`FluxBarrier`][flux-barrier] describes the cutouts within the core and
+  any interior magnets they accommodate.
+
+Both traits can be implemented for custom types. In our example, we use
+`SlottedAirGap`, a predefined implementation of `AirGap` that distributes
+a slot profile along the air-gap surface.
+
+The cross section doesn't show the length of the stack along the shaft
+(`axial_length`), which is 165 mm for both cores. To calculate how much
+steel each stack contains, we use the same [iron fill factor](materials.md#magnetization-characteristic)
+of 0.95 as in the material definition.
+
+Neither core is skewed (`skew_angle: 0.0`). Setting `axial_coil_overhang`
+to zero means that the straight coil sides end flush with the stack.
+The end windings still connect them.
 
 ## Rotor core
 
-The rotor repeats one slot profile 28 times around the outside. It places
-the barrier from `rotor_flux_barrier()` once per pole, so the four-pole
-rotor has four V-shaped pairs of magnets. Both cores share the same electrical-steel
-definition. `RotCoreBuilder` accepts `Box<dyn AirGap>` and an optional
-`Box<dyn FluxBarrier>` so the same core type can combine different
-air-gap contours and barrier geometries.
+For the rotor, we use the same electrical steel and the same builder.
+`RotCoreBuilder` accepts `Box<dyn AirGap>` and an optional
+`Box<dyn FluxBarrier>`, so we can supply both the slotted air-gap surface
+and the V-shaped flux barriers.
 
 This time, pass the slot into the function. `SlottedAirGap::new` accepts
 an `Arc<dyn Slot>`, so the caller can choose any profile that implements
@@ -54,7 +91,7 @@ an `Arc<dyn Slot>`, so the caller can choose any profile that implements
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:rotor_core}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:rotor_core}}
 ```
 
 **Optional experiment:** If you defined
@@ -97,3 +134,10 @@ bore, whereas `360° / N` gives the corresponding mechanical angle.
 ```rust
 {{#include ../../book_examples/tutorial/experiments.rs:core_mass}}
 ```
+
+[rot-core]: https://docs.rs/stem_core/0.4.6/stem_core/core/rot/struct.RotCore.html
+[lin-core]: https://docs.rs/stem_core/0.4.6/stem_core/core/lin/struct.LinCore.html
+[air-gap]: https://docs.rs/stem_core/0.4.6/stem_core/air_gap/trait.AirGap.html
+[flux-barrier]: https://docs.rs/stem_core/0.4.6/stem_core/flux_barrier/trait.FluxBarrier.html
+[rot-core-builder]: https://docs.rs/stem_core/0.4.6/stem_core/core/rot/struct.RotCoreBuilder.html
+[slotted-air-gap]: https://docs.rs/stem_core/0.4.6/stem_core/air_gap/slotted/struct.SlottedAirGap.html

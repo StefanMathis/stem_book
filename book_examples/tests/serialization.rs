@@ -1,7 +1,8 @@
-use std::{num::NonZeroU16, path::Path, sync::Arc};
+use std::{num::NonZeroU16, sync::Arc};
 
 use approxim::assert_abs_diff_eq;
-use book_examples::{custom_slot::CustomRotorSlot, fls_364_v1, persistence};
+use book_examples::machines::fls_364_v1::{self, custom_slot::CustomRotorSlot};
+use book_examples::persistence;
 use stem_machine::prelude::*;
 
 #[test]
@@ -61,10 +62,9 @@ fn restore_a_rotor_core_with_a_custom_slot() {
 
 #[test]
 fn read_full_materials_from_database() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("database");
-    let motor = persistence::load_from_database(&path).expect("valid database entry");
+    let mut database = persistence::database().unwrap();
+    let motor: RotMachine = database.read("FLS-364 V1").expect("valid database entry");
     assert_eq!(motor.name(), "FLS-364 V1");
-    let mut database = serde_mosaic::DatabaseManager::open(&path, serde_mosaic::SerdeYaml).unwrap();
     let ferrite = fls_364_v1::ferrite();
     let database_ferrite: Material = database.read(ferrite.name()).unwrap();
     for temp in [20.0, 120.0, 650.0] {

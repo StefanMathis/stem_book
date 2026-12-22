@@ -1,7 +1,7 @@
 //! Optional replacements for the tutorial's `main`. The book build runs
 //! each replacement with the cumulative construction code for its page.
 
-use book_examples::{custom_slot::CustomRotorSlot, fls_364_v1::*};
+use book_examples::machines::fls_364_v1::{custom_slot::CustomRotorSlot, *};
 use stem_machine::prelude::*;
 
 mod material {

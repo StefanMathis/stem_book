@@ -1,17 +1,31 @@
 use std::{fs, io::Write, num::NonZeroU16, path::Path};
 
 use cairo_viewport::{BoundingBox, SideLength, Viewport, bounding_box::ToBoundingBox, cairo};
-use serde_mosaic::{DatabaseManager, SerdeYaml};
 use stem_machine::prelude::*;
 use stem_machine::stem_slot::SLOT_STYLE;
 
-use crate::custom_slot::CustomRotorSlot;
+use crate::machines::fls_364_v1::custom_slot::CustomRotorSlot;
+use crate::persistence;
+
+/// Draw both assemblies in the machine's common coordinate system.
+pub fn plot_machine(motor: &impl MachineExt, path: &Path) -> Result<(), cairo_viewport::Error> {
+    let viewport = padded_viewport(motor.bounding_box(), 800);
+    let (stator_zones, rotor_zones) = winding_zones();
+    write_figure(&viewport, path, |cr| {
+        for drawable in motor.stator().drawables(&stator_zones, true) {
+            drawable.draw(cr)?;
+        }
+        for drawable in motor.rotor().drawables(&rotor_zones, true) {
+            drawable.draw(cr)?;
+        }
+        Ok(())
+    })
+}
 
 /// Export the MEAS-Servo views and phase 1 data for the introduction.
 pub fn plot_meas_servo(dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir_all(dir)?;
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("database");
-    let mut database = DatabaseManager::open(path, SerdeYaml)?;
+    let mut database = persistence::database()?;
     let motor: RotMachine = database.read("MEAS-Servo")?;
     // An obsolete YAML key can silently leave the optional magnets out.
     if motor.rotor().num_surface_magnets() != 10 * 3 * 3 {
@@ -36,21 +50,14 @@ pub fn plot_meas_servo(dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
     })?;
 
     let viewport = padded_viewport(motor.bounding_box(), 800);
-    let (stator_zones, rotor_zones) = winding_zones();
-    for (name, with_rotor) in [("stator", false), ("motor", true)] {
-        let path = dir.join(format!("meas_servo_{name}.svg"));
-        write_figure(&viewport, &path, |cr| {
-            for drawable in stator.drawables(&stator_zones, true) {
-                drawable.draw(cr)?;
-            }
-            if with_rotor {
-                for drawable in motor.rotor().drawables(&rotor_zones, true) {
-                    drawable.draw(cr)?;
-                }
-            }
-            Ok(())
-        })?;
-    }
+    let (stator_zones, _) = winding_zones();
+    write_figure(&viewport, &dir.join("meas_servo_stator.svg"), |cr| {
+        for drawable in stator.drawables(&stator_zones, true) {
+            drawable.draw(cr)?;
+        }
+        Ok(())
+    })?;
+    plot_machine(&motor, &dir.join("meas_servo_motor.svg"))?;
 
     let phase = NonZeroU16::MIN;
     let mut factors = fs::File::create(dir.join("meas_servo_factors.csv"))?;
@@ -78,21 +85,14 @@ pub fn plot_meas_servo(dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 /// Generate the FLS-364 V1 figures used in the book.
-pub fn plot_book_figures(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
+pub fn plot_fls_364_v1(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir_all(dir)?;
     plot_steel(motor.stator().core().material(), dir)?;
     // Keep the core and assembly figures at the same scale as the full motor.
     let viewport = padded_viewport(motor.bounding_box(), 800);
     let (stator_zones, rotor_zones) = winding_zones();
 
-    write_figure(&viewport, &dir.join("fls_364_v1.svg"), |cr| {
-        let stator = motor.stator().drawables(&stator_zones, true);
-        let rotor = motor.rotor().drawables(&rotor_zones, true);
-        for drawable in stator.chain(rotor) {
-            drawable.draw(cr)?;
-        }
-        Ok(())
-    })?;
+    plot_machine(motor, &dir.join("fls_364_v1.svg"))?;
 
     let stator_slot = motor
         .stator()
@@ -139,7 +139,7 @@ pub fn plot_book_figures(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn s
 }
 
 fn plot_flux_barrier(core: &RotCore, dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
-    use crate::fls_364_v1::{ferrite, rotor_flux_barrier};
+    use crate::machines::fls_364_v1::{ferrite, rotor_flux_barrier};
     use std::f64::consts::FRAC_PI_2;
 
     let mut contour = rotor_flux_barrier(ferrite())
@@ -162,7 +162,7 @@ fn plot_flux_barrier(core: &RotCore, dir: &Path) -> Result<(), Box<dyn std::erro
 }
 
 fn plot_steel(steel: &Material, dir: &Path) -> Result<(), cairo_viewport::Error> {
-    use crate::fls_364_v1::{B_TESLA, H_A_PER_M, IRON_FILL_FACTOR};
+    use crate::machines::fls_364_v1::{B_TESLA, H_A_PER_M, IRON_FILL_FACTOR};
 
     let viewport = Viewport::new([0.0, 0.0], 1.0, 360, 240);
     // Each plot spans four intervals on both axes.

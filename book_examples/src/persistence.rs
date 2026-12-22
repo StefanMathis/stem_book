@@ -20,10 +20,9 @@ pub fn load_yaml(path: &Path) -> Result<RotMachine, Box<dyn std::error::Error>> 
 }
 // ANCHOR_END: read_yaml
 
-// ANCHOR: read_database
-pub fn load_from_database(path: &Path) -> Result<RotMachine, Box<dyn std::error::Error>> {
-    let mut database = DatabaseManager::open(path, SerdeYaml)?;
-    let motor: RotMachine = database.read("FLS-364 V1")?;
-    Ok(motor)
+// ANCHOR: database
+pub fn database() -> std::io::Result<DatabaseManager> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("database");
+    DatabaseManager::open(path, SerdeYaml)
 }
-// ANCHOR_END: read_database
+// ANCHOR_END: database

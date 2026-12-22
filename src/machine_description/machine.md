@@ -12,7 +12,7 @@ function from the [previous page](assemblies.md).
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:machine}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:machine}}
 ```
 
 ## Three air-gap widths

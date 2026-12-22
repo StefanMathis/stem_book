@@ -1,6 +1,6 @@
 use std::num::NonZeroU16;
 
-use book_examples::fls_364_v1::build;
+use book_examples::machines::fls_364_v1::build;
 use stem_machine::prelude::*;
 
 // ANCHOR: main

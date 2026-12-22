@@ -22,7 +22,7 @@ and marks the polarity of their winding zones.
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:stator_winding}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:stator_winding}}
 ```
 
 Each coil has 30 turns made from the five-strand wire. There is one
@@ -43,7 +43,7 @@ it does not imply that the bars are grouped into separately wired phases.
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:rotor_winding}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:rotor_winding}}
 ```
 
 With `consider_current_displacement: true`, the resistance and slot leakage

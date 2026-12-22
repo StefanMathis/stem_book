@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use book_examples::{fls_364_v1, persistence};
+use book_examples::{machines::fls_364_v1, persistence};
 use stem_machine::prelude::*;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -11,18 +11,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
 
+    export_and_reload()
+}
+
+fn export_and_reload() -> Result<(), Box<dyn std::error::Error>> {
     let motor = fls_364_v1::build()?;
     let (yaml, restored) = persistence::yaml_round_trip(&motor)?;
     println!("{yaml}");
     eprintln!("Round trip: {}", restored.name());
 
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("database");
-    let from_database = persistence::load_from_database(&path)?;
+    // ANCHOR: read_database
+    let mut database = persistence::database()?;
+    let from_database: RotMachine = database.read("FLS-364 V1")?;
     eprintln!("Loaded database entry: {}", from_database.name());
+    // ANCHOR_END: read_database
     Ok(())
 }
 
 #[test]
 fn run_serialization() -> Result<(), Box<dyn std::error::Error>> {
-    main()
+    export_and_reload()
 }

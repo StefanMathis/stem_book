@@ -1,8 +1,9 @@
 use std::{num::NonZeroU16, sync::Arc};
 
 use approxim::assert_abs_diff_eq;
-use book_examples::custom_slot::CustomRotorSlot;
-use book_examples::fls_364_v1::{self, copper, copper_const, electrical_steel, ferrite};
+use book_examples::machines::fls_364_v1::{
+    self, copper, copper_const, custom_slot::CustomRotorSlot, electrical_steel, ferrite,
+};
 use stem_machine::prelude::*;
 
 #[test]
@@ -180,10 +181,10 @@ fn inspect_a_machine_whose_type_is_known_at_runtime() {
 
 #[cfg(feature = "plot")]
 #[test]
-fn draw_the_book_figures() {
+fn draw_fls_364_v1_figures() {
     let dir = tempfile::tempdir().unwrap();
     let motor = fls_364_v1::build().expect("valid machine");
-    book_examples::visualization::plot_book_figures(&motor, dir.path()).unwrap();
+    book_examples::visualization::plot_fls_364_v1(&motor, dir.path()).unwrap();
 
     for name in [
         "fls_364_v1",

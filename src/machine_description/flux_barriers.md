@@ -36,7 +36,7 @@ the individual parameters.
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/fls_364_v1.rs:rotor_flux_barrier}}
+{{#include ../../book_examples/src/machines/fls_364_v1.rs:rotor_flux_barrier}}
 ```
 
 Two fields deserve a closer look.
@@ -65,8 +65,8 @@ missing geometric information and stores it in the cache.
 A synchronous motor can also have permanent magnets mounted on the rotor
 surface. In stem, these magnets are part of the [rotor assembly](assemblies.md)
 rather than the rotor core. After the chapter on serialization and
-deserialization, we'll see [how to describe a surface-mounted permanent-magnet
-(SPM) motor](../more_machine_descriptions.md#meas-servo).
+deserialization, we'll see how to describe a [linear motor with surface-mounted
+permanent magnets (SPM)](../more_machine_descriptions.md#linear-spm-motor).
 
 [v1r]: https://docs.rs/stem_core/0.4.6/stem_core/flux_barrier/v1r/struct.V1rFluxBarrier.html
 [flux_barrier]: https://docs.rs/stem_core/0.4.6/stem_core/flux_barrier/trait.FluxBarrier.html
