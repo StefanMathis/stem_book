@@ -114,10 +114,10 @@ contours for a single- and a double-layer winding mounted in the stator core.
 TODO: Image with winding zones + explanation (show single- and double-layer side
 by side as examples).
 
-**Optional experiment:** Replace `main()` with the following code to calculate
-the available coil area for the shown single- and double-layer layouts in the
-first slot. The separation of the slot into the layers is done by the `Slot`
-trait.
+**Optional experiment:** Replace only `main` with the following code to
+calculate the available coil area for the shown single- and double-layer layouts
+in the first slot. The separation of the slot into the layers is done by the
+`Slot` trait.
 
 TODO: Code snippet here with coil area calculation comparison.
 
@@ -139,7 +139,7 @@ this specific instance, it populates the `cache` field of `V1rFluxBarrier`.
 ```
 
 **Optional experiment:** If you defined
-[`CustomRotorSlot`](slots.md#defining-your-own-slot), replace only `main()`
+[`CustomRotorSlot`](slots.md#defining-your-own-slot), replace only `main`
 and run `cargo run`. The two calls differ only in the slot argument.
 
 <!-- tutorial: extension_experiment -->
@@ -147,14 +147,31 @@ and run `cargo run`. The two calls differ only in the slot argument.
 {{#include ../../book_examples/tutorial/experiments.rs:custom_core}}
 ```
 
-Both cores have a mass of **5.861 kg**. The same geometry removes the
+Both cores have a mass of 5.861 kg. The same slot geometry removes the
 same amount of steel at each of the 28 slot positions.
 
 ### Coil and magnet positions
 
+In addition to the winding coils, the rotor core also mounts interior magnets
+within the flux barrier cutouts thanks to the magnet material definition we
+provided in the previous chapter. The following image shows the resulting
+magnets positioned within the core.
 
+TODO: Image with winding zones and magnets (single-layer and split magnets)
 
-TODO: Image with winding zones and magnets + explanation
+While the flux barrier alone defined width and thickness of the magnet, the core 
+rovides the third dimension (axial length), allowing us to inspect the magnet
+properties.
+
+**Optional experiment:** Replace only `main` with the following code to
+calculate the total mass of all magnets, which is the magnet volume times the
+magnet material density. Since the density is a `VarQuantity`, we need to `eval`
+it first. Then, we take an individual magnet from the assembly, asserting that
+it is a [`BlockMagnet`][block-magnet] via downcasting and and determine its
+magnetomotive force at different temperatures. Note that we didn't specify the
+magnet type explicitly; it is determined by the flux barrier.
+
+TODO: Code snippet for the aforementioned experiment.
 
 
 
@@ -166,6 +183,7 @@ TODO: Delete this experiment; we already have a mass calculation in the rotor ex
 {{#include ../../book_examples/tutorial/experiments.rs:core_mass}}
 ```
 
+[block-magnet]: https://docs.rs/stem_magnet/0.6.4/stem_magnet/block/struct.BlockMagnet.html
 [coil-layout]: https://docs.rs/stem_types/0.1.0/stem_types/enum.CoilLayout.html
 [lin-core]: https://docs.rs/stem_core/0.4.6/stem_core/core/lin/struct.LinCore.html
 [rot-core]: https://docs.rs/stem_core/0.4.6/stem_core/core/rot/struct.RotCore.html
