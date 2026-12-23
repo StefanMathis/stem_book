@@ -62,7 +62,7 @@ The lettering is drawn as paths, so no font installation is needed.
 Both have `-black` and `-white` variants. The introduction uses `stem-book.svg`,
 which switches the navy parts to white in dark themes.
 
-### MEAS-Servo workflow
+### Workflow image
 
 ```bash
 python3 scripts/generate_workflow.py src/img/generated
