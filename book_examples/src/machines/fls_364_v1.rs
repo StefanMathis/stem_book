@@ -220,7 +220,7 @@ pub fn stator_core(steel: Arc<Material>) -> RotCore {
         pole_pairs: POLE_PAIRS,
         air_gap: Box::new(SlottedAirGap::new(
             STATOR_SLOTS,
-            false,
+            false, // stator_starts_in_slot_middle
             CarterFactorModel::Bin12,
             Arc::new(stator_slot()),
         )),

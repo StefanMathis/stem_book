@@ -19,6 +19,9 @@ core, where the FLS-364 V1 accommodates its magnets.
 
 ## Linear SPM motor
 
+NOTE: We should showcase a non-slotted stator with an air gap winding here
+(but continue with the 12/10 DL tooth coil).
+
 Our second example is a linear synchronous motor with surface-mounted
 permanent magnets (SPM). The stator has a double-layer tooth-coil winding
 in twelve rectangular slots. The moving part, called the *rotor* in stem,

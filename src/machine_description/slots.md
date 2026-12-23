@@ -170,8 +170,8 @@ The dimensionless coefficient *λ*<sub>s</sub> captures the influence of the
 slot geometry. stem accounts for slot-opening and tooth-tip leakage separately.
 
 The rotor cage of the FLS-364 V1 has one bar per slot. We therefore model
-the winding region as a single layer (`CoilLayout::Single`). Layers are
-numbered from zero, so we pass `0` as the layer index.
+the winding region as a single layer ([`CoilLayout::Single`][coil-layout]).
+Layers are numbered from zero, so we pass `0` as the layer index.
 
 **Optional experiment:** Let's compare the coefficients for
 `SemiTrapezoidSlot` and `CustomRotorSlot`. Replace only `main` with the
@@ -248,6 +248,7 @@ you can customize: its [interior magnets and flux barriers](flux_barriers.md).
 
 [^slot-leakage]: G. Müller, K. Vogt and B. Ponick, *Berechnung elektrischer Maschinen*, 6th edition, Wiley-VCH, Weinheim, 2008, § 3.5.2.1. Equation (3.5.12) gives the integral for *λ*<sub>s</sub> and Eq. (3.5.13) gives the leakage inductance *L*<sub>s</sub>.
 
+[coil-layout]: https://docs.rs/stem_types/0.1.0/stem_types/enum.CoilLayout.html
 [slot]: https://docs.rs/stem_slot/0.5.3/stem_slot/slot/trait.Slot.html
 [leakage]: https://docs.rs/stem_slot/0.5.3/stem_slot/slot/trait.Slot.html#method.self_inductance_leakage_coefficient
 [semi_trapezoid_slot]: https://docs.rs/stem_slot/0.5.3/stem_slot/semi_trapezoid/struct.SemiTrapezoidSlot.html

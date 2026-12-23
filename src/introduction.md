@@ -8,6 +8,11 @@ stem is a **S**imulation **T**oolbox for **E**lectric **M**achines written in
 Rust. It provides building blocks for describing electrical machines,
 calculating their properties and simulating their operation.
 
+> As of December 2026, the machine description layer is finished and is
+> currently in the process of being documented as chapter 1 of this book. The
+> API of the underlying crates is also documented and is usable. The other
+> layers (models and simulation) will be documented and published in 2027.
+
 ## Why stem?
 
 - You have an idea for a new winding. What's its winding factor? What
