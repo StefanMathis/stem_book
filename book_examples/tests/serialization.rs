@@ -67,6 +67,10 @@ fn read_full_materials_from_database() {
     assert_eq!(motor.name(), "FLS-364 V1");
     let ferrite = fls_364_v1::ferrite();
     let database_ferrite: Material = database.read(ferrite.name()).unwrap();
+    assert_eq!(
+        database_ferrite.relative_permeability(),
+        ferrite.relative_permeability()
+    );
     for temp in [20.0, 120.0, 650.0] {
         let inputs = [ThermodynamicTemperature::new::<degree_celsius>(temp).into()];
         assert_abs_diff_eq!(

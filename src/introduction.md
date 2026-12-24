@@ -8,10 +8,10 @@ stem is a **S**imulation **T**oolbox for **E**lectric **M**achines written in
 Rust. It provides building blocks for describing electrical machines,
 calculating their properties and simulating their operation.
 
-> As of December 2026, the machine description layer is finished and is
-> currently in the process of being documented as chapter 1 of this book. The
-> API of the underlying crates is also documented and is usable. The other
-> layers (models and simulation) will be documented and published in 2027.
+> **Project status (December 2026).** The machine description layer of stem
+> is complete and available on crates.io. Its API is documented in the
+> individual crates, and Part I of this book is currently under development.
+> Publication of the physical modelling and simulation layers is planned for 2027.
 
 ## Why stem?
 

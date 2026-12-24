@@ -83,7 +83,7 @@ fn custom_rotor_slot_matches_the_drawing_and_the_predefined_slot() {
     assert_eq!(layout, CoilLayout::Single);
     let coefficient = custom.self_inductance_leakage_coefficient(0, &layout);
     // Integrating the two linear width profiles separately gives 0.330738696.
-    // stem_slot 0.5.3 uses one 16-point rule across the change of slope.
+    // stem_slot uses one 16-point rule across the change of slope.
     assert_abs_diff_eq!(coefficient, 0.330738696, epsilon = 4e-4);
     assert_abs_diff_eq!(
         coefficient,
@@ -196,7 +196,10 @@ fn draw_fls_364_v1_figures() {
         "steel_magnetization",
         "steel_permeability",
         "stator_core",
+        "stator_single",
+        "stator_double",
         "rotor_core",
+        "rotor_pole",
         "stator_assembly",
         "rotor_assembly",
     ] {

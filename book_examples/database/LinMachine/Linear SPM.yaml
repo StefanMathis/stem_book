@@ -14,17 +14,12 @@ LinMachine:
         name: M330-35A
       pole_pairs: 5
       air_gap:
-        SlottedAirGap:
-          slots: 12
+        PlainAirGap:
+          air_gap_winding_height: 11 mm
+          winding_coverage: 0.6
+          num_segments: 0
           starts_in_slot_middle: true
-          carter_factor_model: Bin12
-          slot:
-            RectangularSlot:
-              width: 10 mm
-              opening_width: 2 mm
-              height: 12 mm
-              opening_height: 1 mm
-              consider_tooth_tip_leakage: true
+          slots: 12
     winding:
       ToothCoilWinding:
         slots: 12

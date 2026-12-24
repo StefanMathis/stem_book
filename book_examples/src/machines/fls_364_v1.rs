@@ -82,6 +82,7 @@ pub fn ferrite() -> Arc<Material> {
     let mut ferrite = Material::default();
     ferrite.set_name("NMF-12J 430mT".into());
     ferrite.set_mass_density(MassDensity::new::<kilogram_per_cubic_meter>(4950.0).into());
+    ferrite.set_relative_permeability(1.05.into());
 
     // Bound the magnitude of the remanence from below.
     let remanence = ferrite_remanence().clamp(
@@ -220,7 +221,7 @@ pub fn stator_core(steel: Arc<Material>) -> RotCore {
         pole_pairs: POLE_PAIRS,
         air_gap: Box::new(SlottedAirGap::new(
             STATOR_SLOTS,
-            false, // stator_starts_in_slot_middle
+            false, // starts_in_slot_middle
             CarterFactorModel::Bin12,
             Arc::new(stator_slot()),
         )),

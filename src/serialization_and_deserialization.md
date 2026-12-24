@@ -151,7 +151,7 @@ the input at three levels:
 {{#include ../book_examples/tests/serialization.rs:wrong_dimensions}}
 ```
 
-[stem-machine]: https://docs.rs/stem_machine/0.1.2/stem_machine/#serialization-and-deserialization
+[stem-machine]: https://docs.rs/stem_machine/0.1.3/stem_machine/#serialization-and-deserialization
 [serde]: https://serde.rs/
 [serde-yaml]: https://crates.io/crates/serde_yaml
 [with-units]: https://docs.rs/dyn_quantity/0.6.2/dyn_quantity/quantity/serde_impl/fn.serialize_with_units.html

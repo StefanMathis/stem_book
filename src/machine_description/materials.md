@@ -84,8 +84,9 @@ in the [stator phase resistance](machine.md#evaluate-properties).
 
 ## Ferrite
 
-For the ferrite in the rotor magnets, we'll keep the mass density constant
-and reuse `FirstOrderTaylor` for the remanent flux density. At 20 °C the
+For the ferrite in the rotor magnets, we'll assume a constant mass density
+of 4950 kg/m³ and a constant relative permeability of 1.05.
+We'll reuse `FirstOrderTaylor` for the remanent flux density. At 20 °C the
 remanence is 0.43 T. It decreases as the magnets heat up, so this time
 the temperature coefficient is negative.
 

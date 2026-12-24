@@ -1,4 +1,4 @@
-//! Illustrative linear motor adapted from the `stem_machine` 0.1.2 example.
+//! Illustrative linear motor adapted from the `stem_machine` example.
 
 // ANCHOR: linear_spm
 use std::sync::Arc;
@@ -11,7 +11,7 @@ pub fn build(database: &mut DatabaseManager) -> Result<LinMachine, Box<dyn std::
     let axial_length = mm(20.0);
     let sleeve = SleeveParams::new(Arc::new(database.read("GFRP")?), mm(2.0))?;
 
-    // Stator: a double-layer tooth-coil winding in twelve rectangular slots.
+    // Stator: a double-layer tooth-coil winding in twelve air-gap zones.
     let wire = SffWire::new(Arc::new(database.read("Copper")?), 0.375, 0.4)?;
     let winding = ToothCoilWinding::new(ToothCoilBuilder {
         slots: 12.try_into()?,
@@ -26,7 +26,8 @@ pub fn build(database: &mut DatabaseManager) -> Result<LinMachine, Box<dyn std::
         end_winding_leakage_coefficient: 0.25,
         end_winding_half_turn_length_override: None,
     })?;
-    let slot = RectangularSlot::new(mm(10.0), mm(2.0), mm(12.0), mm(1.0), true)?;
+    // A smooth core without slots: 11 mm high zones covering 60 % of each
+    // 200 mm / 12 slot pitch, so each zone is 10 mm wide.
     let mut core = LinCoreBuilder {
         width: mm(200.0),
         height: mm(20.0),
@@ -36,12 +37,13 @@ pub fn build(database: &mut DatabaseManager) -> Result<LinMachine, Box<dyn std::
         iron_fill_factor: 0.95,
         material: Arc::new(database.read("M330-35A")?),
         pole_pairs: winding.pole_pairs(),
-        air_gap: Box::new(SlottedAirGap::new(
-            winding.slots(),
-            true,
-            CarterFactorModel::Bin12,
-            Arc::new(slot),
-        )),
+        air_gap: Box::new(PlainAirGap {
+            air_gap_winding_height: mm(11.0),
+            winding_coverage: 0.6,
+            num_segments: 0,
+            starts_in_slot_middle: true,
+            slots: 12,
+        }),
         flux_barrier: None,
     };
     let stator = LinAssembly::new(

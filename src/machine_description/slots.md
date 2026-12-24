@@ -249,12 +249,12 @@ you can customize: its [interior magnets and flux barriers](flux_barriers.md).
 [^slot-leakage]: G. Müller, K. Vogt and B. Ponick, *Berechnung elektrischer Maschinen*, 6th edition, Wiley-VCH, Weinheim, 2008, § 3.5.2.1. Equation (3.5.12) gives the integral for *λ*<sub>s</sub> and Eq. (3.5.13) gives the leakage inductance *L*<sub>s</sub>.
 
 [coil-layout]: https://docs.rs/stem_types/0.1.0/stem_types/enum.CoilLayout.html
-[slot]: https://docs.rs/stem_slot/0.5.3/stem_slot/slot/trait.Slot.html
-[leakage]: https://docs.rs/stem_slot/0.5.3/stem_slot/slot/trait.Slot.html#method.self_inductance_leakage_coefficient
-[semi_trapezoid_slot]: https://docs.rs/stem_slot/0.5.3/stem_slot/semi_trapezoid/struct.SemiTrapezoidSlot.html
-[without_slopes_builder]: https://docs.rs/stem_slot/0.5.3/stem_slot/semi_trapezoid/struct.SemiTrapezoidWithoutSlopesBuilder.html
-[widths_and_heights_builder]: https://docs.rs/stem_slot/0.5.3/stem_slot/semi_trapezoid/struct.SemiTrapezoidWidthsAndHeightsBuilder.html
-[slices]: https://docs.rs/stem_slot/0.5.3/stem_slot/slot/trait.Slot.html#method.slices
+[slot]: https://docs.rs/stem_slot/0.5.5/stem_slot/slot/trait.Slot.html
+[leakage]: https://docs.rs/stem_slot/0.5.5/stem_slot/slot/trait.Slot.html#method.self_inductance_leakage_coefficient
+[semi_trapezoid_slot]: https://docs.rs/stem_slot/0.5.5/stem_slot/semi_trapezoid/struct.SemiTrapezoidSlot.html
+[without_slopes_builder]: https://docs.rs/stem_slot/0.5.5/stem_slot/semi_trapezoid/struct.SemiTrapezoidWithoutSlopesBuilder.html
+[widths_and_heights_builder]: https://docs.rs/stem_slot/0.5.5/stem_slot/semi_trapezoid/struct.SemiTrapezoidWidthsAndHeightsBuilder.html
+[slices]: https://docs.rs/stem_slot/0.5.5/stem_slot/slot/trait.Slot.html#method.slices
 [magnet]: https://docs.rs/stem_magnet/0.6.4/stem_magnet/magnet/trait.Magnet.html
 [wire]: https://docs.rs/stem_wire/0.4.1/stem_wire/wire/trait.Wire.html
-[winding]: https://docs.rs/stem_winding/0.2.2/stem_winding/winding/trait.Winding.html
+[winding]: https://docs.rs/stem_winding/0.2.3/stem_winding/winding/trait.Winding.html

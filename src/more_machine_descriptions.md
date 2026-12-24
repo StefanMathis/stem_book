@@ -19,22 +19,23 @@ core, where the FLS-364 V1 accommodates its magnets.
 
 ## Linear SPM motor
 
-NOTE: We should showcase a non-slotted stator with an air gap winding here
-(but continue with the 12/10 DL tooth coil).
-
 Our second example is a linear synchronous motor with surface-mounted
-permanent magnets (SPM). The stator has a double-layer tooth-coil winding
-in twelve rectangular slots. The moving part, called the *rotor* in stem,
-carries two block magnets side by side at each of its ten poles.
+permanent magnets (SPM). Its stator is a smooth core without slots. The
+double-layer tooth-coil winding sits in the air gap, divided into twelve
+zones, and is covered by a sleeve. The moving part, called the *rotor* in
+stem, carries two block magnets side by side at each of its ten poles.
 
-![Linear motor with a slotted stator, two sleeves facing across the air gap and ten pairs of surface magnets on a smooth rotor core](img/generated/linear_spm.svg)
+![Linear motor with a slotless stator, air-gap winding zones beneath a sleeve, two sleeves facing across the air gap and ten pairs of surface magnets on a smooth rotor core](img/generated/linear_spm.svg)
 
 We'll adapt the [linear example in `stem_machine`][linear-example]
 and read the materials from the
 [companion database](serialization_and_deserialization.md#reusing-materials).
 For this example, we'll assume that both cores have an axial length of
 20 mm and that each assembly has a 2 mm thick sleeve made of glass-fibre
-reinforced polymer (GFRP).
+reinforced polymer (GFRP). A [`PlainAirGap`][plain-air-gap] describes the
+slotless stator: its 11 mm high winding zones cover 60 % of each slot
+pitch, giving an axial zone width of 10 mm. The winding starts at the core
+surface, and the sleeve rests on its outer edge.
 
 ```rust
 {{#include ../book_examples/src/machines/linear_spm.rs:linear_spm}}
@@ -48,16 +49,21 @@ cargo run --locked --manifest-path book_examples/Cargo.toml --example linear_spm
 
 Unlike `RotMachine::new`, [`LinMachine::new`][lin-machine] takes the
 geometric air gap as an argument. Here, the 2 mm clearance lies between
-the sleeves. From one core to the other we cross a 2 mm sleeve, 2 mm of
-air, another 2 mm sleeve and 5 mm of magnet material. This gives a
-[core air gap](machine_description/machine.md#three-air-gap-widths) of 11 mm.
+the sleeves. From one core surface to the other we cross the 11 mm high
+air-gap winding, a 2 mm sleeve, 2 mm of air, another 2 mm sleeve and
+5 mm of magnet material. This gives a
+[core air gap](machine_description/machine.md#three-air-gap-widths) of
+22 mm. Even where the winding zones leave gaps between adjacent coils,
+stem treats the winding height as occupied space: empty winding space
+does not pull the sleeve closer to the core.
 
 The [same motor in YAML][linear-yaml] is stored under `LinMachine`
 rather than `RotMachine`. Look for `surface_magnet_assembly` alongside
 `rotor.core`: the magnets belong to the assembly, so the core itself
 needs no [flux barriers](machine_description/flux_barriers.md).
 
-[hefie2]: https://docs.rs/crate/stem_machine/0.1.2/source/stem_test_database/src/RotMachine/HEFIE2%20112L-4.yaml
-[linear-example]: https://docs.rs/stem_machine/0.1.2/stem_machine/#defining-electrical-machines
-[lin-machine]: https://docs.rs/stem_machine/0.1.2/stem_machine/machine/struct.LinMachine.html#method.new
+[hefie2]: https://docs.rs/crate/stem_machine/0.1.3/source/stem_test_database/src/RotMachine/HEFIE2%20112L-4.yaml
+[linear-example]: https://docs.rs/stem_machine/0.1.3/stem_machine/#defining-electrical-machines
+[lin-machine]: https://docs.rs/stem_machine/0.1.3/stem_machine/machine/struct.LinMachine.html#method.new
 [linear-yaml]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/database/LinMachine/Linear%20SPM.yaml
+[plain-air-gap]: https://docs.rs/stem_core/0.4.7/stem_core/air_gap/plain/struct.PlainAirGap.html

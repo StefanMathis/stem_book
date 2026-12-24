@@ -29,7 +29,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-stem_machine = "=0.1.2"
+stem_machine = "=0.1.3"
 ```
 
 Paste the imports and constants at the top of `src/main.rs`, above the
@@ -40,7 +40,7 @@ Paste the imports and constants at the top of `src/main.rs`, above the
 {{#include ../book_examples/src/machines/fls_364_v1.rs:setup}}
 ```
 
-The [`stem_machine` prelude](https://docs.rs/stem_machine/0.1.2/stem_machine/prelude/)
+The [`stem_machine` prelude](https://docs.rs/stem_machine/0.1.3/stem_machine/prelude/)
 brings the required component types, units and extension traits into scope. In
 addition, we define a couple of constants used throughout the chapter.
 

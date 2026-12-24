@@ -8,7 +8,7 @@ publish = false
 plot = ["stem_machine/cairo", "dep:cairo_viewport"]
 
 [dependencies]
-stem_machine = { version = "=0.1.2", features = ["serde"] }
+stem_machine = { version = "=0.1.3", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 typetag = "0.2"
 serde_mosaic = { version = "0.3", features = ["serde_yaml"] }

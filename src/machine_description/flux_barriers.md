@@ -68,8 +68,8 @@ rather than the rotor core. After the chapter on serialization and
 deserialization, we'll see how to describe a [linear motor with surface-mounted
 permanent magnets (SPM)](../more_machine_descriptions.md#linear-spm-motor).
 
-[v1r]: https://docs.rs/stem_core/0.4.6/stem_core/flux_barrier/v1r/struct.V1rFluxBarrier.html
-[flux_barrier]: https://docs.rs/stem_core/0.4.6/stem_core/flux_barrier/trait.FluxBarrier.html
-[combine]: https://docs.rs/stem_core/0.4.6/stem_core/flux_barrier/trait.FluxBarrier.html#method.combine
+[v1r]: https://docs.rs/stem_core/0.4.7/stem_core/flux_barrier/v1r/struct.V1rFluxBarrier.html
+[flux_barrier]: https://docs.rs/stem_core/0.4.7/stem_core/flux_barrier/trait.FluxBarrier.html
+[combine]: https://docs.rs/stem_core/0.4.7/stem_core/flux_barrier/trait.FluxBarrier.html#method.combine
 
 [^relief-path]: S. Mathis, [*Permanentmagneterregte Line-Start-Antriebe in Ferrittechnik*](https://doi.org/10.26204/KLUEDO/8192), PhD thesis, 2019. Section 8.5.2 (p. 125) introduces the relief path concept; § 8.5.3 (p. 127) discusses its dimensioning.

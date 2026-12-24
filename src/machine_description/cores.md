@@ -13,11 +13,12 @@ linear machines (both provided by the
 [`stem_core`](https://crates.io/crates/stem_core) crate). It is neither
 necessary nor possible to implement additional core types in stem.
 
-Instead, the core geometry is customized by providing an [`AirGap`][air-gap]
-trait object and optionally a [`FluxBarrier`][flux-barrier] trait object to the
-core constructor. Similar to `FluxBarrier`, there are both predefined `AirGap`
-implementors as well as the possibility to use your own type which implements
-the trait.
+Instead, we customise the surface of the core facing the air gap through
+the [`AirGap`][air-gap] trait. Its implementation determines, for example,
+whether the surface is smooth or slotted and where the slots are placed.
+As with the [`FluxBarrier`][flux-barrier] trait from the previous page,
+we can use one of stem's predefined implementations or supply our own.
+Every core requires an `AirGap`, whereas the `FluxBarrier` is optional.
 
 For the stator and rotor of the FLS-364 V1, we use two instances of
 [`RotCore`][rot-core]. The basic shape of a `RotCore` is a hollow cylinder. Two
@@ -36,8 +37,9 @@ is larger, it is an _inner core_.
 
 Notice that the radii tell us which core is on the outside, but not which
 one belongs to the stator. In an external-rotor motor, for example, the
-outer core belongs to the rotor. We assign the two assemblies their roles
-in the machine once we [combine them](machine.md) with `RotMachine::new`.
+outer core belongs to the rotor. The role of an assembly (and therefore, a core)
+is only defined when it is [combined](machine.md) with a second one into a
+machine.
 
 To describe the exact core geometry, we now add the [slots](slots.md) and
 [flux barriers](flux_barriers.md) defined on the previous pages. The slot
@@ -64,74 +66,115 @@ the [`RotCoreBuilder`][rot-core-builder] struct shown below.
 {{#include ../../book_examples/src/machines/fls_364_v1.rs:stator_core}}
 ```
 
-Besides the already discussed radii, the `axial_length` of the stack along the
-shaft is defined to 165 mm. The `axial_coil_overhang` describes how
-much the straight part of the coils protrudes outside the stack (e.g. due to
-insulation caps). Setting this value to zeri means that the straight coil sides
-end flush with the stack and the actual end winding part starts immediately
-afterwards. The `skew_angle` of the core is given in radians; a value of zero
-means the individual sheets are not twisted against each other over the length
-of the core.
+Both cores have an `axial_length` of 165 mm, measured along the shaft.
+The `axial_coil_overhang` specifies the total length by which the straight
+coil sides extend beyond both ends of the stack, for example due to
+insulation caps. A value of zero means that the straight coil sides end
+flush with the stack and the end windings begin immediately afterwards.
+
+The `skew_angle` specifies the angular displacement between the two ends
+of the stack in radians. Since neither core of the FLS-364 V1 is skewed,
+we set it to zero for both.
 
 The `iron_fill_factor` is set to the same value of 0.95 as in the
 [material definition](materials.md#magnetization-characteristic). When defining
-the material, it influenced the permeability curve; here it is used to determine
-the actual iron volume in the stack and derived properties like the core weight.
-For the `material` itself, we use the return value from the `electrical_steel()`
-function, also defined in the
-[material definition page](materials.md#magnetization-characteristic).
+the material, it influenced the magnetisation characteristic of the laminated
+stack. Here, it determines how much of the geometric core volume is actually
+occupied by steel. For the `material` itself, we use the return value of
+[`electrical_steel()`](materials.md#material).
 
-A core also requires specifying the number of `pole_pairs`. For example, if a
-core has a flux barrier like the rotor core, the number of pole pairs can
-define the number of repetitions of the basic flux barrier contour.
+The number of `pole_pairs` defines the magnetic periodicity of the core.
+In the discussed four-pole machine, one pole pitch spans nine stator slots.
+Later, when combining the core with a winding, stem will check that their
+pole-pair counts agree. In the rotor, the pole count also determines how often
+to repeat the V-shaped flux barrier.
 
 For the `air_gap`, we use the predefined [`SlottedAirGap`][slotted-air-gap]
-type, which evenly distributes the given slot around the air gap surface
-`STATOR_SLOTS` times. The `stator_starts_in_slot_middle` argument specifies the
-angular offset of the first slot from the x-axis; false means that the slot
-starts at half a slot pitch as in the image shown above. Since the slotting
-introduces cavities inside the air gap, the mean air gap width for the magnetic
-flux is larger than the 0.6 mm resulting from the stator and rotor radii alone.
-This effect is quantified by the specified `CarterFactorModel`. Lastly, the slot
-itself needs to be provided to `SlottedAirGap::new`.
+type. It distributes `STATOR_SLOTS` copies of the profile returned by
+`stator_slot()` evenly around the bore.
 
-Since the stator has no flux barrier, this field is simply set to `None`.
+The `starts_in_slot_middle` argument determines the position of the first
+slot relative to the positive x-axis. If `true`, the centre of the first slot
+is on that axis, otherwise the tooth middle is located on the axis. For the
+FLS-364 V1, the centre of the first slot is offset by half a slot pitch, or
+5° mechanically.
+
+The slot openings increase the magnetic reluctance of the air gap. In classic
+machine theory, this effect is described by a magnetically effective air gap
+which is wider than the geometric air gap. There are multiple approaches by
+different authors for calculating this effective value. stem offers a selection
+of these via the [`CarterFactorModel`][carter]. We'll revisit the air gaps when
+[assembling the machine](machine.md#three-air-gap-widths).
+
+Since the stator has no flux barrier, `flux_barrier` is set to `None`.
 
 If we were to construct a [`LinCore`][lin-core] instead, we would use a
-[`LinCoreBuilder`][lin-core-builder]. In place of the two radii, it requires
-specifying the width and height of the cross section instead. All other
-parameters are shared betweem the two builders. See the
+[`LinCoreBuilder`][lin-core-builder]. In place of the two radii, it requires the
+width and height of the cross section. All other parameters are shared between
+the two builders. See the
 [linear SPM motor](../more_machine_descriptions.md#linear-spm-motor) description
 for an example.
 
-### Coil positions
+### Winding zones
 
-Because the core serves as the mounting point for the stator winding, the space
-available for individual coils can also be derived directly from the core if the
-[`CoilLayout`][coil-layout] is known. The image below compares the winding zone
-contours for a single- and a double-layer winding mounted in the stator core.
+Even though no winding has been defined yet, we can already determine the space
+available for each coil side. This requires specifying the
+[`CoilLayout`][coil-layout], which gives both the number of winding layers as
+well as their relative positioning (i.e. stacked on top of each other or side by
+side). With this information, the core can determine the contours of the
+_winding zones_, each of which accommodates one coil side.
 
-TODO: Image with winding zones + explanation (show single- and double-layer side
-by side as examples).
+The FLS-364 V1 has a single-layer stator winding, so each of its 36 slots
+contains one winding zone. For comparison, the image on the right shows a
+`CoilLayout::DoubleVertical`, where two zones are stacked on top of each other,
+resulting in 72 winding zones. The colours distinguish the layers: orange
+for layer 0 and blue for layer 1.
 
-**Optional experiment:** Replace only `main` with the following code to
-calculate the available coil area for the shown single- and double-layer layouts
-in the first slot. The separation of the slot into the layers is done by the
-`Slot` trait.
+| Single layer | Double layer |
+| --- | --- |
+| ![Three stator slots with one orange winding zone each](../img/generated/stator_single.svg) | ![The same slots with an orange zone at the slot bottom and a blue zone towards the opening](../img/generated/stator_double.svg) |
 
-TODO: Code snippet here with coil area calculation comparison.
+**Optional experiment:** We know from [Slots](slots.md#stator-slot) that
+each slot has a winding area of 130.81 mm². How much of it is available
+to each coil side in the double-layer layout?
+
+Replace only `main` and run `cargo run`. We select each winding zone in
+the first slot with [`Zone::new(0, layer)`][zone]. Both slot and layer
+indices start at zero. The contour coordinates are in metres, so `area()`
+gives the numerical value in square metres.
+
+<!-- tutorial: experiment -->
+```rust
+{{#include ../../book_examples/tutorial/experiments.rs:winding_zones}}
+```
+
+<!-- tutorial: output -->
+```text
+Single, layer 0: 130.81 mm²
+DoubleVertical, layer 0: 65.40 mm²
+DoubleVertical, layer 1: 65.40 mm²
+```
+
+The two layers have equal area; together they fill the winding area of
+the slot (the 0.01 mm² difference from the single-layer result is display
+rounding). For `DoubleVertical`, the default implementation of
+[`Slot::layer_contours`][layer-contours] splits the winding area with a
+horizontal dividing line that leaves the same area on either side.
 
 ## Rotor core
 
 ### Definition
 
 For the rotor, we adjust the radii but otherwise use the same inputs up to the
-`air_gap`. There, we again provide a [`SlottedAirGap`][slotted-air-gap], but
+`air_gap`. This field again uses a [`SlottedAirGap`][slotted-air-gap], but
 this time with the number of rotor slots. For the `flux_barrier`, we use the
-`V1rFluxBarrier` defined on the previous page. Note that both air gap and
-flux barrier are contained in a `Box`, not in an `Arc` as most other trait
-object members. The reason is that the core builder may modify the input; in
-this specific instance, it populates the `cache` field of `V1rFluxBarrier`.
+`V1rFluxBarrier` defined on the previous page.
+
+> **Why `Box` instead of `Arc` for `air_gap` and `flux_barrier`?**
+>
+> When constructing a core, stem needs mutable access to these objects to
+> combine them with the core geometry. For example, this is where the `cache`
+> field of [`V1rFluxBarrier`](flux_barriers.md) is populated.
 
 <!-- tutorial: append -->
 ```rust
@@ -147,48 +190,82 @@ and run `cargo run`. The two calls differ only in the slot argument.
 {{#include ../../book_examples/tutorial/experiments.rs:custom_core}}
 ```
 
-Both cores have a mass of 5.861 kg. The same slot geometry removes the
+<!-- tutorial: output -->
+```text
+Rotor core mass: 5.861 kg
+Rotor core mass: 5.861 kg
+```
+
+Both descriptions give the same mass. The same slot geometry removes the
 same amount of steel at each of the 28 slot positions.
 
-### Coil and magnet positions
+### Winding zones and interior magnets
 
-In addition to the winding coils, the rotor core also mounts interior magnets
-within the flux barrier cutouts thanks to the magnet material definition we
-provided in the previous chapter. The following image shows the resulting
-magnets positioned within the core.
+Each of the 28 rotor slots has a single winding zone for a rotor bar. Inside the
+core, each V-shaped cutout holds two ferrite magnets. The following detail shows
+one of the four poles.
 
-TODO: Image with winding zones and magnets (single-layer and split magnets)
+![One rotor pole with orange winding zones near the air gap and two block magnets in the V-shaped cutout](../img/generated/rotor_pole.svg)
 
-While the flux barrier alone defined width and thickness of the magnet, the core 
-rovides the third dimension (axial length), allowing us to inspect the magnet
-properties.
+The red and green halves indicate the north and south sides of each
+magnet, respectively. Each pair of colours represents a single block.
 
-**Optional experiment:** Replace only `main` with the following code to
-calculate the total mass of all magnets, which is the magnet volume times the
-magnet material density. Since the density is a `VarQuantity`, we need to `eval`
-it first. Then, we take an individual magnet from the assembly, asserting that
-it is a [`BlockMagnet`][block-magnet] via downcasting and and determine its
-magnetomotive force at different temperatures. Note that we didn't specify the
-magnet type explicitly; it is determined by the flux barrier.
+The flux barrier defined the width and thickness of each magnet. The core
+now provides the third dimension, the axial length. Together with the
+[ferrite density](materials.md#ferrite), this gives us everything we need
+to calculate the mass of all eight magnets.
 
-TODO: Code snippet for the aforementioned experiment.
-
-
-
-
-TODO: Delete this experiment; we already have a mass calculation in the rotor example.
+**Optional experiment:** Replace only `main` and run `cargo run` to
+calculate the total magnet mass and the magnetomotive force of a single
+magnet. Since we assumed a constant density, we can evaluate the mass
+with an empty slice. For the magnetomotive force, we'll supply the
+temperature as we did for the remanence.
 
 <!-- tutorial: experiment -->
 ```rust
-{{#include ../../book_examples/tutorial/experiments.rs:core_mass}}
+{{#include ../../book_examples/tutorial/experiments.rs:interior_magnets}}
 ```
 
+<!-- tutorial: output -->
+```text
+Total magnet mass: 1.3068 kg
+One magnet at 20 °C: 3258.89 A
+One magnet at 120 °C: 2694.12 A
+```
+
+For a block magnet, the magnetomotive force can be calculated as:[^magnet-mmf]
+
+<math display="block" aria-label="F equals the fraction of B sub r times t over mu sub r times mu nought">
+  <mi>F</mi><mo>=</mo>
+  <mfrac>
+    <mrow><msub><mi>B</mi><mi mathvariant="normal">r</mi></msub><mi>t</mi></mrow>
+    <mrow><msub><mi>μ</mi><mi mathvariant="normal">r</mi></msub><msub><mi>μ</mi><mn>0</mn></msub></mrow>
+  </mfrac>
+</math>
+
+Here *B*<sub>r</sub> is the remanent flux density, *t* is the magnet
+thickness, *μ*<sub>r</sub> is the relative permeability and *μ*<sub>0</sub>
+is the vacuum permeability. Since thickness and relative permeability remain
+constant, the magnetomotive force decreases by the same fraction as the
+remanence.
+
+Notice that we never specified the magnet type or number of distinct magnet
+assemblies. The flux barrier defines these properties; in this case there is
+a single magnet assembly composed of two block magnets, using the predefined
+[`BlockMagnet`][block-magnet] type.
+
+[^magnet-mmf]: S. Mathis, [*Permanentmagneterregte Line-Start-Antriebe in Ferrittechnik*](https://doi.org/10.26204/KLUEDO/8192), PhD thesis, 2019, Eq. (5.12).
+
+[carter]: https://docs.rs/stem_core/0.4.7/stem_core/air_gap/slotted/enum.CarterFactorModel.html
+[slot-pitch]: https://docs.rs/stem_core/0.4.7/stem_core/core/ext/trait.CoreExt.html#method.slot_pitch
+[zone]: https://docs.rs/stem_types/0.1.0/stem_types/struct.Zone.html#method.new
+[layer-contours]: https://docs.rs/stem_slot/0.5.5/stem_slot/slot/trait.Slot.html#method.layer_contours
 [block-magnet]: https://docs.rs/stem_magnet/0.6.4/stem_magnet/block/struct.BlockMagnet.html
 [coil-layout]: https://docs.rs/stem_types/0.1.0/stem_types/enum.CoilLayout.html
-[lin-core]: https://docs.rs/stem_core/0.4.6/stem_core/core/lin/struct.LinCore.html
-[rot-core]: https://docs.rs/stem_core/0.4.6/stem_core/core/rot/struct.RotCore.html
-[air-gap]: https://docs.rs/stem_core/0.4.6/stem_core/air_gap/trait.AirGap.html
-[flux-barrier]: https://docs.rs/stem_core/0.4.6/stem_core/flux_barrier/trait.FluxBarrier.html
-[lin-core-builder]: https://docs.rs/stem_core/0.4.6/stem_core/core/lin/struct.LinCoreBuilder.html
-[rot-core-builder]: https://docs.rs/stem_core/0.4.6/stem_core/core/rot/struct.RotCoreBuilder.html
-[slotted-air-gap]: https://docs.rs/stem_core/0.4.6/stem_core/air_gap/slotted/struct.SlottedAirGap.html
+[lin-core]: https://docs.rs/stem_core/0.4.7/stem_core/core/lin/struct.LinCore.html
+[rot-core]: https://docs.rs/stem_core/0.4.7/stem_core/core/rot/struct.RotCore.html
+[air-gap]: https://docs.rs/stem_core/0.4.7/stem_core/air_gap/trait.AirGap.html
+[flux-barrier]: https://docs.rs/stem_core/0.4.7/stem_core/flux_barrier/trait.FluxBarrier.html
+[lin-core-builder]: https://docs.rs/stem_core/0.4.7/stem_core/core/lin/struct.LinCoreBuilder.html
+[rot-core-builder]: https://docs.rs/stem_core/0.4.7/stem_core/core/rot/struct.RotCoreBuilder.html
+[slotted-air-gap]: https://docs.rs/stem_core/0.4.7/stem_core/air_gap/slotted/struct.SlottedAirGap.html

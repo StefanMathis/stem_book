@@ -124,18 +124,54 @@ mod custom_core {
     // ANCHOR_END: custom_core
 }
 
-mod cores {
+mod winding_zones {
     use super::*;
 
-    // ANCHOR: core_mass
+    // ANCHOR: winding_zones
     fn main() {
         let core = stator_core(electrical_steel());
-        let mass = core.mass().eval(&[]).get::<kilogram>();
-        let pitch = core.slot_pitch().get::<millimeter>();
-        println!("Stator core mass: {mass:.3} kg");
-        println!("Stator slot pitch along the bore: {pitch:.2} mm");
+        for layout in [CoilLayout::Single, CoilLayout::DoubleVertical] {
+            for layer in 0..layout.layers().get() {
+                let contour = core
+                    .winding_zone_at(&layout, Zone::new(0, layer))
+                    .expect("layer in the first slot");
+                let area = Area::new::<square_meter>(contour.area()).get::<square_millimeter>();
+                println!("{layout:?}, layer {layer}: {area:.2} mm²");
+            }
+        }
     }
-    // ANCHOR_END: core_mass
+    // ANCHOR_END: winding_zones
+}
+
+mod interior_magnets {
+    use super::*;
+    use std::sync::Arc;
+
+    // ANCHOR: interior_magnets
+    fn main() {
+        let core = rotor_core(electrical_steel(), ferrite(), Arc::new(rotor_slot()));
+        let mass = core.interior_magnets_mass().eval(&[]).get::<kilogram>();
+        println!("Total magnet mass: {mass:.4} kg");
+
+        // One magnet assembly for this particular flux barrier.
+        assert_eq!(core.interior_magnet_assemblies().len(), 1);
+
+        // The magnet assembly consists of two magnets per pole
+        assert_eq!(core.interior_magnet_assemblies()[0].num_magnets().get(), 2);
+
+        // Calculate the magnetomotive force for an magnet of the assembly.
+        let magnet = core.interior_magnet_assemblies()[0].magnet();
+        for temp in [20.0, 120.0] {
+            let temperature = ThermodynamicTemperature::new::<degree_celsius>(temp);
+            let mmf = magnet.magnetomotive_force(&[temperature.into()]);
+            println!("One magnet at {temp} °C: {:.2} A", mmf.get::<ampere>());
+        }
+
+        // Assert that the magnet is a block magnet.
+        let magnet = magnet as &dyn std::any::Any;
+        assert!(magnet.downcast_ref::<BlockMagnet>().is_some());
+    }
+    // ANCHOR_END: interior_magnets
 }
 
 mod wires {

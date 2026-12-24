@@ -119,6 +119,7 @@ pub fn plot_fls_364_v1(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn std
     })?;
     plot_custom_slot(dir)?;
     plot_flux_barrier(motor.rotor().core(), dir)?;
+    plot_winding_zones(motor, dir)?;
 
     for (name, assembly, zones) in [
         ("stator", motor.stator(), &stator_zones),
@@ -136,6 +137,59 @@ pub fn plot_fls_364_v1(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn std
         })?;
     }
     Ok(())
+}
+
+fn plot_winding_zones(motor: &RotMachine, dir: &Path) -> Result<(), cairo_viewport::Error> {
+    let stator = motor.stator().core();
+    // Centre a slot on the vertical axis and show its two neighbours on the
+    // lower side of the stator bore, so the slots open towards the bottom.
+    let viewport = Viewport::from_bounding_box(
+        &BoundingBox::new(-0.0175, 0.0175, -0.076, -0.050),
+        SideLength::Long(500),
+    );
+    for (name, layout) in [
+        ("stator_single", CoilLayout::Single),
+        ("stator_double", CoilLayout::DoubleVertical),
+    ] {
+        write_figure(&viewport, &dir.join(format!("{name}.svg")), |cr| {
+            cr.rotate(stator.first_slot_offset() / f64::from(stator.pole_pairs().get()));
+            stator.drawable().draw(cr)?;
+            for zone in stator.winding_zones(&layout) {
+                let mut style = SLOT_STYLE;
+                if zone.zone.layer == 1 {
+                    style.background_color = Color {
+                        r: 0.25,
+                        g: 0.65,
+                        b: 0.85,
+                        a: 1.0,
+                    };
+                }
+                zone.into_drawable_with_style(style).draw(cr)?;
+            }
+            Ok(())
+        })?;
+    }
+
+    // Show one pole with the same orientation as the flux barrier on its own.
+    let rotor = motor.rotor().core();
+    let viewport = Viewport::from_bounding_box(
+        &BoundingBox::new(-0.029, 0.029, -0.058, -0.018),
+        SideLength::Long(700),
+    );
+    write_figure(&viewport, &dir.join("rotor_pole.svg"), |cr| {
+        cr.rotate(
+            rotor.d_axis_offset() / f64::from(rotor.pole_pairs().get())
+                + std::f64::consts::FRAC_PI_2,
+        );
+        rotor.drawable().draw(cr)?;
+        for zone in rotor.winding_zones(&CoilLayout::Single) {
+            zone.into_drawable().draw(cr)?;
+        }
+        for magnet in rotor.interior_magnets(true) {
+            magnet.into_drawable().draw(cr)?;
+        }
+        Ok(())
+    })
 }
 
 fn plot_flux_barrier(core: &RotCore, dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
