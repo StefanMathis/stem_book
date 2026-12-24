@@ -120,6 +120,7 @@ pub fn plot_fls_364_v1(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn std
     plot_custom_slot(dir)?;
     plot_flux_barrier(motor.rotor().core(), dir)?;
     plot_winding_zones(motor, dir)?;
+    plot_wires(dir)?;
 
     for (name, assembly, zones) in [
         ("stator", motor.stator(), &stator_zones),
@@ -137,6 +138,48 @@ pub fn plot_fls_364_v1(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn std
         })?;
     }
     Ok(())
+}
+
+fn plot_wires(dir: &Path) -> Result<(), cairo_viewport::Error> {
+    // Separate scales in mm so the insulation remains visible at book width.
+    let strands = Viewport::from_bounding_box(
+        &BoundingBox::new(-1.4, 1.4, -1.05, 1.05),
+        SideLength::Width(480),
+    );
+    write_figure(&strands, &dir.join("stator_wire.svg"), |cr| {
+        // Two smaller strands rest in the gaps between the three larger ones.
+        let small = 0.67 / 2.0;
+        let large = 0.71 / 2.0;
+        let small_outer: f64 = small + 0.05025;
+        let large_outer: f64 = large + 0.05325;
+        let rise = ((small_outer + large_outer).powi(2) - large_outer.powi(2)).sqrt();
+        let top = [-large_outer, large_outer];
+        let bottom = [-2.0 * large_outer, 0.0, 2.0 * large_outer];
+        for (xs, y, radius, insulated) in [
+            (&top[..], -rise / 2.0, small, small_outer),
+            (&bottom[..], rise / 2.0, large, large_outer),
+        ] {
+            for &x in xs {
+                cr.set_source_rgb(0.12, 0.34, 0.48);
+                cr.arc(x, y, insulated, 0.0, std::f64::consts::TAU);
+                cr.fill()?;
+                cr.set_source_rgb(0.83, 0.42, 0.19);
+                cr.arc(x, y, radius, 0.0, std::f64::consts::TAU);
+                cr.fill()?;
+            }
+        }
+        Ok(())
+    })?;
+
+    let bar = Viewport::from_bounding_box(
+        &BoundingBox::new(-4.4, 4.4, -3.3, 3.3),
+        SideLength::Width(480),
+    );
+    write_figure(&bar, &dir.join("rotor_bar.svg"), |cr| {
+        cr.set_source_rgb(0.83, 0.42, 0.19);
+        cr.rectangle(-3.35, -2.75, 6.7, 5.5);
+        cr.fill()
+    })
 }
 
 fn plot_winding_zones(motor: &RotMachine, dir: &Path) -> Result<(), cairo_viewport::Error> {

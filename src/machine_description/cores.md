@@ -10,8 +10,9 @@ sheets of electrical steel, such as the M270-50A we defined on the
 Unlike slots and flux barriers, magnetic cores come in only two variants:
 [`RotCore`][rot-core] for rotary machines and [`LinCore`][lin-core] for
 linear machines (both provided by the
-[`stem_core`](https://crates.io/crates/stem_core) crate). It is neither
-necessary nor possible to implement additional core types in stem.
+[`stem_core`](https://crates.io/crates/stem_core) crate). The
+[`CoreExt`][core-ext] trait is sealed, therefore it is not possible to implement
+additional core variants.
 
 Instead, we customise the surface of the core facing the air gap through
 the [`AirGap`][air-gap] trait. Its implementation determines, for example,
@@ -84,7 +85,7 @@ occupied by steel. For the `material` itself, we use the return value of
 [`electrical_steel()`](materials.md#material).
 
 The number of `pole_pairs` defines the magnetic periodicity of the core.
-In the discussed four-pole machine, one pole pitch spans nine stator slots.
+In our four-pole machine, one pole pitch spans nine stator slots.
 Later, when combining the core with a winding, stem will check that their
 pole-pair counts agree. In the rotor, the pole count also determines how often
 to repeat the V-shaped flux barrier.
@@ -95,15 +96,14 @@ type. It distributes `STATOR_SLOTS` copies of the profile returned by
 
 The `starts_in_slot_middle` argument determines the position of the first
 slot relative to the positive x-axis. If `true`, the centre of the first slot
-is on that axis, otherwise the tooth middle is located on the axis. For the
-FLS-364 V1, the centre of the first slot is offset by half a slot pitch, or
-5° mechanically.
+is on that axis. Otherwise, the axis passes through the centre of a tooth.
+For the FLS-364 V1, the centre of the first slot is offset by half a slot
+pitch, or 5° mechanically.
 
-The slot openings increase the magnetic reluctance of the air gap. In classic
-machine theory, this effect is described by a magnetically effective air gap
-which is wider than the geometric air gap. There are multiple approaches by
-different authors for calculating this effective value. stem offers a selection
-of these via the [`CarterFactorModel`][carter]. We'll revisit the air gaps when
+The slot openings increase the magnetic reluctance of the air gap. We model
+this effect by using a magnetically effective air gap that is wider than the
+geometric air gap. [`CarterFactorModel`][carter] lets us choose how to
+calculate the correction factor. We'll revisit the air gaps when
 [assembling the machine](machine.md#three-air-gap-widths).
 
 Since the stator has no flux barrier, `flux_barrier` is set to `None`.
@@ -233,7 +233,9 @@ One magnet at 20 °C: 3258.89 A
 One magnet at 120 °C: 2694.12 A
 ```
 
-For a block magnet, the magnetomotive force can be calculated as:[^magnet-mmf]
+The magnetomotive force of a permanent magnet drives magnetic flux through
+a magnetic circuit, much like a voltage source drives current through an
+electrical circuit. For a block magnet, we calculate it as follows:[^magnet-mmf]
 
 <math display="block" aria-label="F equals the fraction of B sub r times t over mu sub r times mu nought">
   <mi>F</mi><mo>=</mo>
@@ -249,15 +251,15 @@ is the vacuum permeability. Since thickness and relative permeability remain
 constant, the magnetomotive force decreases by the same fraction as the
 remanence.
 
-Notice that we never specified the magnet type or number of distinct magnet
-assemblies. The flux barrier defines these properties; in this case there is
-a single magnet assembly composed of two block magnets, using the predefined
-[`BlockMagnet`][block-magnet] type.
+Notice that we never specified the magnet type or the number of distinct
+magnet assemblies. Here, the flux barrier defines a single assembly using
+the predefined [`BlockMagnet`][block-magnet] type. With two block magnets
+per pole and four poles, we have eight magnets in total.
 
 [^magnet-mmf]: S. Mathis, [*Permanentmagneterregte Line-Start-Antriebe in Ferrittechnik*](https://doi.org/10.26204/KLUEDO/8192), PhD thesis, 2019, Eq. (5.12).
 
 [carter]: https://docs.rs/stem_core/0.4.7/stem_core/air_gap/slotted/enum.CarterFactorModel.html
-[slot-pitch]: https://docs.rs/stem_core/0.4.7/stem_core/core/ext/trait.CoreExt.html#method.slot_pitch
+[core-ext]: https://docs.rs/stem_core/0.4.7/stem_core/core/ext/trait.CoreExt.html
 [zone]: https://docs.rs/stem_types/0.1.0/stem_types/struct.Zone.html#method.new
 [layer-contours]: https://docs.rs/stem_slot/0.5.5/stem_slot/slot/trait.Slot.html#method.layer_contours
 [block-magnet]: https://docs.rs/stem_magnet/0.6.4/stem_magnet/block/struct.BlockMagnet.html

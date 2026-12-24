@@ -61,7 +61,7 @@ from the Rust standard library that cannot represent zero.
 on this guarantee without having to check it again.
 
 Throughout this chapter, we will define individual construction functions for
-the components: `stator_slot()` will construct the stator slot, `stator_wires()`
+the components: `stator_slot()` will construct the stator slot, `stator_wire()`
 provides the conductors for the stator winding, `stator_core()` uses the slot
 constructor to build the stator core and so on.
 

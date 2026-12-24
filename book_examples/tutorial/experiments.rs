@@ -159,7 +159,7 @@ mod interior_magnets {
         // The magnet assembly consists of two magnets per pole
         assert_eq!(core.interior_magnet_assemblies()[0].num_magnets().get(), 2);
 
-        // Calculate the magnetomotive force for an magnet of the assembly.
+        // Calculate the magnetomotive force of a single magnet.
         let magnet = core.interior_magnet_assemblies()[0].magnet();
         for temp in [20.0, 120.0] {
             let temperature = ThermodynamicTemperature::new::<degree_celsius>(temp);
@@ -175,6 +175,62 @@ mod interior_magnets {
 }
 
 mod wires {
+    use super::*;
+
+    // ANCHOR: wire_resistance
+    fn main() {
+        let wire = stator_wire(copper());
+        let zone = stator_slot().winding_area();
+        let turns = 30.try_into().unwrap();
+        let length = Length::new::<meter>(1.0);
+
+        let bare = wire.effective_conductor_area(zone, turns); // A_Cu
+        let overall = wire.effective_overall_area(zone, turns);
+        println!("Copper: {:.4} mm²", bare.get::<square_millimeter>());
+        let insulated = overall.get::<square_millimeter>();
+        println!("Including insulation: {insulated:.4} mm²");
+
+        // Fill factor: k_Cu = zone / turns * A_Cu.
+        let conductor_fill = wire.slot_fill_factor_conductor(zone, turns);
+        let overall_fill = wire.slot_fill_factor_overall(zone, turns);
+        println!("Conductor fill factor: {conductor_fill:.8}");
+        println!("Overall fill factor: {overall_fill:.8}");
+
+        // R(T) = ρ(T) · l / A_Cu, where ρ(T) is the
+        // temperature-dependent electrical resistivity of copper.
+        let resistance = wire.resistance(length, zone, turns);
+        for temp in [20.0, 120.0] {
+            let temperature = ThermodynamicTemperature::new::<degree_celsius>(temp);
+            let r = resistance.eval(&[temperature.into()]).get::<milliohm>();
+            println!("Resistance at {temp} °C: {r:.4} mΩ");
+        }
+    }
+    // ANCHOR_END: wire_resistance
+}
+
+mod compare_wires {
+    use super::*;
+
+    // ANCHOR: compare_wires
+    fn main() {
+        let zone = stator_slot().winding_area();
+        let turns = 30.try_into().unwrap();
+        let length = Length::new::<meter>(1.0);
+        let stranded = stator_wire(copper()).resistance(length, zone, turns);
+        let sff = stator_wire_sff(copper()).resistance(length, zone, turns);
+
+        for temp in [20.0, 120.0] {
+            let temperature = ThermodynamicTemperature::new::<degree_celsius>(temp);
+            let inputs = [temperature.into()];
+            let a = stranded.eval(&inputs).get::<milliohm>();
+            let b = sff.eval(&inputs).get::<milliohm>();
+            println!("{temp} °C: StrandedWire {a:.4} mΩ, SffWire {b:.4} mΩ");
+        }
+    }
+    // ANCHOR_END: compare_wires
+}
+
+mod rotor_wire {
     use super::*;
 
     // ANCHOR: bar_area

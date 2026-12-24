@@ -258,17 +258,30 @@ pub fn rotor_core(steel: Arc<Material>, ferrite: Arc<Material>, slot: Arc<dyn Sl
 // ANCHOR: stator_wire
 pub fn stator_wire(copper: Arc<Material>) -> StrandedWire {
     let mm = Length::new::<millimeter>;
-    let group = |diameter, insulation, count: usize| WireGroup {
-        wire: Arc::new(
-            RoundWire::new(Arc::clone(&copper), mm(diameter), mm(0.0), mm(insulation))
-                .expect("valid round wire"),
-        ),
-        num_wires: count.try_into().expect("nonzero strand count"),
+    let group = |diameter, insulation, count: usize| {
+        // RoundWire also supports hollow conductors. Our strands are solid.
+        let inner_diameter = mm(0.0);
+        let wire = RoundWire::new(
+            Arc::clone(&copper),
+            mm(diameter),
+            inner_diameter,
+            mm(insulation),
+        )
+        .expect("valid round wire");
+        WireGroup::new(wire, count.try_into().expect("nonzero strand count"))
     };
     let groups = vec![group(0.67, 0.05025, 2), group(0.71, 0.05325, 3)];
     StrandedWire::new(groups).expect("valid stranded wire")
 }
 // ANCHOR_END: stator_wire
+
+// ANCHOR: stator_wire_sff
+pub fn stator_wire_sff(copper: Arc<Material>) -> SffWire {
+    let conductor = 0.43413038;
+    let overall = 0.57413742;
+    SffWire::new(copper, conductor, overall).expect("valid fill factors")
+}
+// ANCHOR_END: stator_wire_sff
 
 // ANCHOR: rotor_bar
 pub fn rotor_bar(copper: Arc<Material>) -> RectangularWire {

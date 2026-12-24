@@ -198,6 +198,8 @@ fn draw_fls_364_v1_figures() {
         "stator_core",
         "stator_single",
         "stator_double",
+        "stator_wire",
+        "rotor_bar",
         "rotor_core",
         "rotor_pole",
         "stator_assembly",
