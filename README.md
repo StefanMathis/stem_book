@@ -99,9 +99,10 @@ to red (maximum at the bore). Neither plot is a simulation of the MEAS-Servo.
 
 ### Build checks
 
-Run `mdbook build` to invoke `scripts/check_examples.py`. It expects the
-book as JSON on standard input from mdBook. It checks the examples and
-regenerates the SVGs and CSVs in `src/img/generated/`. Edit the generators
+Run `mdbook build` from the book root. mdBook passes the book as JSON to
+`scripts/_mdbook_check_examples.py` on standard input. This preprocessor
+checks the examples and regenerates the SVGs and CSVs in `src/img/generated/`.
+Edit the generators
 or their source data to make changes that survive the next build.
 
 ## Running the examples

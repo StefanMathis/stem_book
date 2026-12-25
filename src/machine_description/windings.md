@@ -13,6 +13,12 @@ FLS-364 V1, we'll use two predefined implementations of the [`Winding`][winding]
 trait. The [`stem_winding` README][readme] also demonstrates how to implement
 the trait for your own winding type.
 
+In the following sections, we will discuss why the FLS-364 V1 has
+[36 stator slots rather than 30](#comparing-winding-layouts), calculate the
+[stator phase resistance](#phase-resistance) and investigate how temperature and
+rotor current frequency affect the
+[resistance and slot leakage inductance of the cage](#which-frequency-does-the-rotor-see).
+
 ## Distributed stator winding
 
 ### Winding layout
@@ -49,7 +55,9 @@ It is also a _single-layer winding_: each slot contains just one coil side.
 
 Let's build this [`DistributedWinding`][distributed] using
 [`DistributedMinimalBuilder`][minimal]. We leave the slot count open so we can
-try a second design in a moment. Append this function to `src/main.rs`:
+try a second design in a moment.
+
+**Build step:** Append `stator_layout()` to `src/main.rs`:
 
 <!-- tutorial: append -->
 ```rust
@@ -186,19 +194,18 @@ in the opposite direction at twice the speed. At 50 Hz, for example, the rotor
 turns at 1500 rpm while this wave travels at 3000 rpm in the opposite direction.
 It sweeps past the rotor bars, inducing currents and causing additional losses
 even during synchronous operation. Avoiding this subharmonic was a reason for
-choosing the 36-slot winding. The example shows how stem can be used during the
-initial design phase of a machine without requiring the full machine
-description.
+choosing the 36-slot winding.
 
 ### Completing the winding description
 
 We compared the two layouts without specifying a single physical dimension,
 material property or turn count. To calculate physical quantities such as
-the phase resistance, we now need to complete the winding description.
-
-Append `stator_winding()` to `src/main.rs`. [`DistributedBuilder`][builder]
-lets us specify the parameters for which [`DistributedMinimalBuilder`][minimal]
+the phase resistance, we now need to complete the winding description. The
+[`DistributedBuilder`][builder] used in the following code snippet allows
+specifying the parameters for which [`DistributedMinimalBuilder`][minimal]
 supplied default values.
+
+**Build step:** Append `stator_winding()` to `src/main.rs`:
 
 <!-- tutorial: append -->
 ```rust
@@ -249,23 +256,172 @@ the stack?
 
 ## Squirrel-cage rotor winding
 
-The cage has one copper bar in each of the 28 rotor slots. Two end rings
-connect the bars, one at each end of the core. Their cross sections are
-described by an axial width of 11 mm and a radial height of 11.2 mm.
-The given pole-pair count matches the rotor core and the stator winding;
-it does not imply that the bars are grouped into separately wired phases.
+### Definition
+
+For the rotor winding, we use a [`SquirrelCageWinding`][cage], which places
+a single “wire” (conductor) in each of the 28 rotor slots. In our case,
+this is the [rectangular copper bar](wires.md#rotor-wire) defined on the
+previous page. Two end rings, one at each end of the core, electrically
+connect all the bars. Their dimensions (an axial width of 11 mm and a
+radial height of 11.2 mm) are specified by the winding.
+
+**Build step:** Append `rotor_winding()` to `src/main.rs`:
 
 <!-- tutorial: append -->
 ```rust
 {{#include ../../book_examples/src/machines/fls_364_v1.rs:rotor_winding}}
 ```
 
-With `consider_current_displacement: true`, the resistance and slot leakage
-calculations for the rotor bars can account for the effect of electrical
-frequency on current distribution in the bar. The setting does not change
-the bar cross section. The [assembly](assemblies.md) brings the bar and
-coil definitions together with the geometry of their slots.
+For the stator, we explicitly specified three phases. In the bar model of a
+squirrel-cage winding, each bar represents a separate phase, so the slot
+count already determines the number of phases. Slot 0 contains the conductor
+of phase 1, slot 1 that of phase 2 and so on.
 
+Unlike a distributed winding, a squirrel cage has no inherent number of
+pole pairs. In fact, the winding factor of each individual bar is unity
+for every spatial order. We therefore set `pole_pairs` to the mechanical
+order of the stator's working wave.
+
+### Current displacement
+
+Recall the [slot leakage field](slots.md#comparing-the-slot-leakage-coefficients)
+created by the current in a rotor bar? When the current alternates, the changing
+leakage field induces eddy currents within the solid copper. They reinforce the
+current near the slot opening and oppose it near the slot bottom. We call this
+redistribution of current _current displacement_.
+
+![Longitudinal section through a rotor bar with the rotor core below and the stator across the air gap above. The eddy current reinforces the main current on the air-gap side, where the current density is highest.](../img/generated/current_displacement.svg)
+
+For clarity, the sketch shows the bar extending slightly beyond both ends
+of the core. The green curve illustrates how the current density might vary
+over the bar height at one instant. The dashed line shows a uniform distribution
+of the same total current. The extra current near the slot opening exactly
+balances the reduction near the slot bottom.
+
+As the frequency increases, the current becomes more concentrated near
+the slot opening. For the same total RMS current, the uneven current
+density increases the copper losses. At the same time, less magnetic
+energy is stored in the slot. The effective bar resistance therefore
+increases and the slot leakage inductance decreases.
+
+Setting [`consider_current_displacement`][displacement] to `true` enables
+a [numerical model][calculator] that quantifies the influence of current
+displacement on resistance and inductance through two correction factors,
+*k*<sub>r</sub> and *k*<sub>x</sub>. Both depend on the rotor current
+frequency *f* and, through the conductivity of copper, the temperature *T*.
+For our [`SquirrelCageWinding`][cage], the phase resistance and slot leakage
+inductance are calculated as follows:
+
+<math display="block" aria-label="Phase resistance equals k r times the DC bar resistance plus the equivalent end-ring resistance">
+  <mi>R</mi><mo>(</mo><mi>f</mi><mo>,</mo><mi>T</mi><mo>)</mo><mo>=</mo>
+  <msub><mi>k</mi><mi>r</mi></msub><mo>(</mo><mi>f</mi><mo>,</mo><mi>T</mi><mo>)</mo>
+  <mo>⋅</mo>
+  <msub><mi>R</mi><mtext>bar,DC</mtext></msub><mo>(</mo><mi>T</mi><mo>)</mo>
+  <mo>+</mo><msub><mi>R</mi><mtext>ring</mtext></msub><mo>(</mo><mi>T</mi><mo>)</mo>
+</math>
+
+<math display="block" style="margin-top: 0.75em" aria-label="Slot leakage inductance equals k x times the slot leakage inductance without current displacement">
+  <msub><mi>L</mi><mi>s</mi></msub><mo>(</mo><mi>f</mi><mo>,</mo><mi>T</mi><mo>)</mo><mo>=</mo>
+  <msub><mi>k</mi><mi>x</mi></msub><mo>(</mo><mi>f</mi><mo>,</mo><mi>T</mi><mo>)</mo>
+  <mo>⋅</mo>
+  <msub><mi>L</mi><mrow><mi>s</mi><mo>,</mo><mn>0</mn></mrow></msub>
+</math>
+
+Only the bar resistance is corrected. *R*<sub>ring</sub> is the equivalent
+contribution of both end rings to one phase. For *L*<sub>s,0</sub>, stem
+adds the slot-opening and tooth-tip contributions to the winding-region
+inductance we calculated on the [Slots page](slots.md#comparing-the-slot-leakage-coefficients).
+At 0 Hz both correction factors equal one.
+
+### Which frequency does the rotor see?
+
+The frequency that matters here is the frequency of the current in the
+bar. Even with a fixed 50 Hz supply, it depends on the speed of the rotor
+relative to each [spatial harmonic](#comparing-winding-layouts).
+
+| Rotor current frequency | Stator field wave | Rotor speed |
+| ---: | --- | ---: |
+| 0 Hz | Working wave (zero slip) | 1500 rpm |
+| 50 Hz | Working wave at start-up | 0 rpm |
+| 75 Hz | Two-pole subharmonic of the 30-slot alternative | 1500 rpm |
+| 300 Hz | Fifth and seventh electrical harmonics of the 36-slot winding | 1500 rpm |
+
+For example, the two-pole wave rotates at 3000 rpm opposite to the rotor.
+Their relative speed is `3000 + 1500 = 4500 rpm`. With one pole pair,
+the wave completes `4500 / 60 = 75` cycles per second as seen by a bar.
+
+Why do two different harmonics give the same frequency? At 1500 rpm a
+bar makes 25 revolutions per second. The fifth harmonic (mechanical order
+10) travels backwards, so the bar sees `10 × 25 + 50 = 300 Hz`. The
+seventh (order 14) travels forwards, but the rotor overtakes it, giving
+`14 × 25 − 50 = 300 Hz`. At zero slip the working wave itself induces no
+current, so we use 0 Hz as the DC reference.
+
+**Optional experiment:** Replace only `main` and run `cargo run`. We'll
+evaluate the same cage at all four frequencies to isolate the effect of
+current displacement. We keep `pole_pairs` at two: the harmonics give us
+test frequencies, but we're not calculating the currents they induce.
+For the tooth-tip contribution to the
+[slot leakage inductance][slot-leakage], we'll use the effective air gap
+of 0.683 mm that we'll determine when [assembling the machine](machine.md#three-air-gap-widths).
+
+<!-- tutorial: experiment -->
+```rust
+{{#include ../../book_examples/tutorial/experiments.rs:current_displacement}}
+```
+
+<!-- tutorial: output -->
+```text
+ 20 °C    0 Hz   97.03 µΩ  192.00 nH
+ 20 °C   50 Hz   98.48 µΩ  191.77 nH
+ 20 °C   75 Hz  100.27 µΩ  191.48 nH
+ 20 °C  300 Hz  143.33 µΩ  184.88 nH
+120 °C    0 Hz  135.16 µΩ  192.00 nH
+120 °C   50 Hz  136.20 µΩ  191.88 nH
+120 °C   75 Hz  137.50 µΩ  191.73 nH
+120 °C  300 Hz  170.31 µΩ  188.04 nH
+```
+
+Sweeping the frequency from 0 to 500 Hz gives us the following curves:
+
+| Phase resistance | Slot leakage inductance |
+| --- | --- |
+| ![Resistance rises with frequency and is higher at 120 °C than at 20 °C.](../img/generated/rotor_resistance.svg) | ![Slot leakage inductance falls with frequency, more steeply at 20 °C than at 120 °C.](../img/generated/rotor_slot_leakage.svg) |
+
+At 20 °C, increasing the frequency from 0 to 300 Hz raises the phase
+resistance by about 48%. At 120 °C the increase is only 26%. Hotter copper
+has a higher DC resistance, but its lower conductivity also weakens the
+induced eddy currents. You can see the same effect in the smaller drop
+in slot leakage inductance at 120 °C.
+
+## Closing thoughts
+
+Recall our [comparison of the 36-slot and 30-slot stator windings](#comparing-winding-layouts).
+We identified the counter-rotating two-pole wave in the 30-slot design
+without having to specify the core dimensions or the wire.
+
+Once we added information about the wire and the core geometry, we could use
+the same winding abstraction to calculate the stator phase resistance. For the
+rotor winding, we revisited the
+[slot leakage field](slots.md#comparing-the-slot-leakage-coefficients).
+By again combining the winding with its core, we investigated how current
+displacement affects both the phase resistance and the slot leakage inductance.
+
+This is what we meant in the [introduction](../introduction.md) by using
+stem as a toolbox. If you're interested in winding theory alone, you can
+use [`stem_winding`][readme] directly, without having to construct a core
+or even depend on `stem_machine`. Enabling the `stem_core` feature of
+`stem_winding` gives you access to additional functionality such as
+resistance and leakage inductance calculations.
+
+So far, we've passed the core explicitly to the winding whenever a calculation
+required it. On the [next page](assemblies.md), we'll combine each winding
+with its corresponding core in an assembly.
+
+[cage]: https://docs.rs/stem_winding/0.3.0/stem_winding/winding/squirrel_cage/struct.SquirrelCageWinding.html
+[displacement]: https://docs.rs/stem_winding/0.3.0/stem_winding/winding/squirrel_cage/struct.SquirrelCageWinding.html#method.consider_current_displacement
+[calculator]: https://docs.rs/stem_slot/0.5.5/stem_slot/current_displacement/struct.CurrentDisplacementCalculator.html
+[slot-leakage]: https://docs.rs/stem_winding/0.3.0/stem_winding/winding/trait.Winding.html#method.slot_leakage_inductance
 [winding]: https://docs.rs/stem_winding/0.3.0/stem_winding/winding/trait.Winding.html
 [readme]: https://crates.io/crates/stem_winding/0.3.0
 [drawables]: https://docs.rs/stem_winding/0.3.0/stem_winding/winding/trait.Winding.html#method.coil_drawables

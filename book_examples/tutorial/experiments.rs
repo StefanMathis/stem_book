@@ -311,6 +311,35 @@ mod phase_resistance {
     // ANCHOR_END: phase_resistance
 }
 
+mod current_displacement {
+    use super::*;
+    use std::sync::Arc;
+
+    // ANCHOR: current_displacement
+    fn main() {
+        let core = rotor_core(electrical_steel(), ferrite(), Arc::new(rotor_slot()));
+        let core_ref = core.as_core_ref();
+        let cage = rotor_winding(copper());
+        let phase = NonZeroU16::new(1).unwrap();
+        let gap = Length::new::<millimeter>(0.683);
+        let resistance: VarQuantity<ElectricalResistance> = cage.resistance(core_ref, phase);
+        let inductance: VarQuantity<Inductance> =
+            cage.slot_leakage_inductance(core_ref, phase, gap);
+
+        for temp in [20.0, 120.0] {
+            let temperature = ThermodynamicTemperature::new::<degree_celsius>(temp);
+            for hz in [0.0, 50.0, 75.0, 300.0] {
+                let frequency = Frequency::new::<hertz>(hz);
+                let inputs = [temperature.into(), frequency.into()];
+                let r = resistance.eval(&inputs).get::<microohm>();
+                let l = inductance.eval(&inputs).get::<nanohenry>();
+                println!("{temp:3} °C  {hz:3} Hz  {r:6.2} µΩ  {l:6.2} nH");
+            }
+        }
+    }
+    // ANCHOR_END: current_displacement
+}
+
 mod assemblies {
     use super::*;
 

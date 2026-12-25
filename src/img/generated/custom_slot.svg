@@ -36,10 +36,8 @@
 </defs>
 <rect x="-36" y="-29.4" width="432" height="352.8" fill="rgb(100%, 100%, 100%)" fill-opacity="1"/>
 <path fill="none" stroke-width="0.065" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(8%, 16%, 24%)" stroke-opacity="1" stroke-miterlimit="10" d="M -0.75 0 L -0.75 0.75 L -4 1.25 L -3.379948 6.789974 L 3.379948 6.789974 L 4 1.25 L 0.75 0.75 L 0.75 0 " transform="matrix(30, 0, 0, 30, 180, 45)"/>
-<path fill="none" stroke-width="0.04" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(30%, 40%, 48%)" stroke-opacity="1" stroke-miterlimit="10" d="M -5.4 0 L 5 0 " transform="matrix(30, 0, 0, 30, 180, 45)"/>
-<path fill-rule="nonzero" fill="rgb(30%, 40%, 48%)" fill-opacity="1" d="M 330 45 L 321.601562 48.601562 L 321.601562 41.398438 "/>
-<path fill="none" stroke-width="0.04" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(30%, 40%, 48%)" stroke-opacity="1" stroke-miterlimit="10" d="M 0 -1.1 L 0 7.65 " transform="matrix(30, 0, 0, 30, 180, 45)"/>
-<path fill-rule="nonzero" fill="rgb(30%, 40%, 48%)" fill-opacity="1" d="M 180 274.5 L 176.398438 266.101562 L 183.601562 266.101562 "/>
+<path fill-rule="nonzero" fill="rgb(30%, 40%, 48%)" fill-opacity="1" d="M 330 45 L 321.601562 48.601562 L 321.601562 45.601562 L 18 45.601562 L 18 44.398438 L 321.601562 44.398438 L 321.601562 41.398438 "/>
+<path fill-rule="nonzero" fill="rgb(30%, 40%, 48%)" fill-opacity="1" d="M 180 274.5 L 176.398438 266.101562 L 179.398438 266.101562 L 179.398438 12 L 180.601562 12 L 180.601562 266.101562 L 183.601562 266.101562 "/>
 <g fill="rgb(30%, 40%, 48%)" fill-opacity="1">
 <use xlink:href="#glyph-0-0" x="335.738281" y="49.824219"/>
 </g>

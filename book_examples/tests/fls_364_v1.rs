@@ -203,12 +203,36 @@ fn draw_fls_364_v1_figures() {
         "stator_winding_30",
         "stator_harmonics",
         "rotor_bar",
+        "current_displacement",
+        "rotor_resistance",
+        "rotor_slot_leakage",
         "rotor_core",
         "rotor_pole",
         "stator_assembly",
         "rotor_assembly",
     ] {
         let svg = std::fs::read_to_string(dir.path().join(format!("{name}.svg"))).unwrap();
-        assert!(svg.contains("<svg") && svg.contains("<path"), "{name}");
+        assert!(svg.contains("<svg"), "{name}");
+        // Plotters uses two-point polylines for axes and grid lines too.
+        let has_curve = || {
+            svg.split("points=\"").skip(1).any(|points| {
+                points
+                    .split_once('"')
+                    .is_some_and(|(list, _)| list.split_whitespace().count() > 2)
+            })
+        };
+        let has_data = match name {
+            "steel_magnetization" | "steel_permeability" => has_curve() && svg.contains("<circle"),
+            "rotor_resistance" | "rotor_slot_leakage" => {
+                has_curve() && svg.lines().any(|s| s.trim() == "20 °C") && svg.contains("120 °C")
+            }
+            "stator_harmonics" => {
+                svg.contains("36 slots")
+                    && svg.contains("30 slots")
+                    && svg.matches("<rect").count() > 1
+            }
+            _ => svg.contains("<path"),
+        };
+        assert!(has_data, "{name}");
     }
 }

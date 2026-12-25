@@ -20,6 +20,8 @@ propagates a construction error if they are incompatible. Returning the
 two assemblies separately lets you inspect either one before building
 the machine.
 
+**Build step:** Append `build_assemblies()` to `src/main.rs`:
+
 <!-- tutorial: append -->
 ```rust
 {{#include ../../book_examples/src/machines/fls_364_v1.rs:assemblies}}

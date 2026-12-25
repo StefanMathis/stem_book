@@ -36,6 +36,8 @@ added to the bare diameter to obtain the insulated diameter. A
 [`WireGroup`][group] records the number of identical strands and all groups
 together form a [`StrandedWire`][stranded].
 
+**Build step:** Append `stator_wire()` to `src/main.rs`:
+
 <!-- tutorial: append -->
 ```rust
 {{#include ../../book_examples/src/machines/fls_364_v1.rs:stator_wire}}
@@ -94,9 +96,10 @@ Here *k*<sub>Cu</sub> is the conductor fill factor, *A*<sub>zone</sub> is
 the winding zone area and *N* is the number of turns. The overall fill
 factor gives the area including insulation in the same way.
 
-Keep `stator_wire()` and append this alternative to `src/main.rs`. We use
-the fill factors from the 30-turn example, keeping eight decimal places
+We use the fill factors from the 30-turn example, keeping eight decimal places
 to avoid visible rounding differences in the resistance.
+
+**Build step:** Keep `stator_wire()` and append `stator_wire_sff()` to `src/main.rs`:
 
 <!-- tutorial: append -->
 ```rust
@@ -141,6 +144,8 @@ We use a [`RectangularWire`][rectangular] to describe the bar cross section.
 The end rings connecting the bars have a different cross section, which
 we'll specify when defining the
 [rotor winding](windings.md#squirrel-cage-rotor-winding).
+
+**Build step:** Append `rotor_bar()` to `src/main.rs`:
 
 <!-- tutorial: append -->
 ```rust

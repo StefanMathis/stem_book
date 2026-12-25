@@ -62,6 +62,8 @@ below.
 Due to the number of required parameters, a [`RotCore`][rot-core] is built using
 the [`RotCoreBuilder`][rot-core-builder] struct shown below.
 
+**Build step:** Append `stator_core()` to `src/main.rs`:
+
 <!-- tutorial: append -->
 ```rust
 {{#include ../../book_examples/src/machines/fls_364_v1.rs:stator_core}}
@@ -175,6 +177,8 @@ this time with the number of rotor slots. For the `flux_barrier`, we use the
 > When constructing a core, stem needs mutable access to these objects to
 > combine them with the core geometry. For example, this is where the `cache`
 > field of [`V1rFluxBarrier`](flux_barriers.md) is populated.
+
+**Build step:** Append `rotor_core()` to `src/main.rs`:
 
 <!-- tutorial: append -->
 ```rust

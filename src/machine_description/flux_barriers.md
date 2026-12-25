@@ -34,6 +34,8 @@ Let's parametrise the `V1rFluxBarrier` for the FLS-364 V1. The
 [struct documentation][v1r] contains a dimensioned drawing and explains
 the individual parameters.
 
+**Build step:** Append `rotor_flux_barrier()` to `src/main.rs`:
+
 <!-- tutorial: append -->
 ```rust
 {{#include ../../book_examples/src/machines/fls_364_v1.rs:rotor_flux_barrier}}

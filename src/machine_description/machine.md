@@ -7,8 +7,10 @@ positive clearance; in the FLS-364 V1 the stator is the outer assembly.
 The rotor and stator must both have two pole pairs in this example.
 Their slot counts, 28 and 36, do not have to agree with each other.
 
-Append `build()` to `src/main.rs`. It calls the `build_assemblies()`
-function from the [previous page](assemblies.md).
+`build()` calls the `build_assemblies()` function from the
+[previous page](assemblies.md).
+
+**Build step:** Append `build()` to `src/main.rs`:
 
 <!-- tutorial: append -->
 ```rust
@@ -42,7 +44,8 @@ one-based even though the slot fill functions use zero-based slot indices.
 `resistance` returns a `VarQuantity`: supply the winding temperature when
 evaluating it and request the numerical result in ohms.
 
-Replace your current `main` with the finished one below and run `cargo run`.
+**Build step:** Replace your current `main` with the finished
+one below and run `cargo run`.
 Keep the imports, constants and all the construction functions in the same
 file.
 

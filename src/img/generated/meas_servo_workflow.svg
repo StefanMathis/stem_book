@@ -17,10 +17,11 @@
     .feedback { stroke: #356787; marker-end: url(#feedback) }
   </style>
   <defs>
-    <marker id="tip" markerWidth="5" markerHeight="5" refX="4.8" refY="2.5" orient="auto">
+    <!-- At stroke width 3 the tip extends 6.6 units beyond the stem. -->
+    <marker id="tip" markerWidth="5" markerHeight="5" refX="2.8" refY="2.5" orient="auto">
       <path d="M0 0L5 2.5L0 5L1 2.5Z" fill="#BD6335"/>
     </marker>
-    <marker id="feedback" markerWidth="5" markerHeight="5" refX="4.8" refY="2.5" orient="auto">
+    <marker id="feedback" markerWidth="5" markerHeight="5" refX="2.8" refY="2.5" orient="auto">
       <path d="M0 0L5 2.5L0 5L1 2.5Z" fill="#356787"/>
     </marker>
   </defs>
@@ -113,7 +114,7 @@
 <path fill-rule="nonzero" fill="rgb(89.803922%, 28.235295%, 7.450981%)" fill-opacity="1" stroke-width="1" stroke-linecap="round" stroke-linejoin="miter" stroke="rgb(89.803922%, 28.235295%, 7.450981%)" stroke-opacity="1" stroke-miterlimit="10" d="M 905.441406 195.519531 L 905.441406 196.253906 L 895.339844 196.253906 L 905.441406 213.75 L 915.542969 196.253906 L 905.441406 196.253906 Z M 905.441406 195.519531 " />
 <path fill-rule="nonzero" fill="rgb(89.803922%, 28.235295%, 7.450981%)" fill-opacity="1" stroke-width="1" stroke-linecap="round" stroke-linejoin="miter" stroke="rgb(89.803922%, 28.235295%, 7.450981%)" stroke-opacity="1" stroke-miterlimit="10" d="M 852.132812 140.824219 L 852.132812 140.089844 L 862.238281 140.089844 L 852.132812 122.59375 L 842.03125 140.089844 L 852.132812 140.089844 Z M 852.132812 140.824219 " />
 </svg>
-  <path class="arrow" d="M363 162H412"/>
+  <path class="arrow" d="M363 162H406"/>
   
     <g>
       <path class="grid" d="M468 114H732 M468 158H732"/>
@@ -136,7 +137,7 @@
         <text x="710" y="224">11</text>
       <text x="600" y="248">Mechanical order</text>
     </g>
-  <path class="arrow" d="M196 226V275"/>
+  <path class="arrow" d="M196 226V269"/>
   <text class="step" x="218" y="256">+ Stator core</text>
   <text x="196" y="304" class="heading">Stator</text>
   <svg xmlns="http://www.w3.org/2000/svg" width="204" height="204" viewBox="0 0 800 800" x="94" y="312">
@@ -227,7 +228,7 @@
 <path fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 135.246094 361.640625 L 109.78125 336.175781 " />
 <path fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 109.78125 361.640625 L 135.246094 336.175781 " />
 </svg>
-  <path class="arrow" d="M312 413H417"/>
+  <path class="arrow" d="M312 413H411"/>
   <text x="595" y="304" class="heading">Phase resistance (Ω)</text>
   
     <g>
@@ -241,7 +242,7 @@
       <circle cx="476" cy="423.34" r="4.5" fill="#BD6335"/><text x="476" y="455">20</text><circle cx="526" cy="406.62" r="4.5" fill="#BD6335"/><text x="526" y="455">40</text><circle cx="576" cy="389.91" r="4.5" fill="#BD6335"/><text x="576" y="455">60</text><circle cx="626" cy="373.19" r="4.5" fill="#BD6335"/><text x="626" y="455">80</text><circle cx="676" cy="356.47" r="4.5" fill="#BD6335"/><text x="676" y="455">100</text><circle cx="726" cy="339.76" r="4.5" fill="#BD6335"/><text x="726" y="455">120</text>
       <text x="600" y="480">Winding temperature (°C)</text>
     </g>
-  <path class="arrow" d="M196 520V557"/>
+  <path class="arrow" d="M196 520V551"/>
   <text class="step" x="218" y="545">+ Rotor</text>
   <text x="196" y="585" class="heading">Machine</text>
   <svg xmlns="http://www.w3.org/2000/svg" width="204" height="204" viewBox="0 0 800 800" x="94" y="590">
@@ -396,17 +397,17 @@
   
     <g>
       <text x="405" y="585" class="heading" textLength="205" lengthAdjust="spacingAndGlyphs">Coupled simulation</text>
-      <path class="arrow" d="M298 688H327"/>
+      <path class="arrow" d="M298 688H321"/>
       <rect x="312" y="608" width="186" height="49" rx="7" fill="#e6eff5"/>
       <text x="405" y="628">Electromagnetic</text>
       <text x="405" y="648">model</text>
       <rect x="312" y="724" width="186" height="42" rx="7" fill="#faece3"/>
       <text x="405" y="751">Thermal model</text>
-      <path class="arrow" d="M341 657V723"/>
+      <path class="arrow" d="M341 657V717"/>
       <text x="382" y="683" style="fill:#97481f">Losses</text>
-      <path class="arrow feedback" d="M477 724V658"/>
+      <path class="arrow feedback" d="M477 724V664"/>
       <text x="409" y="710" style="fill:#356787">Temperatures</text>
-      <path class="arrow" d="M490 688H524"/>
+      <path class="arrow" d="M490 688H518"/>
     </g>
     <g>
       <text x="650" y="585" class="heading" textLength="205" lengthAdjust="spacingAndGlyphs">S1 continuous duty</text>
@@ -416,7 +417,7 @@
             fill="none" stroke="#BD6335" stroke-width="4"/>
       <text x="657" y="746">Speed</text>
     </g>
-  <path class="arrow" d="M196 790V842"/>
+  <path class="arrow" d="M196 790V836"/>
   <text class="step" x="218" y="833">Export of geometry and materials</text>
   <text x="196" y="875" class="heading">External FEM solver</text>
   <text x="595" y="875" class="heading">Von Mises stress</text>
@@ -478,5 +479,5 @@
       <use xlink:href="#mesh" stroke="#14283D" stroke-width="0.6" opacity="0.4"/>
       <circle r="22" fill="white"/>
     </g>
-  <path class="arrow" d="M289 955H502"/>
+  <path class="arrow" d="M289 955H496"/>
 </svg>

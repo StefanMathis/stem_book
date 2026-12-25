@@ -91,17 +91,17 @@ def continuous_duty():
     return f"""
     <g>
       <text x="405" y="585" class="heading" textLength="205" lengthAdjust="spacingAndGlyphs">Coupled simulation</text>
-      <path class="arrow" d="M298 688H327"/>
+      <path class="arrow" d="M298 688H321"/>
       <rect x="312" y="608" width="186" height="49" rx="7" fill="#e6eff5"/>
       <text x="405" y="628">Electromagnetic</text>
       <text x="405" y="648">model</text>
       <rect x="312" y="724" width="186" height="42" rx="7" fill="#faece3"/>
       <text x="405" y="751">Thermal model</text>
-      <path class="arrow" d="M341 657V723"/>
+      <path class="arrow" d="M341 657V717"/>
       <text x="382" y="683" style="fill:#97481f">Losses</text>
-      <path class="arrow feedback" d="M477 724V658"/>
+      <path class="arrow feedback" d="M477 724V664"/>
       <text x="409" y="710" style="fill:#356787">Temperatures</text>
-      <path class="arrow" d="M490 688H524"/>
+      <path class="arrow" d="M490 688H518"/>
     </g>
     <g>
       <text x="650" y="585" class="heading" textLength="205" lengthAdjust="spacingAndGlyphs">S1 continuous duty</text>
@@ -195,10 +195,11 @@ def generate(directory):
     .feedback {{ stroke: #356787; marker-end: url(#feedback) }}
   </style>
   <defs>
-    <marker id="tip" markerWidth="5" markerHeight="5" refX="4.8" refY="2.5" orient="auto">
+    <!-- At stroke width 3 the tip extends 6.6 units beyond the stem. -->
+    <marker id="tip" markerWidth="5" markerHeight="5" refX="2.8" refY="2.5" orient="auto">
       <path d="M0 0L5 2.5L0 5L1 2.5Z" fill="{COPPER}"/>
     </marker>
-    <marker id="feedback" markerWidth="5" markerHeight="5" refX="4.8" refY="2.5" orient="auto">
+    <marker id="feedback" markerWidth="5" markerHeight="5" refX="2.8" refY="2.5" orient="auto">
       <path d="M0 0L5 2.5L0 5L1 2.5Z" fill="#356787"/>
     </marker>
   </defs>
@@ -208,26 +209,26 @@ def generate(directory):
   <text x="595" y="87" class="heading">Phase 1 winding factor</text>
   <text x="196" y="87" class="heading">Tooth coil winding</text>
   {component(directory, 'winding', 24, 106, 344, 116)}
-  <path class="arrow" d="M363 162H412"/>
+  <path class="arrow" d="M363 162H406"/>
   {winding_factors(directory)}
-  <path class="arrow" d="M196 226V275"/>
+  <path class="arrow" d="M196 226V269"/>
   <text class="step" x="218" y="256">+ Stator core</text>
   <text x="196" y="304" class="heading">Stator</text>
   {component(directory, 'stator', 94, 312, 204, 204)}
-  <path class="arrow" d="M312 413H417"/>
+  <path class="arrow" d="M312 413H411"/>
   <text x="595" y="304" class="heading">Phase resistance (Ω)</text>
   {stator_properties(directory)}
-  <path class="arrow" d="M196 520V557"/>
+  <path class="arrow" d="M196 520V551"/>
   <text class="step" x="218" y="545">+ Rotor</text>
   <text x="196" y="585" class="heading">Machine</text>
   {component(directory, 'motor', 94, 590, 204, 204)}
   {continuous_duty()}
-  <path class="arrow" d="M196 790V842"/>
+  <path class="arrow" d="M196 790V836"/>
   <text class="step" x="218" y="833">Export of geometry and materials</text>
   <text x="196" y="875" class="heading">External FEM solver</text>
   <text x="595" y="875" class="heading">Von Mises stress</text>
   {fem()}
-  <path class="arrow" d="M289 955H502"/>
+  <path class="arrow" d="M289 955H496"/>
 </svg>
 """
     (directory / "meas_servo_workflow.svg").write_text(svg, encoding="utf-8")

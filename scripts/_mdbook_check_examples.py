@@ -1,4 +1,11 @@
-"""Verify the companion examples and generate figures for mdBook."""
+"""Internal mdBook preprocessor. Run `mdbook build` from the book root.
+
+mdBook supplies the build context and book as JSON on standard input. Before
+mdBook expands includes, we validate the snippets, test the companion crate,
+compile the tutorial step by step and check the experiments' expected output.
+We then regenerate the SVGs and CSVs and return the unchanged book as JSON
+on standard output. Diagnostics go to standard error.
+"""
 
 import json
 import re
@@ -149,7 +156,13 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["supports"]:
         sys.exit(0)
 
-    context, book = json.load(sys.stdin)
+    payload = "" if sys.stdin.isatty() else sys.stdin.read()
+    if not payload.strip():
+        raise SystemExit(
+            "This preprocessor expects JSON from mdBook on standard input.\n"
+            "Run `mdbook build` from the book root to check the examples."
+        )
+    context, book = json.loads(payload)
     root = Path(context["root"])
     source = root / context["config"]["book"].get("src", "src")
     check_includes(book["items"], source)

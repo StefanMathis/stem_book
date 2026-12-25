@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [features]
-plot = ["stem_machine/cairo", "dep:cairo_viewport"]
+plot = ["stem_machine/cairo", "dep:cairo_viewport", "dep:plotters"]
 
 [dependencies]
 stem_machine = { version = "=0.2.0", features = ["serde"] }
@@ -15,6 +15,7 @@ serde_mosaic = { version = "0.3", features = ["serde_yaml"] }
 serde_yaml = "0.8"
 dyn_quantity = { version = "0.6", features = ["serde"] }
 cairo_viewport = { version = "0.3", optional = true }
+plotters = { version = "0.3.7", optional = true, default-features = false, features = ["svg_backend", "line_series", "full_palette"] }
 
 [dev-dependencies]
 approxim = "0.6"

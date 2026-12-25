@@ -57,6 +57,8 @@ place two adjacent slots around the bore, their facing walls are parallel.
 The tooth between them therefore has a constant width along its straight
 sides. The builder expects the angle in radians, hence `to_radians()`.
 
+**Build step:** Append `stator_slot()` to `src/main.rs`:
+
 <!-- tutorial: append -->
 ```rust
 {{#include ../../book_examples/src/machines/fls_364_v1.rs:stator_slot}}
@@ -90,6 +92,8 @@ the sections between them. For example,
 `opening_height` describe separate sections near the air gap. With zero
 `bottom_height` and equal bottom and bottom-side widths, there is no bottom
 slope.
+
+**Build step:** Append `rotor_slot()` to `src/main.rs`:
 
 <!-- tutorial: append -->
 ```rust

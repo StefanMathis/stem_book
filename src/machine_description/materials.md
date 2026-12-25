@@ -10,7 +10,7 @@ As a first approximation, let's treat copper's mass density and electrical
 resistivity as constants. We leave the other properties, such as specific
 heat capacity, at their defaults.
 
-Append this function to `src/main.rs`, outside `main`:
+**Build step:** Append `copper_const()` to `src/main.rs`, outside `main`:
 
 <!-- tutorial: append -->
 ```rust
@@ -41,9 +41,11 @@ instead:
 
 Here, `ρ_ref` is the resistivity at `T_ref = 20 °C` and `α = 0.00393 K⁻¹`
 is the relative change in resistivity per kelvin at that temperature.
-Keep `copper_const()` and append a second function using
+The temperature-dependent description uses
 [`FirstOrderTaylor`](https://docs.rs/var_quantity/0.7.0/var_quantity/unary/first_order_taylor/struct.FirstOrderTaylor.html)
-from [`var_quantity`](https://crates.io/crates/var_quantity):
+from [`var_quantity`](https://crates.io/crates/var_quantity).
+
+**Build step:** Keep `copper_const()` and append `copper()` to `src/main.rs`:
 
 <!-- tutorial: append -->
 ```rust
@@ -99,6 +101,8 @@ We can keep the linear approximation and impose a lower bound of 0 T with
 `VarQuantity::clamp`. This is function composition: for each temperature
 `T`, we first evaluate the linear function `f(T)`, then take the larger of
 `f(T)` and 0 T. We leave the upper bound at infinity.
+
+**Build step:** Append `ferrite_remanence()` and `ferrite()` to `src/main.rs`:
 
 <!-- tutorial: append -->
 ```rust
@@ -167,6 +171,8 @@ the magnetization curve. In this example, we'll use the data for
 [M270-50A][steel-data], the electrical steel used in both cores of the example
 motor.
 
+**Build step:** Append the data and `steel_permeability()` to `src/main.rs`:
+
 <!-- tutorial: append -->
 ```rust
 {{#include ../../book_examples/src/machines/fls_364_v1.rs:permeability}}
@@ -176,7 +182,7 @@ motor.
 | --- | --- |
 | ![The tabulated flux density rises steeply at first, then levels off as the field strength approaches 1600 A/m.](../img/generated/steel_magnetization.svg) | ![At low stack flux densities the data points rise towards a maximum, while the model holds the permeability at that maximum. Beyond the peak the curve follows the falling data points.](../img/generated/steel_permeability.svg) |
 
-Why is the orange permeability curve flat at low flux densities? The blue dots
+Why is the green permeability curve flat at low flux densities? The blue dots
 in the right-hand plot show `μᵣ` calculated from the measured data, taking into
 account the iron fill factor discussed below. To improve stability in iterative
 calculations, [`FerromagneticPermeability`][permeability] replaces the initial
@@ -253,6 +259,8 @@ determined for M270-50A.[^m270-loss-coefficients] Alternatively,
 measured loss curves by least-squares fitting. See the
 [`stem_material` README][jordan] for an example.
 
+**Build step:** Append `steel_losses()` to `src/main.rs`:
+
 <!-- tutorial: append -->
 ```rust
 {{#include ../../book_examples/src/machines/fls_364_v1.rs:losses}}
@@ -261,7 +269,9 @@ measured loss curves by least-squares fitting. See the
 ### Material
 
 We can now combine the mass density, relative permeability and specific
-iron losses into a single material definition for M270-50A:
+iron losses into a single material definition for M270-50A.
+
+**Build step:** Append `electrical_steel()` to `src/main.rs`:
 
 <!-- tutorial: append -->
 ```rust

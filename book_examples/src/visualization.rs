@@ -1,3 +1,5 @@
+mod graphs;
+
 use std::{fs, io::Write, num::NonZeroU16, path::Path};
 
 use cairo_viewport::{BoundingBox, SideLength, Viewport, bounding_box::ToBoundingBox, cairo};
@@ -87,7 +89,7 @@ pub fn plot_meas_servo(dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
 /// Generate the FLS-364 V1 figures used in the book.
 pub fn plot_fls_364_v1(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir_all(dir)?;
-    plot_steel(motor.stator().core().material(), dir)?;
+    graphs::steel(motor.stator().core().material(), dir)?;
     // Keep the core and assembly figures at the same scale as the full motor.
     let viewport = padded_viewport(motor.bounding_box(), 800);
     let (stator_zones, rotor_zones) = winding_zones();
@@ -122,6 +124,8 @@ pub fn plot_fls_364_v1(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn std
     plot_winding_zones(motor, dir)?;
     plot_wires(dir)?;
     plot_stator_layouts(dir)?;
+    draw_current_displacement(dir)?;
+    graphs::current_displacement(motor, dir)?;
 
     for (name, assembly, zones) in [
         ("stator", motor.stator(), &stator_zones),
@@ -141,7 +145,7 @@ pub fn plot_fls_364_v1(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn std
     Ok(())
 }
 
-fn plot_stator_layouts(dir: &Path) -> Result<(), cairo_viewport::Error> {
+fn plot_stator_layouts(dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
     use crate::machines::fls_364_v1::stator_layout;
 
     let stator = stator_layout(36);
@@ -165,61 +169,7 @@ fn plot_stator_layouts(dir: &Path) -> Result<(), cairo_viewport::Error> {
         })?;
     }
 
-    // Omit the 100% working wave so both panels can share a 0–25% scale.
-    let chart = Viewport::new([0.0, 0.0], 1.0, 800, 436);
-    write_figure(&chart, &dir.join("stator_harmonics.svg"), |cr| {
-        let phase = NonZeroU16::MIN;
-        let x = |nu: u32| 50.0 + 18.0 * f64::from(nu);
-        let pixels_per_percent = 140.0 / 25.0;
-        cr.set_font_size(16.0);
-        cr.set_line_width(1.0);
-        for (winding, baseline) in [(&stator, 180.0), (&alternative, 380.0)] {
-            let working = winding.relative_mmf_amplitude(phase, SpatialOrder::Electrical(1));
-            cr.set_source_rgb(0.08, 0.16, 0.24);
-            label(
-                cr,
-                416.0,
-                baseline - 165.0,
-                &format!("{} slots", winding.slots()),
-            )?;
-            for tick in (0..=25).step_by(5) {
-                let y = baseline - pixels_per_percent * f64::from(tick);
-                cr.set_source_rgb(0.08, 0.16, 0.24);
-                label(cr, 27.0, y, &format!("{tick}%"))?;
-                if tick > 0 {
-                    cr.set_source_rgb(0.80, 0.86, 0.89);
-                }
-                cr.move_to(56.0, y);
-                cr.line_to(782.0, y);
-                cr.stroke()?;
-            }
-            for nu in 1..=40 {
-                if nu == u32::from(winding.pole_pairs().get()) {
-                    continue;
-                }
-                let order = SpatialOrder::Mechanical(nu);
-                let amplitude = winding.relative_mmf_amplitude(phase, order);
-                let height = pixels_per_percent * 100.0 * amplitude / working;
-                if nu == 1 {
-                    cr.set_source_rgb(0.74, 0.33, 0.12);
-                } else {
-                    cr.set_source_rgb(0.05, 0.35, 0.55);
-                }
-                cr.rectangle(x(nu) - 5.0, baseline - height, 10.0, height);
-                cr.fill()?;
-            }
-        }
-        cr.set_source_rgb(0.08, 0.16, 0.24);
-        for nu in [1, 5, 10, 15, 20, 25, 30, 35, 40] {
-            label(cr, x(nu), 397.0, &nu.to_string())?;
-        }
-        label(
-            cr,
-            416.0,
-            422.0,
-            "Mechanical spatial order (working wave omitted)",
-        )
-    })
+    graphs::stator_harmonics(&stator, &alternative, dir)
 }
 
 fn plot_wires(dir: &Path) -> Result<(), cairo_viewport::Error> {
@@ -340,93 +290,75 @@ fn plot_flux_barrier(core: &RotCore, dir: &Path) -> Result<(), Box<dyn std::erro
     Ok(())
 }
 
-fn plot_steel(steel: &Material, dir: &Path) -> Result<(), cairo_viewport::Error> {
-    use crate::machines::fls_364_v1::{B_TESLA, H_A_PER_M, IRON_FILL_FACTOR};
+fn draw_current_displacement(dir: &Path) -> Result<(), cairo_viewport::Error> {
+    let viewport = Viewport::new([0.0, 0.0], 1.0, 720, 328);
+    write_figure(&viewport, &dir.join("current_displacement.svg"), |cr| {
+        cr.scale(40.0, 40.0);
+        cr.translate(0.0, 1.25);
+        cr.set_font_size(0.42);
+        cr.set_line_width(0.04);
 
-    let viewport = Viewport::new([0.0, 0.0], 1.0, 360, 240);
-    // Each plot spans four intervals on both axes.
-    let axes = |cr: &cairo::Context, x_title: &str, y_title: &str, xmax: f64, ymax: f64| {
-        let point = move |x: f64, y: f64| (60.0 + 264.0 * x / xmax, 179.0 - 144.0 * y / ymax);
-        let tick = |value: f64| format!("{value:.1}").trim_end_matches(".0").to_owned();
-        cr.set_font_size(15.0);
-        cr.set_line_width(1.0);
-        for i in 0..=4 {
-            let t = f64::from(i) / 4.0;
-            let (x, y) = point(t * xmax, t * ymax);
-            cr.set_source_rgb(0.08, 0.16, 0.24);
-            label(cr, x, 196.0, &tick(t * xmax))?;
-            label(cr, 31.0, y, &tick(t * ymax))?;
-            if i > 0 {
-                cr.set_source_rgb(0.80, 0.86, 0.89);
-            }
-            cr.move_to(60.0, y);
-            cr.line_to(324.0, y);
-            cr.move_to(x, 179.0);
-            cr.line_to(x, 35.0);
+        // Show the bar ends beyond the stack for clarity in this schematic.
+        let gray = stem_machine::stem_core::GRAY;
+        for (top, name) in [(-0.95, "Stator core"), (5.0, "Rotor core")] {
+            cr.rectangle(1.3, top, 8.4, 1.15);
+            // Tint the core grey against the white background for legible labels.
+            cr.set_source_rgba(gray.r.into(), gray.g.into(), gray.b.into(), 0.5);
+            cr.fill_preserve()?;
+            cr.set_source_rgb(0.0, 0.0, 0.0);
             cr.stroke()?;
+            label(cr, 5.5, top + 0.575, name)?;
         }
-        cr.set_source_rgb(0.08, 0.16, 0.24);
-        cr.set_font_size(16.0);
-        label(cr, 192.0, 15.0, y_title)?;
-        label(cr, 192.0, 222.0, x_title)?;
-        cr.new_path();
-        cr.set_source_rgb(0.74, 0.33, 0.12);
-        cr.set_line_width(2.5);
-        Ok::<_, cairo::Error>(point)
-    };
-    write_figure(&viewport, &dir.join("steel_magnetization.svg"), |cr| {
-        let point = axes(
-            cr,
-            "Field strength H (A/m)",
-            "Sheet flux density B (T)",
-            1600.0,
-            1.6,
-        )?;
-        let points = H_A_PER_M
-            .into_iter()
-            .zip(B_TESLA)
-            .take_while(|(h, _)| *h <= 1600.0)
-            .map(|(h, b)| point(h, b));
-        for (x, y) in points.clone() {
-            cr.line_to(x, y);
-        }
-        cr.stroke()?;
-        for (x, y) in points {
-            cr.arc(x, y, 3.0, 0.0, std::f64::consts::TAU);
-            cr.fill()?;
-        }
-        Ok(())
-    })?;
-    write_figure(&viewport, &dir.join("steel_permeability.svg"), |cr| {
-        let point = axes(
-            cr,
-            "Stack flux density B (T)",
-            "Relative permeability",
-            2.0,
-            10000.0,
-        )?;
-        for i in 0..=200 {
-            let b = MagneticFluxDensity::new::<tesla>(f64::from(i) / 100.0);
-            let mu = steel.relative_permeability().eval(&[b.into()]);
-            let (x, y) = point(b.get::<tesla>(), mu);
-            cr.line_to(x, y);
-        }
+        label(cr, 5.5, 0.6, "Air gap")?;
+        cr.rectangle(0.5, 1.0, 10.0, 4.0);
+        cr.set_source_rgb(1.0, 0.91, 0.80);
+        cr.fill_preserve()?;
+        cr.set_source_rgb(0.62, 0.33, 0.15);
         cr.stroke()?;
 
-        // Compare the model with the stack data before the low-field approximation.
+        // Clockwise circulation adds to the axial current at the opening.
+        cr.set_source_rgb(0.73, 0.18, 0.10);
+        cr.set_line_width(0.07);
+        cr.move_to(1.8, 1.5);
+        cr.line_to(9.2, 1.5);
+        cr.curve_to(10.0, 1.5, 10.0, 4.5, 9.2, 4.5);
+        cr.line_to(1.8, 4.5);
+        cr.curve_to(1.0, 4.5, 1.0, 1.5, 1.8, 1.5);
+        cr.stroke()?;
+        arrow(cr, [5.0, 1.5], [5.65, 1.5])?;
+        arrow(cr, [6.0, 4.5], [5.35, 4.5])?;
+        label(cr, 5.5, 3.91, "Eddy current")?;
         cr.set_source_rgb(0.05, 0.35, 0.55);
-        for (h, b_sheet) in H_A_PER_M.into_iter().zip(B_TESLA) {
-            if h == 0.0 {
-                continue; // B / (μ₀ H) is undefined at the origin.
-            }
-            let b_air = VACUUM_PERMEABILITY_UNITLESS * h;
-            let b_stack = IRON_FILL_FACTOR * b_sheet + (1.0 - IRON_FILL_FACTOR) * b_air;
-            if b_stack <= 2.0 {
-                let (x, y) = point(b_stack, b_stack / b_air);
-                cr.arc(x, y, 3.0, 0.0, std::f64::consts::TAU);
-                cr.fill()?;
-            }
-        }
+        arrow(cr, [2.0, 3.0], [9.0, 3.0])?;
+        label(cr, 5.5, 2.4, "Main current")?;
+
+        // For fractional height t, sketch J = 0.5 + 4.5 t² in drawing units.
+        // Its mean is 2, so the dashed reference encloses the same area.
+        let profile = || {
+            cr.move_to(12.5, 5.0);
+            cr.curve_to(12.5, 5.0 - 4.0 / 3.0, 14.0, 1.0 + 4.0 / 3.0, 17.0, 1.0);
+        };
+        profile();
+        cr.line_to(12.0, 1.0);
+        cr.line_to(12.0, 5.0);
+        cr.close_path();
+        cr.set_source_rgb(0.88, 0.95, 0.93);
+        cr.fill()?;
+        cr.set_source_rgb(0.0, 0.42, 0.34);
+        profile();
+        cr.stroke()?;
+        cr.set_source_rgb(0.05, 0.35, 0.55);
+        cr.set_dash(&[0.18, 0.12], 0.0);
+        cr.move_to(14.0, 5.0);
+        cr.line_to(14.0, 1.0);
+        cr.stroke()?;
+        cr.set_dash(&[], 0.0);
+        cr.set_source_rgb(0.08, 0.16, 0.24);
+        cr.set_line_width(0.04);
+        arrow(cr, [12.0, 5.0], [12.0, 0.4])?;
+        arrow(cr, [12.0, 5.0], [17.6, 5.0])?;
+        label(cr, 13.1, 0.5, "Height")?;
+        label(cr, 14.8, 5.6, "Current density")?;
         Ok(())
     })
 }
@@ -529,14 +461,18 @@ fn label(cr: &cairo::Context, x: f64, y: f64, text: &str) -> Result<(), cairo::E
 }
 
 fn arrow(cr: &cairo::Context, [x, y]: [f64; 2], [a, b]: [f64; 2]) -> Result<(), cairo::Error> {
-    cr.move_to(x, y);
-    cr.line_to(a, b);
-    cr.stroke()?;
+    // Fill one outline so the stem ends at the base of the triangular head.
+    let length = (a - x).hypot(b - y);
+    let half_width = cr.line_width() / 2.0;
     cr.save()?;
     cr.translate(a, b);
     cr.rotate((b - y).atan2(a - x));
     cr.move_to(0.0, 0.0);
     cr.line_to(-0.28, 0.12);
+    cr.line_to(-0.28, half_width);
+    cr.line_to(-length, half_width);
+    cr.line_to(-length, -half_width);
+    cr.line_to(-0.28, -half_width);
     cr.line_to(-0.28, -0.12);
     cr.fill()?;
     cr.restore()
