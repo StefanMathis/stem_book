@@ -248,10 +248,67 @@ mod windings {
 
     // ANCHOR: winding_table
     fn main() {
-        let winding = stator_winding(copper());
-        println!("{}", winding.winding_table(true));
+        let winding = stator_layout(36);
+        println!("{}", winding.winding_table(false));
     }
     // ANCHOR_END: winding_table
+}
+
+mod compare_layouts {
+    use super::*;
+
+    // ANCHOR: compare_layouts
+    fn main() {
+        let phase = NonZeroU16::new(1).unwrap();
+        for (index, slots) in [36, 30].into_iter().enumerate() {
+            if index > 0 {
+                println!();
+            }
+            let winding = stator_layout(slots);
+            let working = SpatialOrder::Electrical(1);
+            let reference = winding.relative_mmf_amplitude(phase, working);
+            println!("{slots} slots: order, winding factor, relative MMF");
+            for harmonic in winding.harmonics() {
+                let order = harmonic.spatial_order;
+                let nu = order.to_mechanical(winding.pole_pairs());
+                if nu > 14 {
+                    break;
+                }
+                let factor = winding.winding_factor(phase, order);
+                let amplitude = winding.relative_mmf_amplitude(phase, order);
+                println!(
+                    "{nu:2}  {factor:.4}  {:6.2}%",
+                    100.0 * amplitude / reference
+                );
+            }
+        }
+    }
+    // ANCHOR_END: compare_layouts
+}
+
+mod phase_resistance {
+    use super::*;
+    use std::sync::Arc;
+
+    // ANCHOR: phase_resistance
+    fn main() {
+        let core = stator_core(electrical_steel());
+        let mut winding = stator_winding(copper());
+        let phase = NonZeroU16::new(1).unwrap();
+        let stranded = winding.resistance(core.as_core_ref(), phase);
+
+        winding.set_wire(Arc::new(stator_wire_sff(copper())));
+        let sff = winding.resistance(core.as_core_ref(), phase);
+
+        for temp in [20.0, 120.0] {
+            let temperature = ThermodynamicTemperature::new::<degree_celsius>(temp);
+            let inputs = [temperature.into()];
+            let a = stranded.eval(&inputs).get::<ohm>();
+            let b = sff.eval(&inputs).get::<ohm>();
+            println!("{temp} °C: StrandedWire {a:.4} Ω, SffWire {b:.4} Ω");
+        }
+    }
+    // ANCHOR_END: phase_resistance
 }
 
 mod assemblies {

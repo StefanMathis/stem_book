@@ -5,7 +5,11 @@
 pub mod custom_slot;
 
 // ANCHOR: setup
-use std::{f64::consts::FRAC_PI_2, num::NonZeroU16, sync::Arc};
+use std::{
+    f64::consts::FRAC_PI_2,
+    num::{NonZeroU16, NonZeroUsize},
+    sync::Arc,
+};
 
 use stem_machine::prelude::*;
 
@@ -290,16 +294,31 @@ pub fn rotor_bar(copper: Arc<Material>) -> RectangularWire {
 }
 // ANCHOR_END: rotor_bar
 
+// ANCHOR: stator_layout
+pub fn stator_layout(slots: u16) -> DistributedWinding {
+    DistributedWinding::new(DistributedMinimalBuilder {
+        slots: NonZeroU16::new(slots).expect("not zero"),
+        pole_pairs: POLE_PAIRS,
+        phases: NonZeroU16::new(3).expect("not zero"),
+        layers: NonZeroU16::new(1).expect("not zero"),
+        winding_table_constructor: WindingTableConstructor::Tingley,
+        coil_throw_reduction: 0,
+        zone_shift: 0,
+    })
+    .expect("valid distributed winding")
+}
+// ANCHOR_END: stator_layout
+
 // ANCHOR: stator_winding
 pub fn stator_winding(copper: Arc<Material>) -> DistributedWinding {
     DistributedWinding::new(DistributedBuilder {
         slots: STATOR_SLOTS,
         pole_pairs: POLE_PAIRS,
-        phases: NonZeroU16::new(3).unwrap(),
-        layers: NonZeroU16::MIN,
+        phases: NonZeroU16::new(3).expect("not zero"),
+        layers: NonZeroU16::new(1).expect("not zero"), // Single-layer winding
         winding_table_constructor: WindingTableConstructor::Tingley,
-        turns_per_coil: 30.try_into().unwrap(),
-        parallel_paths: NonZeroU16::MIN,
+        turns_per_coil: NonZeroUsize::new(30).expect("not zero"),
+        parallel_paths: NonZeroU16::new(1).expect("not zero"),
         connection: Connection::Star,
         end_winding_leakage_coefficient: 0.25,
         wire: Arc::new(stator_wire(copper)),

@@ -121,6 +121,7 @@ pub fn plot_fls_364_v1(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn std
     plot_flux_barrier(motor.rotor().core(), dir)?;
     plot_winding_zones(motor, dir)?;
     plot_wires(dir)?;
+    plot_stator_layouts(dir)?;
 
     for (name, assembly, zones) in [
         ("stator", motor.stator(), &stator_zones),
@@ -138,6 +139,87 @@ pub fn plot_fls_364_v1(motor: &RotMachine, dir: &Path) -> Result<(), Box<dyn std
         })?;
     }
     Ok(())
+}
+
+fn plot_stator_layouts(dir: &Path) -> Result<(), cairo_viewport::Error> {
+    use crate::machines::fls_364_v1::stator_layout;
+
+    let stator = stator_layout(36);
+    let alternative = stator_layout(30);
+    let coils = CoilDrawablesConfig {
+        axial_length: 10.0,
+        line_width: 3.0,
+        font_size: 16.0,
+        ..Default::default()
+    };
+    for (name, winding) in [
+        ("stator_winding.svg", &stator),
+        ("stator_winding_30.svg", &alternative),
+    ] {
+        let layout = padded_viewport(coils.bounding_box(winding), 1200);
+        write_figure(&layout, &dir.join(name), |cr| {
+            for (drawable, _) in winding.coil_drawables(&coils) {
+                drawable.draw(cr)?;
+            }
+            Ok(())
+        })?;
+    }
+
+    // Omit the 100% working wave so both panels can share a 0–25% scale.
+    let chart = Viewport::new([0.0, 0.0], 1.0, 800, 436);
+    write_figure(&chart, &dir.join("stator_harmonics.svg"), |cr| {
+        let phase = NonZeroU16::MIN;
+        let x = |nu: u32| 50.0 + 18.0 * f64::from(nu);
+        let pixels_per_percent = 140.0 / 25.0;
+        cr.set_font_size(16.0);
+        cr.set_line_width(1.0);
+        for (winding, baseline) in [(&stator, 180.0), (&alternative, 380.0)] {
+            let working = winding.relative_mmf_amplitude(phase, SpatialOrder::Electrical(1));
+            cr.set_source_rgb(0.08, 0.16, 0.24);
+            label(
+                cr,
+                416.0,
+                baseline - 165.0,
+                &format!("{} slots", winding.slots()),
+            )?;
+            for tick in (0..=25).step_by(5) {
+                let y = baseline - pixels_per_percent * f64::from(tick);
+                cr.set_source_rgb(0.08, 0.16, 0.24);
+                label(cr, 27.0, y, &format!("{tick}%"))?;
+                if tick > 0 {
+                    cr.set_source_rgb(0.80, 0.86, 0.89);
+                }
+                cr.move_to(56.0, y);
+                cr.line_to(782.0, y);
+                cr.stroke()?;
+            }
+            for nu in 1..=40 {
+                if nu == u32::from(winding.pole_pairs().get()) {
+                    continue;
+                }
+                let order = SpatialOrder::Mechanical(nu);
+                let amplitude = winding.relative_mmf_amplitude(phase, order);
+                let height = pixels_per_percent * 100.0 * amplitude / working;
+                if nu == 1 {
+                    cr.set_source_rgb(0.74, 0.33, 0.12);
+                } else {
+                    cr.set_source_rgb(0.05, 0.35, 0.55);
+                }
+                cr.rectangle(x(nu) - 5.0, baseline - height, 10.0, height);
+                cr.fill()?;
+            }
+        }
+        cr.set_source_rgb(0.08, 0.16, 0.24);
+        for nu in [1, 5, 10, 15, 20, 25, 30, 35, 40] {
+            label(cr, x(nu), 397.0, &nu.to_string())?;
+        }
+        label(
+            cr,
+            416.0,
+            422.0,
+            "Mechanical spatial order (working wave omitted)",
+        )
+    })
 }
 
 fn plot_wires(dir: &Path) -> Result<(), cairo_viewport::Error> {

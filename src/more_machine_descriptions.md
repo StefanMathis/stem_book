@@ -62,8 +62,8 @@ rather than `RotMachine`. Look for `surface_magnet_assembly` alongside
 `rotor.core`: the magnets belong to the assembly, so the core itself
 needs no [flux barriers](machine_description/flux_barriers.md).
 
-[hefie2]: https://docs.rs/crate/stem_machine/0.1.3/source/stem_test_database/src/RotMachine/HEFIE2%20112L-4.yaml
-[linear-example]: https://docs.rs/stem_machine/0.1.3/stem_machine/#defining-electrical-machines
-[lin-machine]: https://docs.rs/stem_machine/0.1.3/stem_machine/machine/struct.LinMachine.html#method.new
+[hefie2]: https://docs.rs/crate/stem_machine/0.2.0/source/stem_test_database/src/RotMachine/HEFIE2%20112L-4.yaml
+[linear-example]: https://docs.rs/stem_machine/0.2.0/stem_machine/#defining-electrical-machines
+[lin-machine]: https://docs.rs/stem_machine/0.2.0/stem_machine/machine/struct.LinMachine.html#method.new
 [linear-yaml]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/database/LinMachine/Linear%20SPM.yaml
 [plain-air-gap]: https://docs.rs/stem_core/0.4.7/stem_core/air_gap/plain/struct.PlainAirGap.html
