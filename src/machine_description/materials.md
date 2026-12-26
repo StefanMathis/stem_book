@@ -82,7 +82,7 @@ Resistivity of copper at 120 °C: 2.4875e-8 Ω·m
 
 The models agree at 20 °C. Heating the copper from 20 °C to 120 °C raises
 its resistivity by 39.3% in the linear model. We'll see the same increase
-in the [stator phase resistance](machine.md#evaluate-properties).
+in the [stator phase resistance](assemblies.md#stator-phase-resistance).
 
 ## Ferrite
 

@@ -11,12 +11,11 @@ fn main() -> Result<(), stem_machine::error::Error> {
     println!("Geometric air gap: {gap:.3} mm; effective air gap: {effective:.3} mm");
 
     let phase = NonZeroU16::new(1).unwrap();
-    let resistance = motor.stator().resistance(phase);
-    for celsius in [20.0, 120.0] {
-        let temperature = ThermodynamicTemperature::new::<degree_celsius>(celsius);
-        let ohms = resistance.eval(&[temperature.into()]).get::<ohm>();
-        println!("Stator phase resistance at {celsius} °C: {ohms:.4} Ω");
-    }
+    let leakage = motor.stator().leakage_inductance(phase);
+    println!(
+        "Stator phase leakage: {:.3} mH",
+        leakage.eval(&[]).get::<millihenry>()
+    );
 
     let mass = motor.mass().eval(&[]).get::<kilogram>();
     let inertia = motor.inertia().eval(&[]).get::<kilogram_square_meter>();

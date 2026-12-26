@@ -363,7 +363,7 @@ current displacement. We keep `pole_pairs` at two: the harmonics give us
 test frequencies, but we're not calculating the currents they induce.
 For the tooth-tip contribution to the
 [slot leakage inductance][slot-leakage], we'll use the effective air gap
-of 0.683 mm that we'll determine when [assembling the machine](machine.md#three-air-gap-widths).
+of 0.683 mm that we'll [calculate on the next page](assemblies.md#setting-the-air-gap-widths).
 
 <!-- tutorial: experiment -->
 ```rust

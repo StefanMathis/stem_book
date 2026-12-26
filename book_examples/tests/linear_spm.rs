@@ -18,6 +18,8 @@ fn compare_linear_spm_descriptions() -> Result<(), Box<dyn std::error::Error>> {
         let core_gap = motor.core_air_gap().get::<millimeter>();
         assert_abs_diff_eq!(clearance, 2.0, epsilon = 1e-12);
         assert_abs_diff_eq!(core_gap, 22.0, epsilon = 1e-12);
+        // Neither smooth core needs a slotting correction.
+        assert_eq!(motor.effective_air_gap(), motor.core_air_gap());
         // Twenty 20 × 8 × 5 mm³ blocks of SmCo at 8300 kg/m³.
         let mass = motor.rotor().surface_magnets_mass().eval(&[]);
         assert_abs_diff_eq!(mass.get::<kilogram>(), 0.1328, epsilon = 1e-12);

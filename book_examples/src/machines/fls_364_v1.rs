@@ -347,34 +347,43 @@ pub fn rotor_winding(copper: Arc<Material>) -> SquirrelCageWinding {
 }
 // ANCHOR_END: rotor_winding
 
-// ANCHOR: assemblies
-pub fn build_assemblies() -> Result<(RotAssembly, RotAssembly), stem_machine::error::Error> {
-    let steel = electrical_steel();
-    let copper = copper();
-    let stator_core = stator_core(Arc::clone(&steel));
-    let rotor_core = rotor_core(steel, ferrite(), Arc::new(rotor_slot()));
-    let stator_winding = stator_winding(Arc::clone(&copper));
-    let rotor_winding = rotor_winding(copper);
-
-    let stator = RotAssembly::new(
-        stator_core,
-        Some(Arc::new(stator_winding)),
+// ANCHOR: stator
+pub fn stator(
+    steel: Arc<Material>,
+    copper: Arc<Material>,
+) -> Result<RotAssembly, stem_machine::error::Error> {
+    RotAssembly::new(
+        stator_core(steel),
+        Some(Arc::new(stator_winding(copper))),
         None, // No surface magnets
         None, // No sleeve
-    )?;
-    let rotor = RotAssembly::new(
-        rotor_core,
-        Some(Arc::new(rotor_winding)),
+    )
+}
+// ANCHOR_END: stator
+
+// ANCHOR: rotor
+pub fn rotor(
+    steel: Arc<Material>,
+    copper: Arc<Material>,
+    ferrite: Arc<Material>,
+) -> Result<RotAssembly, stem_machine::error::Error> {
+    let mut rotor = RotAssembly::new(
+        rotor_core(steel, ferrite, Arc::new(rotor_slot())),
+        Some(Arc::new(rotor_winding(copper))),
         None, // The interior magnets are part of the rotor core
         None,
     )?;
-    Ok((stator, rotor))
+    rotor.set_is_stator(false);
+    Ok(rotor)
 }
-// ANCHOR_END: assemblies
+// ANCHOR_END: rotor
 
 // ANCHOR: machine
 pub fn build() -> Result<RotMachine, stem_machine::error::Error> {
-    let (stator, rotor) = build_assemblies()?;
+    let steel = electrical_steel();
+    let copper = copper();
+    let stator = stator(Arc::clone(&steel), Arc::clone(&copper))?;
+    let rotor = rotor(steel, copper, ferrite())?;
     RotMachine::new("FLS-364 V1".into(), stator, rotor)
 }
 // ANCHOR_END: machine

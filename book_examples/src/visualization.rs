@@ -12,16 +12,18 @@ use crate::persistence;
 /// Draw both assemblies in the machine's common coordinate system.
 pub fn plot_machine(motor: &impl MachineExt, path: &Path) -> Result<(), cairo_viewport::Error> {
     let viewport = padded_viewport(motor.bounding_box(), 800);
+    write_figure(&viewport, path, |cr| draw_machine(motor, cr))
+}
+
+fn draw_machine(motor: &impl MachineExt, cr: &cairo::Context) -> Result<(), cairo::Error> {
     let (stator_zones, rotor_zones) = winding_zones();
-    write_figure(&viewport, path, |cr| {
-        for drawable in motor.stator().drawables(&stator_zones, true) {
-            drawable.draw(cr)?;
-        }
-        for drawable in motor.rotor().drawables(&rotor_zones, true) {
-            drawable.draw(cr)?;
-        }
-        Ok(())
-    })
+    for drawable in motor.stator().drawables(&stator_zones, true) {
+        drawable.draw(cr)?;
+    }
+    for drawable in motor.rotor().drawables(&rotor_zones, true) {
+        drawable.draw(cr)?;
+    }
+    Ok(())
 }
 
 /// Export the MEAS-Servo views and phase 1 data for the introduction.
@@ -286,6 +288,104 @@ fn plot_flux_barrier(core: &RotCore, dir: &Path) -> Result<(), Box<dyn std::erro
     let viewport = padded_viewport(barrier.bounding_box(), 600);
     write_figure(&viewport, &dir.join("rotor_flux_barrier.svg"), |cr| {
         barrier.draw(cr)
+    })?;
+    Ok(())
+}
+
+/// Dimension a 40 mm wide detail of the slotless linear SPM motor.
+pub fn plot_linear_air_gaps(
+    motor: &LinMachine,
+    dir: &Path,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let stator = motor.stator();
+    let rotor = motor.rotor();
+    let stator_sleeve = stator
+        .sleeve()
+        .ok_or("missing stator sleeve")?
+        .thickness()
+        .get::<millimeter>();
+    let rotor_sleeve = rotor
+        .sleeve()
+        .ok_or("missing rotor sleeve")?
+        .thickness()
+        .get::<millimeter>();
+    let clearance = motor.geometric_air_gap().get::<millimeter>();
+    let gap = motor.core_air_gap().get::<millimeter>();
+    // Each assembly spans its core, the surface layer and its sleeve.
+    let winding = stator.bounding_box().height() * 1000.0
+        - stator.core().height().get::<millimeter>()
+        - stator_sleeve;
+    let magnets = rotor.bounding_box().height() * 1000.0
+        - rotor.core().height().get::<millimeter>()
+        - rotor_sleeve;
+    let viewport = Viewport::new([0.0, 0.0], 1.0, 840, 350);
+    write_figure(&viewport, &dir.join("linear_spm_air_gaps.svg"), |cr| {
+        // The stator surface is at y = 0, the rotor surface at y = -gap.
+        let scale = 11.0;
+        let bottom = 175.0 + gap * scale / 2.0;
+        let top = bottom - gap * scale;
+        cr.save()?;
+        cr.rectangle(150.0, 4.0, 440.0, 342.0);
+        cr.clip();
+        cr.translate(370.0, bottom);
+        cr.scale(scale * 1000.0, scale * 1000.0);
+        cr.translate(-stator.core().width().get::<meter>() / 2.0, 0.0);
+        draw_machine(motor, cr)?;
+        cr.restore()?;
+
+        cr.set_source_rgb(0.0, 0.0, 0.0);
+        cr.set_font_size(19.0);
+        label(cr, 370.0, top - 25.0, "Rotor core")?;
+        label(cr, 370.0, bottom + 25.0, "Stator core")?;
+        cr.set_line_width(1.4);
+        for y in [top, bottom] {
+            cr.move_to(113.0, y);
+            cr.line_to(150.0, y);
+            cr.stroke()?;
+        }
+        // Draw the dimension arrows at the same size as the other schematics.
+        let dimension = |x: f64, start: f64, end: f64| {
+            cr.save()?;
+            cr.translate(x, (start + end) / 2.0);
+            cr.scale(30.0, 30.0);
+            cr.set_line_width(0.05);
+            let half = (end - start) / 60.0;
+            arrow(cr, [0.0, 0.0], [0.0, -half])?;
+            arrow(cr, [0.0, 0.0], [0.0, half])?;
+            cr.restore()
+        };
+        dimension(130.0, top, bottom)?;
+        label(cr, 63.0, 161.0, "Core gap")?;
+        label(cr, 63.0, 189.0, &format!("{gap:.0} mm"))?;
+
+        let mut y = top;
+        cr.set_font_size(17.0);
+        for (name, thickness, leader_start) in [
+            ("Magnets", magnets, Some(568.0)),
+            ("Rotor sleeve", rotor_sleeve, Some(590.0)),
+            ("Clearance", clearance, None),
+            ("Stator sleeve", stator_sleeve, Some(590.0)),
+            ("Winding", winding, Some(590.0)),
+        ] {
+            let end = y + thickness * scale;
+            let mid = (y + end) / 2.0;
+            if let Some(x) = leader_start {
+                cr.move_to(x, mid);
+                cr.line_to(622.0, mid);
+                cr.stroke()?;
+            } else {
+                for edge in [y, end] {
+                    cr.move_to(590.0, edge);
+                    cr.line_to(618.0, edge);
+                    cr.stroke()?;
+                }
+                dimension(609.0, y, end)?;
+            }
+            cr.move_to(630.0, mid + 6.0);
+            cr.show_text(&format!("{name}: {thickness:.0} mm"))?;
+            y = end;
+        }
+        Ok(())
     })?;
     Ok(())
 }

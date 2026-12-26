@@ -340,18 +340,68 @@ mod current_displacement {
     // ANCHOR_END: current_displacement
 }
 
-mod assemblies {
+mod assembly_resistance {
     use super::*;
 
-    // ANCHOR: slot_fill
+    // ANCHOR: assembly_resistance
     fn main() -> Result<(), stem_machine::error::Error> {
-        let (stator, _) = build_assemblies()?;
-        let conductor = 100.0 * stator.slot_fill_factor_conductor_at(0);
-        let overall = 100.0 * stator.slot_fill_factor_overall_at(0);
-        println!("Conductor fill: {conductor:.1}%; overall fill: {overall:.1}%");
+        let stator = stator(electrical_steel(), copper())?;
+        let phase = NonZeroU16::new(1).unwrap();
+        let resistance = stator.resistance(phase);
+        for temp in [20.0, 120.0] {
+            let temperature = ThermodynamicTemperature::new::<degree_celsius>(temp);
+            let r = resistance.eval(&[temperature.into()]).get::<ohm>();
+            println!("{temp} °C: {r:.4} Ω");
+        }
         Ok(())
     }
-    // ANCHOR_END: slot_fill
+    // ANCHOR_END: assembly_resistance
+}
+
+mod air_gaps {
+    use super::*;
+    use std::sync::Arc;
+
+    // ANCHOR: air_gaps
+    fn main() -> Result<(), stem_machine::error::Error> {
+        let steel = electrical_steel();
+        let copper = copper();
+        let mut stator = stator(Arc::clone(&steel), Arc::clone(&copper))?;
+        let mut rotor = rotor(steel, copper, ferrite())?;
+
+        let geometric_air_gap = stator.air_gap_radius() - rotor.air_gap_radius();
+        let core_gap = stator.core().air_gap_radius() - rotor.core().air_gap_radius();
+        stator.set_core_air_gap(core_gap)?;
+        rotor.set_core_air_gap(core_gap)?;
+
+        // Values are >= 1 by definition
+        let k_s = stator.carter_factor();
+        let k_r = rotor.carter_factor();
+        let effective = core_gap * k_s * k_r;
+
+        // effective must be positive
+        stator.set_effective_air_gap(effective)?;
+        rotor.set_effective_air_gap(effective)?;
+
+        println!(
+            "Geometric air gap: {:.3} mm",
+            geometric_air_gap.get::<millimeter>()
+        );
+        println!("Core air gap: {:.3} mm", core_gap.get::<millimeter>());
+        println!("Carter factors: stator {k_s:.4}, rotor {k_r:.4}");
+        println!("Effective air gap: {:.3} mm", effective.get::<millimeter>());
+
+        let leakage = rotor.slot_leakage_inductance(NonZeroU16::MIN);
+        let temperature = ThermodynamicTemperature::new::<degree_celsius>(20.0);
+        let frequency = Frequency::new::<hertz>(300.0);
+        let l = leakage.eval(&[temperature.into(), frequency.into()]);
+        println!(
+            "Rotor slot leakage at 20 °C and 300 Hz: {:.2} nH",
+            l.get::<nanohenry>()
+        );
+        Ok(())
+    }
+    // ANCHOR_END: air_gaps
 }
 
 mod configurations {

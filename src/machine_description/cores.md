@@ -105,8 +105,8 @@ pitch, or 5° mechanically.
 The slot openings increase the magnetic reluctance of the air gap. We model
 this effect by using a magnetically effective air gap that is wider than the
 geometric air gap. [`CarterFactorModel`][carter] lets us choose how to
-calculate the correction factor. We'll revisit the air gaps when
-[assembling the machine](machine.md#three-air-gap-widths).
+calculate the correction factor. We'll revisit the [three air-gap widths](assemblies.md#three-air-gap-widths)
+once we've built the stator and rotor assemblies.
 
 Since the stator has no flux barrier, `flux_barrier` is set to `None`.
 

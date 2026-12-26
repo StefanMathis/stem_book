@@ -48,14 +48,16 @@ cargo run --locked --manifest-path book_examples/Cargo.toml --example linear_spm
 ```
 
 Unlike `RotMachine::new`, [`LinMachine::new`][lin-machine] takes the
-geometric air gap as an argument. Here, the 2 mm clearance lies between
-the sleeves. From one core surface to the other we cross the 11 mm high
-air-gap winding, a 2 mm sleeve, 2 mm of air, another 2 mm sleeve and
-5 mm of magnet material. This gives a
-[core air gap](machine_description/machine.md#three-air-gap-widths) of
-22 mm. Even where the winding zones leave gaps between adjacent coils,
-stem treats the winding height as occupied space: empty winding space
-does not pull the sleeve closer to the core.
+geometric air gap as an argument. Recall the [three air-gap widths](machine_description/assemblies.md#three-air-gap-widths):
+we pass the 2 mm clearance between the sleeves, not the 22 mm between
+the cores.
+
+![Detail of the linear SPM motor showing both smooth cores, the 11 mm winding, the 5 mm magnets and the two 2 mm sleeves separated by 2 mm of air.](img/generated/linear_spm_air_gaps.svg)
+
+Notice how the stator sleeve bridges the spaces between adjacent coils.
+Even though the winding covers only 60% of each pitch, its full 11 mm
+height contributes to the core gap. Since neither core has slot openings,
+the effective air gap is also 22 mm.
 
 The [same motor in YAML][linear-yaml] is stored under `LinMachine`
 rather than `RotMachine`. Look for `surface_magnet_assembly` alongside
