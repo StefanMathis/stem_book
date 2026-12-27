@@ -1,14 +1,15 @@
-# Machine description
+# Describing a line-start IPM motor
 
-This chapter shows how to create a machine description from the dimensions,
-material data and winding specification of a real motor. This motor is the
-"FLS-364 V1", a line-start permanent-magnet motor developed in the
-[PhD thesis of the author](https://kluedo.ub.rptu.de/frontdoor/index/index/docId/8192).
-It has a three-phase distributed stator winding in 36 slots, a 28-bar rotor
-cage, and a V-shaped pair of interior ferrite magnets at each of its four
-poles. Line-start motors can start directly on the grid like an asynchronous
-motor, but run in synchronous with the stator field during steady-state
-operation, using the rotor field provided by the permanent magnets.
+In this chapter, we'll build a machine description from the dimensions,
+material data and winding specification of the FLS-364 V1, a line-start
+interior permanent magnet (IPM) motor developed as part of the
+[author's PhD research](https://kluedo.ub.rptu.de/frontdoor/index/index/docId/8192).
+
+The motor has a three-phase distributed stator winding in 36 slots.
+Its 28-bar rotor cage allows it to start directly on the grid like an
+asynchronous motor. A pair of ferrite magnets arranged in a V inside
+each of the four rotor poles allows it to run in synchronism with the
+rotating stator field.
 
 ![Cross section of the FLS-364 V1 showing the distributed stator winding, rotor cage and V-shaped pairs of interior magnets](img/generated/fls_364_v1.svg)
 

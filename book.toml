@@ -13,3 +13,4 @@ before = ["links"]
 
 [output.html.redirect]
 "/description_of_electric_motors.html" = "machine_description.html"
+"/machine_description/configurations.html" = "../more_machine_descriptions.html"

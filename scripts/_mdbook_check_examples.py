@@ -19,7 +19,7 @@ from textwrap import dedent
 
 INCLUDE = re.compile(r"{{#include\s+([^:\s}]+)(?::([\w-]+))?\s*}}")
 FENCE = re.compile(
-    r"^(?:<!-- tutorial: (?P<step>\w+) -->\n)?"
+    r"^(?:<!-- tutorial: (?P<step>\w+)(?P<figures>(?: [\w-]+\.svg)*) -->\n)?"
     r"```(?P<language>\w+)\n(?P<code>.*?)^```$",
     re.MULTILINE | re.DOTALL,
 )
@@ -63,10 +63,13 @@ def check_tutorial(items, source, examples):
     starter_main = 'fn main() { println!("Hello, world!"); }\n'
     parts = []
     extension = []
-    manifest = None
+    base_manifest = None
+    plot_manifest = None
+    figures = {}
     finished = False
     with TemporaryDirectory() as temporary:
         project = Path(temporary)
+        manifest = project / "Cargo.toml"
         main_file = project / "src" / "main.rs"
         main_file.parent.mkdir()
         (project / "Cargo.lock").write_bytes((examples / "Cargo.lock").read_bytes())
@@ -85,19 +88,27 @@ def check_tutorial(items, source, examples):
                         raise SystemExit(f"{location}: expected {code!r}, got {output!r}")
                     output = None
                     continue
-                if step == "manifest" and language == "toml" and manifest is None:
-                    manifest = project / "Cargo.toml"
+                if step == "manifest" and language == "toml" and base_manifest is None:
+                    base_manifest = code
                     manifest.write_text(code, encoding="utf-8")
+                    continue
+                if step == "plot_dependencies" and language == "toml" and base_manifest is not None:
+                    plot_manifest = base_manifest.partition("[dependencies]")[0] + code
                     continue
                 if step is None and language != "rust":
                     continue
-                if manifest is None or language != "rust" or step not in (
-                    "append", "experiment", "extension", "extension_experiment", "main"
+                if base_manifest is None or language != "rust" or step not in (
+                    "append", "experiment", "extension", "extension_experiment", "main",
+                    "plot_experiment",
                 ):
                     raise SystemExit(f"{location}: expected a marked tutorial code block")
-                if finished and step != "experiment":
+                if finished and step not in ("experiment", "plot_experiment"):
                     raise SystemExit(f"{location}: only experiments may follow the finished main")
 
+                if step == "plot_experiment":
+                    if plot_manifest is None or not fence.group("figures"):
+                        raise SystemExit(f"{location}: declare plotting dependencies and SVG outputs")
+                    manifest.write_text(plot_manifest, encoding="utf-8")
                 code = INCLUDE.sub(lambda match: read_include(source / path, *match.groups()), code)
                 if step in ("append", "extension"):
                     target = parts if step == "append" else extension
@@ -119,11 +130,20 @@ def check_tutorial(items, source, examples):
                 if result.returncode:
                     raise SystemExit(f"{location}: copied tutorial code failed\n{result.stderr}")
                 output = result.stdout if command == "run" else None
-    if manifest is None or not parts or not finished:
+                if step == "plot_experiment":
+                    # The next ordinary experiment must still work without Cairo.
+                    manifest.write_text(base_manifest, encoding="utf-8")
+                    for name in fence.group("figures").split():
+                        image = project / name
+                        if not image.is_file():
+                            raise SystemExit(f"{location}: plotting experiment did not write {name}")
+                        figures[name] = image.read_bytes()
+    if base_manifest is None or not parts or not finished:
         raise SystemExit("Tutorial must provide a project manifest, construction code and final main")
+    return figures
 
 
-def generate_figures(examples, destination):
+def generate_figures(examples, destination, tutorial_figures):
     with TemporaryDirectory() as temporary:
         subprocess.run(
             [sys.executable, Path(__file__).with_name("generate_logo.py"), temporary],
@@ -140,6 +160,9 @@ def generate_figures(examples, destination):
             [sys.executable, "-B", Path(__file__).with_name("generate_workflow.py"), temporary],
             check=True,
         )
+        # Publish the actual cross sections produced by the reader's program.
+        for name, data in tutorial_figures.items():
+            (Path(temporary) / name).write_bytes(data)
         destination.mkdir(parents=True, exist_ok=True)
         # Keep the CSV inputs so the workflow can be redrawn with Python alone.
         for asset in Path(temporary).iterdir():
@@ -172,6 +195,7 @@ if __name__ == "__main__":
         stdout=sys.stderr,
         check=True,
     )
-    check_tutorial(book["items"], source, root / "book_examples")
-    generate_figures(root / "book_examples", source / "img" / "generated")
+    examples = root / "book_examples"
+    tutorial_figures = check_tutorial(book["items"], source, examples)
+    generate_figures(examples, source / "img" / "generated", tutorial_figures)
     json.dump(book, sys.stdout)

@@ -128,8 +128,8 @@ so the resistance per metre falls to two thirds of its previous value
 On the [next page](windings.md#distributed-stator-winding), try replacing
 `stator_wire(copper)` with `stator_wire_sff(copper)` in `stator_winding()`.
 With the original 30 turns and slot geometry, you should get the same
-[results for the finished motor](machine.md#evaluate-properties) to the
-precision shown.
+[stator phase resistance](assemblies.md#stator-phase-resistance) and
+[combined mass of both assemblies](machine.md#definition) to the precision shown.
 
 ## Rotor wire
 

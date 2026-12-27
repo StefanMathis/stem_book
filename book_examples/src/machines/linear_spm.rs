@@ -1,6 +1,5 @@
 //! Illustrative linear motor adapted from the `stem_machine` example.
 
-// ANCHOR: linear_spm
 use std::sync::Arc;
 
 use serde_mosaic::DatabaseManager;
@@ -26,8 +25,7 @@ pub fn build(database: &mut DatabaseManager) -> Result<LinMachine, Box<dyn std::
         end_winding_leakage_coefficient: 0.25,
         end_winding_half_turn_length_override: None,
     })?;
-    // A smooth core without slots: 11 mm high zones covering 60 % of each
-    // 200 mm / 12 slot pitch, so each zone is 10 mm wide.
+    // ANCHOR: linear_stator
     let mut core = LinCoreBuilder {
         width: mm(200.0),
         height: mm(20.0),
@@ -52,8 +50,9 @@ pub fn build(database: &mut DatabaseManager) -> Result<LinMachine, Box<dyn std::
         None,
         Some(sleeve.clone()),
     )?;
+    // ANCHOR_END: linear_stator
 
-    // Rotor: two block magnets side by side on each pole of a smooth core.
+    // ANCHOR: linear_rotor
     core.height = mm(10.0);
     core.axial_coil_overhang = mm(0.0);
     core.air_gap = Box::new(PlainAirGap::default());
@@ -64,6 +63,6 @@ pub fn build(database: &mut DatabaseManager) -> Result<LinMachine, Box<dyn std::
 
     // Specify the clearance between the two sleeves.
     let motor = LinMachine::new("Linear SPM".into(), stator, rotor, mm(2.0))?;
+    // ANCHOR_END: linear_rotor
     Ok(motor)
 }
-// ANCHOR_END: linear_spm

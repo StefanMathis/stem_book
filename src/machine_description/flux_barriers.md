@@ -66,8 +66,8 @@ missing geometric information and stores it in the cache.
 
 A synchronous motor can also have permanent magnets mounted on the rotor
 surface. In stem, these magnets are part of the [rotor assembly](assemblies.md)
-rather than the rotor core. After the chapter on serialization and
-deserialization, we'll see how to describe a [linear motor with surface-mounted
+rather than the rotor core. Later, we'll see how to describe a
+[linear motor with surface-mounted
 permanent magnets (SPM)](../more_machine_descriptions.md#linear-spm-motor).
 
 [v1r]: https://docs.rs/stem_core/0.4.7/stem_core/flux_barrier/v1r/struct.V1rFluxBarrier.html

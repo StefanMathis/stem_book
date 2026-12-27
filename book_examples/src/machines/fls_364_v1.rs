@@ -380,9 +380,9 @@ pub fn rotor(
 
 // ANCHOR: machine
 pub fn build() -> Result<RotMachine, stem_machine::error::Error> {
-    let steel = electrical_steel();
-    let copper = copper();
-    let stator = stator(Arc::clone(&steel), Arc::clone(&copper))?;
+    let steel: Arc<Material> = electrical_steel();
+    let copper: Arc<Material> = copper();
+    let stator = stator(steel.clone(), copper.clone())?;
     let rotor = rotor(steel, copper, ferrite())?;
     RotMachine::new("FLS-364 V1".into(), stator, rotor)
 }

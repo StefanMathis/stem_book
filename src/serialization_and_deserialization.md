@@ -1,4 +1,4 @@
-# Serialization and deserialization
+# Serialisation and deserialisation
 
 Once the [machine description](machine_description.md) works in Rust, you
 can save it, load it in another program or edit its inputs without
@@ -6,21 +6,21 @@ recompiling. We will first save the FLS-364 V1 as a self-contained YAML
 document and then load a database version that shares its material
 definitions with other machines.
 
-[`stem_machine`][stem-machine] provides serialization and deserialization
+[`stem_machine`][stem-machine] provides serialisation and deserialisation
 through its `serde` feature. [Serde][serde] supplies the Rust interfaces;
 this chapter uses [`serde_yaml`][serde-yaml] to read and write YAML.
 
 Run the worked example for this chapter from the book repository. It is
 a separate program with its own imports and dependencies; keep the
-`src/main.rs` you built in the machine description chapter as it is.
+`src/main.rs` you built for the [FLS-364 V1](machine_description.md) as it is.
 The fragments below show parts of the
-[serialization program][serialization-source] and its
+[serialisation program][serialization-source] and its
 [persistence helpers][persistence-source].
 
 ## Save and reload a machine
 
 Start with the `RotMachine` constructed in Rust. The companion example
-serializes it to a YAML string and immediately deserializes that string as a
+serialises it to a YAML string and immediately deserialises that string as a
 `RotMachine`. This is a *round trip*: the representation changes, but the
 machine data should describe the same motor.
 
@@ -49,7 +49,7 @@ cargo run --locked --manifest-path book_examples/Cargo.toml --example serializat
 ```
 
 The second command reports `FLS-364 V1: geometric air gap 0.600 mm`. It
-opens the file and deserializes it directly, without building the motor in
+opens the file and deserialises it directly, without building the motor in
 Rust first:
 
 ```rust
@@ -61,7 +61,7 @@ Rust first:
 The self-contained document starts with `name`, `stator` and `rotor`. Each
 assembly contains a `core` and may contain a `winding`. A field such as the
 core's `air_gap` includes a variant name, `SlottedAirGap` in this example,
-followed by that variant's parameters. The variant tells the deserializer
+followed by that variant's parameters. The variant tells the deserialiser
 which concrete geometry to reconstruct. Here `air_gap` describes the shape
 of a core's air-gap surface; the rotary machine's clearance is calculated
 from the assembled geometry.
@@ -79,7 +79,7 @@ unit strings for fields that support them. The exported
 `stator.core.air_gap_radius` is `0.055 m`. Edit it to `55 mm` and re-run the
 load command: it should report the same geometric air gap. You can also
 write the bare number `0.055`, which this length field interprets in metres.
-With a unit string the deserializer can check the dimension; a bare number
+With a unit string the deserialiser can check the dimension; a bare number
 has no explicit dimension to check. Angle fields such as `slot_angle` can
 likewise distinguish `10 deg` from a bare value in radians.
 
@@ -87,7 +87,7 @@ For a hand-written file, use explicit units where the field supports them.
 The unit parser also accepts expressions: the copper entry below uses
 `1 / 56 m/MS` for the reference resistivity, equivalent to
 `(1 / 56) × 10⁻⁶ Ω·m`. The database files use compact material definitions
-such as `FirstOrderTaylor`; the serializer may write a more detailed
+such as `FirstOrderTaylor`; the serialiser may write a more detailed
 representation of the same property.
 
 ## Reusing materials
@@ -127,9 +127,14 @@ directory from which we run Cargo.
 The [complete database entry][database-machine] is stored as
 `RotMachine/FLS-364 V1.yaml`. It starts with a `RotMachine` key, unlike the
 self-contained document, and its named materials must be resolved by the
-database manager. The [database][database] uses the same M270-50A magnetization
+database manager. The [database][database] uses the same M270-50A magnetisation
 data and Jordan coefficients as the [Rust example](machine_description/materials.md#electrical-steel).
 It also supplies properties such as heat capacity and thermal conductivity.
+
+If you tried the [linear SPM motor](more_machine_descriptions.md#linear-spm-motor),
+compare its [database entry][linear-yaml] with the rotary example. It
+starts with `LinMachine` and specifies `geometric_air_gap: 2 mm` explicitly.
+The `surface_magnet_assembly` belongs to `rotor`, alongside `core`.
 
 ## Validation and troubleshooting
 
@@ -142,7 +147,7 @@ the input at three levels:
 2. **Component variants and references.** Check the spelling of tags such
    as `SlottedAirGap`. In a database entry, check that the referenced
    material exists under the name given in the machine file.
-3. **Construction.** Deserialization applies the same checks as construction
+3. **Construction.** Deserialisation applies the same checks as construction
    in Rust. For example, setting the rotor's air-gap radius to `55 mm` would
    match the stator radius and leave zero clearance, so the machine is rejected
    even though both lengths are valid.
@@ -158,6 +163,7 @@ the input at three levels:
 [serde-mosaic]: https://crates.io/crates/serde_mosaic
 [database]: https://github.com/StefanMathis/stem_book/tree/main/book_examples/database
 [database-machine]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/database/RotMachine/FLS-364%20V1.yaml
+[linear-yaml]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/database/LinMachine/Linear%20SPM.yaml
 [serialization-source]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/examples/serialization.rs
 [persistence-source]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/src/persistence.rs
 [custom-slot]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/src/machines/fls_364_v1/custom_slot.rs

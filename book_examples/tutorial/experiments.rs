@@ -404,15 +404,123 @@ mod air_gaps {
     // ANCHOR_END: air_gaps
 }
 
-mod configurations {
+mod assembly_roles {
     use super::*;
 
-    // ANCHOR: machine_enum
+    // ANCHOR: assembly_roles
     fn main() -> Result<(), stem_machine::error::Error> {
-        let machine: Machine = build()?.into();
-        let stator: AssemblyRef<'_> = machine.stator();
-        println!("Stator slots: {}", stator.slots());
+        let steel = electrical_steel();
+        let copper = copper();
+        let outer = stator(steel.clone(), copper.clone())?;
+        let inner = rotor(steel, copper, ferrite())?;
+
+        if let Err(error) = RotMachine::new("Two stators".into(), outer.clone(), outer.clone()) {
+            println!("{error}");
+        }
+
+        println!("Before: outer.is_stator() = {}", outer.is_stator());
+        let reversed = RotMachine::new("External rotor".into(), inner, outer)?;
+        let outer = reversed.rotor();
+        println!("After:  outer.is_stator() = {}", outer.is_stator());
+        println!("Stator slots: {}", reversed.stator().slots());
+        println!("Rotor slots: {}", reversed.rotor().slots());
         Ok(())
     }
-    // ANCHOR_END: machine_enum
+    // ANCHOR_END: assembly_roles
+}
+
+mod automatic_air_gaps {
+    use super::*;
+    use std::num::NonZeroU16;
+
+    // ANCHOR: automatic_air_gaps
+    fn main() -> Result<(), stem_machine::error::Error> {
+        fn print_gaps(name: &str, assembly: &RotAssembly) {
+            let core = assembly.core_air_gap().get::<millimeter>();
+            let effective = assembly.effective_air_gap().get::<millimeter>();
+            println!("{name:<18} core {core:5.3} mm, effective {effective:5.3} mm");
+        }
+
+        let steel = electrical_steel();
+        let copper = copper();
+        let stator = stator(steel.clone(), copper.clone())?;
+        let rotor = rotor(steel, copper, ferrite())?;
+        print_gaps("Standalone stator:", &stator);
+        print_gaps("Standalone rotor:", &rotor);
+
+        let motor = RotMachine::new("FLS-364 V1".into(), stator, rotor)?;
+        print_gaps("Assembled stator:", motor.stator());
+        print_gaps("Assembled rotor:", motor.rotor());
+        let clearance = motor.geometric_air_gap().get::<millimeter>();
+        println!("Geometric air gap: {clearance:.3} mm");
+
+        let phase = NonZeroU16::MIN;
+        let leakage = motor.rotor().slot_leakage_inductance(phase);
+        let temperature = ThermodynamicTemperature::new::<degree_celsius>(20.0);
+        let frequency = Frequency::new::<hertz>(300.0);
+        let l = leakage.eval(&[temperature.into(), frequency.into()]);
+        println!("Rotor slot leakage: {:.2} nH", l.get::<nanohenry>());
+        Ok(())
+    }
+    // ANCHOR_END: automatic_air_gaps
+}
+
+mod cross_sections {
+    use super::*;
+
+    // ANCHOR: cross_sections
+    fn main() -> Result<(), Box<dyn std::error::Error>> {
+        use cairo_viewport::{SideLength, Viewport, cairo};
+
+        let motor = build()?;
+        let magnet = motor
+            .rotor()
+            .components()
+            .filter_map(|component| match component {
+                AssemblyComponent::InteriorMagnet(m) if m.pole == 2 => Some(m),
+                _ => None,
+            })
+            .nth(1)
+            .expect("second magnet of the third pole");
+        let [x, y] = magnet.shape.centroid();
+        println!("Centroid: ({:.2}, {:.2}) mm", x * 1000.0, y * 1000.0);
+
+        // Fit the entire machine into the viewport, leaving a small margin.
+        let mut bounds = motor.bounding_box();
+        bounds.scale(1.1);
+        let view = Viewport::from_bounding_box(&bounds, SideLength::Long(800));
+
+        // Colour the stator winding zones by phase and indicate current directions.
+        let stator_zones = ZoneDrawablesConfig::new(
+            ZoneBackgroundColor::Phase,
+            ZoneCenterConfig::Arrow(ZoneArrowConfig::new(false, 0.8, None)),
+            true,
+        );
+        let rotor_zones =
+            ZoneDrawablesConfig::new(ZoneBackgroundColor::Default, ZoneCenterConfig::None, true);
+
+        // Draw both assemblies on a white background.
+        let draw = |cr: &cairo::Context| -> Result<(), cairo::Error> {
+            cr.set_source_rgb(1.0, 1.0, 1.0);
+            cr.paint()?;
+            for part in motor.stator().drawables(&stator_zones, true) {
+                part.draw(cr)?;
+            }
+            for part in motor.rotor().drawables(&rotor_zones, true) {
+                part.draw(cr)?;
+            }
+            Ok(())
+        };
+        view.write_to_file("fls_364_v1.svg", draw)?;
+
+        view.write_to_file("selected_magnet.svg", |cr| {
+            draw(cr)?;
+            let mut overlay = magnet.as_drawable();
+            overlay.style.background_color = Color::new(1.0, 0.85, 0.0, 1.0);
+            overlay.style.line_width = 3.0;
+            overlay.draw(cr)
+        })?;
+        Ok(())
+    }
+    // ANCHOR_END: cross_sections
 }

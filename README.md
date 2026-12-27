@@ -20,7 +20,9 @@ By default, both `mdbook build` and `mdbook serve --open` check the snippet anch
 run the locked companion crate's tests, and check the cumulative FLS-364 V1
 tutorial in a separate Cargo project using the manifest shown in the book.
 They also run the optional experiments and generate the SVG figures before
-rendering. The same build runs on pull requests and must pass before deployment.
+rendering. The cross-section experiment uses the plotting dependencies
+shown on the machine page. Its two SVGs are used directly in the book.
+The same build runs on pull requests and must pass before deployment.
 
 ### Quick preview without tests
 
@@ -109,12 +111,13 @@ or their source data to make changes that survive the next build.
 
 ```bash
 cargo run --locked --manifest-path book_examples/Cargo.toml --example fls_364_v1
+cargo run --locked --manifest-path book_examples/Cargo.toml --example hefie2
 cargo run --locked --manifest-path book_examples/Cargo.toml --example linear_spm
 cargo run --locked --manifest-path book_examples/Cargo.toml --example serialization
 cargo run --locked --manifest-path book_examples/Cargo.toml --features plot --example plot -- figures
 ```
 
-The plot example writes the FLS-364 V1, custom slot and linear SPM figures
+The plot example writes the FLS-364 V1, custom slot, HEFIE2 and linear SPM figures
 to the requested directory. It also generates the inputs for the introduction.
 
 Each worked machine has a module in `book_examples/src/machines/`, a runnable

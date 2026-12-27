@@ -54,8 +54,8 @@ This book shows you how to describe, analyze, simulate and optimize electrical
 machines using stem. It assumes basic Rust and familiarity with electrical
 machines. Like stem itself, the book is organized into three layers:
 1. **Machine descriptions**. What does the machine look like? What
-   materials is it made of? How are its windings connected? Even
-   without a simulation, we can already determine the mass of the
+   materials is it made of? Which spatial harmonics does the winding create?
+   Even without a simulation, we can already determine the mass of the
    rotor or the phase resistance at a given winding temperature.
 2. **Physical models**. How much electromagnetic torque does the
    machine produce at a given current? How much heat is generated

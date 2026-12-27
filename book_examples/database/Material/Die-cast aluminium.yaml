@@ -1,0 +1,14 @@
+# Adapted from stem_machine 0.2.0, stem_test_database (MIT).
+Material:
+  name: Die-cast aluminium
+  relative_permeability: 1.000022
+  remanence: 0.0 T
+  mass_density: 2700 kg/m^3
+  electrical_resistivity:
+    FirstOrderTaylor:
+      base_value: 1 / 37 m/MS
+      expansion_point: 20.0 °C
+      slope: 0.4 % / K
+  intrinsic_coercivity: 0.0 A/m
+  heat_capacity: 897 J/kg/K
+  thermal_conductivity: 237 W/m/K
