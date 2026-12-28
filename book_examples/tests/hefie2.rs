@@ -1,12 +1,12 @@
 use std::num::NonZeroU16;
 
 use approxim::assert_abs_diff_eq;
-use book_examples::{machines::hefie2, persistence};
+use my_machines::machines::hefie2;
 use stem_machine::prelude::*;
 
 #[test]
 fn inspect_asynchronous_motor() -> Result<(), Box<dyn std::error::Error>> {
-    let motor = hefie2::build(&mut persistence::database()?)?;
+    let motor = hefie2::build()?;
     let rotor = motor.rotor();
     assert!(!motor.is_synchronous());
     assert_eq!(rotor.slots(), 28);

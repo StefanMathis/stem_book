@@ -1,8 +1,8 @@
-use book_examples::{machines::hefie2, persistence};
+use my_machines::machines::hefie2;
 use stem_machine::prelude::*;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let motor = hefie2::build(&mut persistence::database()?)?;
+    let motor = hefie2::build()?;
     println!(
         "{}: {} stator slots, {} rotor bars",
         motor.name(),

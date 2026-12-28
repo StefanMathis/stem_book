@@ -1,9 +1,11 @@
+// ANCHOR: hefie2_stator
 //! HEFIE2 112L-4, adapted from the `stem_machine` 0.2.0 test database.
 
 use std::sync::Arc;
 
-use serde_mosaic::DatabaseManager;
 use stem_machine::prelude::*;
+
+use crate::materials::{copper, die_cast_aluminium, m800_50a};
 
 fn stator_winding(copper: Arc<Material>) -> Result<DistributedWinding, Box<dyn std::error::Error>> {
     let mm = Length::new::<millimeter>;
@@ -43,6 +45,8 @@ fn stator_slot() -> Result<SemiTrapezoidSlot, stem_machine::stem_slot::error::Er
     .try_into()
 }
 
+// ANCHOR_END: hefie2_stator
+
 // ANCHOR: hefie2_rotor_slot
 fn rotor_slot() -> Result<SemiTrapezoidSlot, stem_machine::stem_slot::error::Error> {
     let mm = Length::new::<millimeter>;
@@ -62,9 +66,10 @@ fn rotor_slot() -> Result<SemiTrapezoidSlot, stem_machine::stem_slot::error::Err
 }
 // ANCHOR_END: hefie2_rotor_slot
 
-pub fn build(database: &mut DatabaseManager) -> Result<RotMachine, Box<dyn std::error::Error>> {
+// ANCHOR: hefie2_build
+pub fn build() -> Result<RotMachine, Box<dyn std::error::Error>> {
     let mm = Length::new::<millimeter>;
-    let winding = stator_winding(Arc::new(database.read("Copper")?))?;
+    let winding = stator_winding(copper())?;
     let mut core = RotCoreBuilder {
         air_gap_radius: mm(51.5),
         yoke_radius: mm(85.0),
@@ -72,7 +77,7 @@ pub fn build(database: &mut DatabaseManager) -> Result<RotMachine, Box<dyn std::
         axial_coil_overhang: mm(6.0),
         skew_angle: 0.0,
         iron_fill_factor: 0.95,
-        material: Arc::new(database.read("M800-50A")?),
+        material: m800_50a(),
         pole_pairs: winding.pole_pairs(),
         air_gap: Box::new(SlottedAirGap::new(
             winding.slots(),
@@ -89,13 +94,11 @@ pub fn build(database: &mut DatabaseManager) -> Result<RotMachine, Box<dyn std::
         None,
     )?;
 
-    // ANCHOR: hefie2_rotor
-    let aluminium = Arc::new(database.read("Die-cast aluminium")?);
     let cage = SquirrelCageWinding::new(SquirrelCageBuilder {
         slots: 28.try_into()?,
         pole_pairs: core.pole_pairs,
         end_winding_leakage_coefficient: 0.35,
-        wire: Arc::new(CastWire::new(aluminium)),
+        wire: Arc::new(CastWire::new(die_cast_aluminium())),
         end_ring_width: mm(11.0),
         end_ring_height: mm(22.0),
         consider_current_displacement: true,
@@ -112,6 +115,6 @@ pub fn build(database: &mut DatabaseManager) -> Result<RotMachine, Box<dyn std::
     ));
     let rotor = RotAssembly::new(RotCore::new(core)?, Some(Arc::new(cage)), None, None)?;
     let motor = RotMachine::new("HEFIE2 112L-4".into(), stator, rotor)?;
-    // ANCHOR_END: hefie2_rotor
     Ok(motor)
 }
+// ANCHOR_END: hefie2_build

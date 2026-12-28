@@ -19,9 +19,11 @@ mdbook build
 By default, both `mdbook build` and `mdbook serve --open` check the snippet anchors,
 run the locked companion crate's tests, and check the cumulative FLS-364 V1
 tutorial in a separate Cargo project using the manifest shown in the book.
-They also run the optional experiments and generate the SVG figures before
-rendering. The cross-section experiment uses the plotting dependencies
-shown on the machine page. Its two SVGs are used directly in the book.
+The preprocessor then moves the same snippets into the `my_machines` library,
+runs its binaries and checks their output. It tries the HEFIE2 and linear SPM
+additions both independently and together. The plotting experiment uses the
+dependencies shown on the machine page. Its two SVGs are used directly in the
+book and checked against the output of the separate plotting binary.
 The same build runs on pull requests and must pass before deployment.
 
 ### Quick preview without tests
@@ -110,9 +112,10 @@ or their source data to make changes that survive the next build.
 ## Running the examples
 
 ```bash
-cargo run --locked --manifest-path book_examples/Cargo.toml --example fls_364_v1
-cargo run --locked --manifest-path book_examples/Cargo.toml --example hefie2
-cargo run --locked --manifest-path book_examples/Cargo.toml --example linear_spm
+cargo run --locked --manifest-path book_examples/Cargo.toml --bin fls_364_v1
+cargo run --locked --manifest-path book_examples/Cargo.toml --bin hefie2
+cargo run --locked --manifest-path book_examples/Cargo.toml --bin linear_spm
+cargo run --locked --manifest-path book_examples/Cargo.toml --bin compare_rotors
 cargo run --locked --manifest-path book_examples/Cargo.toml --example serialization
 cargo run --locked --manifest-path book_examples/Cargo.toml --features plot --example plot -- figures
 ```
@@ -121,11 +124,12 @@ The plot example writes the FLS-364 V1, custom slot, HEFIE2 and linear SPM figur
 to the requested directory. It also generates the inputs for the introduction.
 
 Each worked machine has a module in `book_examples/src/machines/`, a runnable
-example in `book_examples/examples/` and checks in `book_examples/tests/`.
+program in `book_examples/src/bin/` and checks in `book_examples/tests/`.
 Use the same file stem for all three (for example, `linear_spm.rs`). Register
-new modules in `book_examples/src/lib.rs`. The examples share the material
-database through `persistence::database()` and the cross-section renderer
-through `visualization::plot_machine()`.
+new modules in `book_examples/src/lib.rs`. The library target is named
+`my_machines` to match the reader's project. The constructors use the Rust
+definitions in `book_examples/src/materials.rs`. The serialisation example
+and the MEAS-Servo illustration use the YAML database via `persistence::database()`.
 
 Source examples live in `book_examples/` and are included in the chapters with
 mdBook's named anchors. Keep the working source and the book's assertions in

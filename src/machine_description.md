@@ -16,8 +16,8 @@ rotating stator field.
 With Rust and Cargo installed, create a binary project:
 
 ```console
-cargo new --edition 2024 fls_364_v1
-cd fls_364_v1
+cargo new --edition 2024 my_machines
+cd my_machines
 ```
 
 **Build step:** Replace the contents of `Cargo.toml` with:
@@ -25,7 +25,7 @@ cd fls_364_v1
 <!-- tutorial: manifest -->
 ```toml
 [package]
-name = "fls_364_v1"
+name = "my_machines"
 version = "0.1.0"
 edition = "2024"
 

@@ -270,10 +270,11 @@ fn plot_winding_zones(motor: &RotMachine, dir: &Path) -> Result<(), cairo_viewpo
 }
 
 fn plot_flux_barrier(core: &RotCore, dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
-    use crate::machines::fls_364_v1::{ferrite, rotor_flux_barrier};
+    use crate::machines::fls_364_v1::rotor_flux_barrier;
+    use crate::materials::nmf_12j;
     use std::f64::consts::FRAC_PI_2;
 
-    let mut contour = rotor_flux_barrier(ferrite())
+    let mut contour = rotor_flux_barrier(nmf_12j())
         .combine(core.as_core_ref())?
         .into_iter()
         .next()
@@ -292,7 +293,7 @@ fn plot_flux_barrier(core: &RotCore, dir: &Path) -> Result<(), Box<dyn std::erro
     Ok(())
 }
 
-/// Dimension a 40 mm wide detail of the slotless linear SPM motor.
+/// Dimension a detail of the slotless linear SPM motor.
 pub fn plot_linear_air_gaps(
     motor: &LinMachine,
     dir: &Path,
@@ -318,16 +319,21 @@ pub fn plot_linear_air_gaps(
     let magnets = rotor.bounding_box().height() * 1000.0
         - rotor.core().height().get::<millimeter>()
         - rotor_sleeve;
-    let viewport = Viewport::new([0.0, 0.0], 1.0, 840, 350);
+    let viewport = Viewport::new([0.0, 0.0], 1.0, 850, 288);
     write_figure(&viewport, &dir.join("linear_spm_air_gaps.svg"), |cr| {
         // The stator surface is at y = 0, the rotor surface at y = -gap.
         let scale = 11.0;
-        let bottom = 175.0 + gap * scale / 2.0;
+        let bottom = 144.0 + gap * scale / 2.0;
         let top = bottom - gap * scale;
+        // Show three complete pairs of coil sides and two magnet poles.
+        let left = 150.0;
+        let width = 44.0 * scale;
+        let centre = left + width / 2.0;
+        let right = left + width;
         cr.save()?;
-        cr.rectangle(150.0, 4.0, 440.0, 342.0);
+        cr.rectangle(left, 4.0, width, 280.0);
         cr.clip();
-        cr.translate(370.0, bottom);
+        cr.translate(centre, bottom);
         cr.scale(scale * 1000.0, scale * 1000.0);
         cr.translate(-stator.core().width().get::<meter>() / 2.0, 0.0);
         draw_machine(motor, cr)?;
@@ -335,12 +341,12 @@ pub fn plot_linear_air_gaps(
 
         cr.set_source_rgb(0.0, 0.0, 0.0);
         cr.set_font_size(19.0);
-        label(cr, 370.0, top - 25.0, "Rotor core")?;
-        label(cr, 370.0, bottom + 25.0, "Stator core")?;
-        cr.set_line_width(1.4);
+        label(cr, centre, top - 25.0, "Rotor core")?;
+        label(cr, centre, bottom + 25.0, "Stator core")?;
+        cr.set_line_width(1.0);
         for y in [top, bottom] {
             cr.move_to(113.0, y);
-            cr.line_to(150.0, y);
+            cr.line_to(left, y);
             cr.stroke()?;
         }
         // Draw the dimension arrows at the same size as the other schematics.
@@ -355,33 +361,28 @@ pub fn plot_linear_air_gaps(
             cr.restore()
         };
         dimension(130.0, top, bottom)?;
-        label(cr, 63.0, 161.0, "Core gap")?;
-        label(cr, 63.0, 189.0, &format!("{gap:.0} mm"))?;
+        label(cr, 63.0, 130.0, "Core gap")?;
+        label(cr, 63.0, 158.0, &format!("{gap:.0} mm"))?;
 
+        // Chain the individual dimensions along the same interfaces as the core gap.
         let mut y = top;
         cr.set_font_size(17.0);
-        for (name, thickness, leader_start) in [
-            ("Magnets", magnets, Some(568.0)),
-            ("Rotor sleeve", rotor_sleeve, Some(590.0)),
-            ("Clearance", clearance, None),
-            ("Stator sleeve", stator_sleeve, Some(590.0)),
-            ("Winding", winding, Some(590.0)),
+        cr.move_to(right, top);
+        cr.line_to(right + 35.0, top);
+        cr.stroke()?;
+        for (name, thickness) in [
+            ("Magnets", magnets),
+            ("Rotor sleeve", rotor_sleeve),
+            ("Clearance", clearance),
+            ("Stator sleeve", stator_sleeve),
+            ("Winding", winding),
         ] {
             let end = y + thickness * scale;
-            let mid = (y + end) / 2.0;
-            if let Some(x) = leader_start {
-                cr.move_to(x, mid);
-                cr.line_to(622.0, mid);
-                cr.stroke()?;
-            } else {
-                for edge in [y, end] {
-                    cr.move_to(590.0, edge);
-                    cr.line_to(618.0, edge);
-                    cr.stroke()?;
-                }
-                dimension(609.0, y, end)?;
-            }
-            cr.move_to(630.0, mid + 6.0);
+            cr.move_to(right, end);
+            cr.line_to(right + 35.0, end);
+            cr.stroke()?;
+            dimension(right + 22.0, y, end)?;
+            cr.move_to(right + 44.0, (y + end) / 2.0 + 6.0);
             cr.show_text(&format!("{name}: {thickness:.0} mm"))?;
             y = end;
         }

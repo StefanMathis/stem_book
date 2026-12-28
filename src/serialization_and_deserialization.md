@@ -10,9 +10,9 @@ definitions with other machines.
 through its `serde` feature. [Serde][serde] supplies the Rust interfaces;
 this chapter uses [`serde_yaml`][serde-yaml] to read and write YAML.
 
-Run the worked example for this chapter from the book repository. It is
-a separate program with its own imports and dependencies; keep the
-`src/main.rs` you built for the [FLS-364 V1](machine_description.md) as it is.
+Run the worked example for this chapter from the book repository. It uses
+the same [library layout](refactoring_our_cargo_project.md) as `my_machines`,
+with additional dependencies for serialisation and a directory of YAML files.
 The fragments below show parts of the
 [serialisation program][serialization-source] and its
 [persistence helpers][persistence-source].

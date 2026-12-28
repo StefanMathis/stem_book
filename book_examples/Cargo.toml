@@ -4,6 +4,9 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[lib]
+name = "my_machines"
+
 [features]
 plot = ["stem_machine/cairo", "dep:cairo_viewport", "dep:plotters"]
 

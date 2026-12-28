@@ -1,8 +1,8 @@
 use std::{num::NonZeroU16, sync::Arc};
 
-use approxim::assert_abs_diff_eq;
-use book_examples::machines::fls_364_v1::{self, custom_slot::CustomRotorSlot};
-use book_examples::persistence;
+use approxim::{assert_abs_diff_eq, assert_relative_eq};
+use my_machines::machines::fls_364_v1::{self, custom_slot::CustomRotorSlot};
+use my_machines::{materials, persistence};
 use stem_machine::prelude::*;
 
 #[test]
@@ -49,8 +49,8 @@ fn round_trip_the_rust_description() {
 #[test]
 fn restore_a_rotor_core_with_a_custom_slot() {
     let core = fls_364_v1::rotor_core(
-        fls_364_v1::electrical_steel(),
-        fls_364_v1::ferrite(),
+        materials::m270_50a(),
+        materials::nmf_12j(),
         Arc::new(CustomRotorSlot),
     );
     let yaml = serde_yaml::to_string(&core).unwrap();
@@ -61,11 +61,57 @@ fn restore_a_rotor_core_with_a_custom_slot() {
 }
 
 #[test]
+fn compare_additional_materials_with_database() -> Result<(), Box<dyn std::error::Error>> {
+    let mut database = persistence::database()?;
+    for material in [
+        materials::die_cast_aluminium(),
+        materials::m800_50a(),
+        materials::gfrp(),
+        materials::smco(),
+        materials::m330_35a(),
+    ] {
+        let reference: Material = database.read(material.name())?;
+        assert_eq!(
+            material.relative_permeability(),
+            reference.relative_permeability()
+        );
+        assert_eq!(material.iron_losses(), reference.iron_losses());
+        assert_eq!(material.mass_density(), reference.mass_density());
+        assert_eq!(material.heat_capacity(), reference.heat_capacity());
+        assert_eq!(
+            material.thermal_conductivity(),
+            reference.thermal_conductivity()
+        );
+        for temp in [20.0, 120.0] {
+            let inputs = [ThermodynamicTemperature::new::<degree_celsius>(temp).into()];
+            // The YAML unit parser and the Rust constructors can round differently.
+            for (actual, expected) in [
+                (
+                    material.remanence().eval(&inputs).value,
+                    reference.remanence().eval(&inputs).value,
+                ),
+                (
+                    material.intrinsic_coercivity().eval(&inputs).value,
+                    reference.intrinsic_coercivity().eval(&inputs).value,
+                ),
+                (
+                    material.electrical_resistivity().eval(&inputs).value,
+                    reference.electrical_resistivity().eval(&inputs).value,
+                ),
+            ] {
+                assert_relative_eq!(actual, expected, max_relative = 8.0 * f64::EPSILON);
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn read_full_materials_from_database() {
     let mut database = persistence::database().unwrap();
     let motor: RotMachine = database.read("FLS-364 V1").expect("valid database entry");
     assert_eq!(motor.name(), "FLS-364 V1");
-    let ferrite = fls_364_v1::ferrite();
+    let ferrite = materials::nmf_12j();
     let database_ferrite: Material = database.read(ferrite.name()).unwrap();
     assert_eq!(
         database_ferrite.relative_permeability(),
@@ -80,7 +126,7 @@ fn read_full_materials_from_database() {
         );
     }
     let database_steel = motor.stator().core().material();
-    let steel = fls_364_v1::electrical_steel();
+    let steel = materials::m270_50a();
     assert_eq!(database_steel.iron_losses(), steel.iron_losses());
     assert_eq!(
         database_steel.relative_permeability(),

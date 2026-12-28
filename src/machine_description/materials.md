@@ -14,7 +14,7 @@ heat capacity, at their defaults.
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/machines/fls_364_v1.rs:constant_copper}}
+{{#include ../../book_examples/src/materials.rs:constant_copper}}
 ```
 
 Four aspects are worth a closer look:
@@ -49,7 +49,7 @@ from [`var_quantity`](https://crates.io/crates/var_quantity).
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/machines/fls_364_v1.rs:variable_copper}}
+{{#include ../../book_examples/src/materials.rs:variable_copper}}
 ```
 
 At **Note 1**, `FirstOrderTaylor::new` takes three values of type
@@ -102,11 +102,11 @@ We can keep the linear approximation and impose a lower bound of 0 T with
 `T`, we first evaluate the linear function `f(T)`, then take the larger of
 `f(T)` and 0 T. We leave the upper bound at infinity.
 
-**Build step:** Append `ferrite_remanence()` and `ferrite()` to `src/main.rs`:
+**Build step:** Append `ferrite_remanence()` and `nmf_12j()` to `src/main.rs`:
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/machines/fls_364_v1.rs:ferrite}}
+{{#include ../../book_examples/src/materials.rs:ferrite}}
 ```
 
 **Optional experiment:** Compare the two functions at 20 °C and 120 °C.
@@ -175,7 +175,7 @@ motor.
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/machines/fls_364_v1.rs:permeability}}
+{{#include ../../book_examples/src/materials.rs:permeability}}
 ```
 
 | Sheet data near the knee of the curve | Permeability of the laminated stack |
@@ -263,7 +263,7 @@ measured loss curves by least-squares fitting. See the
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/machines/fls_364_v1.rs:losses}}
+{{#include ../../book_examples/src/materials.rs:losses}}
 ```
 
 ### Material
@@ -271,11 +271,11 @@ measured loss curves by least-squares fitting. See the
 We can now combine the mass density, relative permeability and specific
 iron losses into a single material definition for M270-50A.
 
-**Build step:** Append `electrical_steel()` to `src/main.rs`:
+**Build step:** Append `m270_50a()` to `src/main.rs`:
 
 <!-- tutorial: append -->
 ```rust
-{{#include ../../book_examples/src/machines/fls_364_v1.rs:steel}}
+{{#include ../../book_examples/src/materials.rs:steel}}
 ```
 
 When evaluating the electrical resistivity of copper, we supplied a single

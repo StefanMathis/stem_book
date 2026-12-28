@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use book_examples::{machines::fls_364_v1, persistence};
+use my_machines::{machines::fls_364_v1, persistence};
 use stem_machine::prelude::*;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

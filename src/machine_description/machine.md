@@ -33,7 +33,7 @@ and run `cargo run`. Let's find out how much our motor weighs.
 
 <!-- tutorial: main -->
 ```rust
-{{#include ../../book_examples/examples/fls_364_v1.rs:main}}
+{{#include ../../book_examples/src/bin/fls_364_v1.rs:main}}
 ```
 
 <!-- tutorial: output -->
@@ -269,15 +269,13 @@ work and how to build them on top of a machine description. Later, we'll
 use these models in applications such as simulating the run-up of a
 loaded motor.
 
-The remainder of Part I is optional. Feel free to read it now or come
-back to it later:
+But there's a small practical problem. Every time we wanted to try
+something new in this chapter, we replaced our `main` function. Surely
+there's a more convenient way to use the same machine description in
+several different programs?
 
-- [More machine descriptions](../more_machine_descriptions.md) explores
-  two further examples: a rotary asynchronous motor and a linear synchronous motor.
-- [Serialisation and deserialisation](../serialization_and_deserialization.md)
-  shows how to save and reload materials and machines. We'll also introduce
-  `serde_mosaic`, which allows us to share material definitions between
-  multiple machine descriptions.
+On the [next page](../refactoring_our_cargo_project.md), we'll turn our
+Cargo project into a library of reusable machine descriptions.
 
 [^magnet-selection]: For the opposite pole, change `m.pole == 2` to
 `m.pole == 0` and keep the same `nth` index. For the top-left quadrant, both

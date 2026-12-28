@@ -1,14 +1,13 @@
 use std::{num::NonZeroU16, sync::Arc};
 
 use approxim::assert_abs_diff_eq;
-use book_examples::machines::fls_364_v1::{
-    self, copper, copper_const, custom_slot::CustomRotorSlot, electrical_steel, ferrite,
-};
+use my_machines::machines::fls_364_v1::{self, custom_slot::CustomRotorSlot};
+use my_machines::materials::{copper, copper_const, m270_50a, nmf_12j};
 use stem_machine::prelude::*;
 
 #[test]
 fn evaluate_materials() {
-    let steel = electrical_steel();
+    let steel = m270_50a();
     assert_eq!(
         steel
             .mass_density()
@@ -27,7 +26,7 @@ fn evaluate_materials() {
             .electrical_resistivity()
             .eval(&[reference_temperature.into()])
     );
-    let ferrite = ferrite();
+    let ferrite = nmf_12j();
     assert_abs_diff_eq!(
         ferrite
             .remanence()
@@ -40,7 +39,7 @@ fn evaluate_materials() {
 
 #[test]
 fn lamination_properties_match_the_sheet_data() {
-    let steel = electrical_steel();
+    let steel = m270_50a();
     // At a tabulated H above the permeability maximum, the stack averages
     // the flux densities in the steel and the nonmagnetic insulation.
     let h = MagneticFieldStrength::new::<ampere_per_meter>(582.98);
@@ -91,8 +90,8 @@ fn custom_rotor_slot_matches_the_drawing_and_the_predefined_slot() {
         epsilon = 1e-12
     );
 
-    let reference = fls_364_v1::rotor_core(electrical_steel(), ferrite(), Arc::new(predefined));
-    let alternate = fls_364_v1::rotor_core(electrical_steel(), ferrite(), Arc::new(custom));
+    let reference = fls_364_v1::rotor_core(m270_50a(), nmf_12j(), Arc::new(predefined));
+    let alternate = fls_364_v1::rotor_core(m270_50a(), nmf_12j(), Arc::new(custom));
     assert_abs_diff_eq!(
         alternate.cross_section_area().get::<square_meter>(),
         reference.cross_section_area().get::<square_meter>(),
@@ -107,7 +106,7 @@ fn custom_rotor_slot_matches_the_drawing_and_the_predefined_slot() {
 
 #[test]
 fn rejects_a_winding_with_the_wrong_slot_count() {
-    let core = fls_364_v1::stator_core(electrical_steel()); // 36 slots
+    let core = fls_364_v1::stator_core(m270_50a()); // 36 slots
     let cage = fls_364_v1::rotor_winding(copper()); // 28 slots
     let result = RotAssembly::new(core, Some(Arc::new(cage)), None, None);
     assert!(result.is_err());
@@ -184,7 +183,7 @@ fn inspect_a_machine_whose_type_is_known_at_runtime() {
 fn draw_fls_364_v1_figures() {
     let dir = tempfile::tempdir().unwrap();
     let motor = fls_364_v1::build().expect("valid machine");
-    book_examples::visualization::plot_fls_364_v1(&motor, dir.path()).unwrap();
+    my_machines::visualization::plot_fls_364_v1(&motor, dir.path()).unwrap();
 
     for name in [
         "fls_364_v1",

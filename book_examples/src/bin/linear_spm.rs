@@ -1,13 +1,12 @@
-use book_examples::{machines::linear_spm, persistence};
+use my_machines::machines::linear_spm;
 use stem_machine::prelude::*;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut database = persistence::database()?;
-    let motor = linear_spm::build(&mut database)?;
+    let motor = linear_spm::build()?;
     println!(
         "{}: {} stator winding zones, {} surface magnets",
         motor.name(),
-        motor.stator().slots(),
+        motor.stator().winding_zones().count(),
         motor.rotor().num_surface_magnets()
     );
     println!(

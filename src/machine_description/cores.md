@@ -84,7 +84,7 @@ The `iron_fill_factor` is set to the same value of 0.95 as in the
 the material, it influenced the magnetisation characteristic of the laminated
 stack. Here, it determines how much of the geometric core volume is actually
 occupied by steel. For the `material` itself, we use the return value of
-[`electrical_steel()`](materials.md#material).
+[`m270_50a()`](materials.md#material).
 
 The number of `pole_pairs` defines the magnetic periodicity of the core.
 In our four-pole machine, one pole pitch spans nine stator slots.

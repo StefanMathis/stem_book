@@ -1,7 +1,8 @@
 //! Optional replacements for the tutorial's `main`. The book build runs
 //! each replacement with the cumulative construction code for its page.
 
-use book_examples::machines::fls_364_v1::{custom_slot::CustomRotorSlot, *};
+use my_machines::machines::fls_364_v1::{custom_slot::CustomRotorSlot, *};
+use my_machines::materials::*;
 use stem_machine::prelude::*;
 
 mod material {
@@ -37,7 +38,7 @@ mod magnet {
     // ANCHOR: compare_remanence
     fn main() {
         let linear = ferrite_remanence();
-        let magnet = ferrite();
+        let magnet = nmf_12j();
         for temp in [20.0, 120.0, 650.0] {
             let temperature = ThermodynamicTemperature::new::<degree_celsius>(temp);
             let inputs = [temperature.into()];
@@ -54,7 +55,7 @@ mod steel {
 
     // ANCHOR: iron_losses
     fn main() {
-        let steel = electrical_steel();
+        let steel = m270_50a();
         let peak = MagneticFluxDensity::new::<tesla>(1.5);
         for f in [50.0, 100.0] {
             let frequency = Frequency::new::<hertz>(f);
@@ -113,8 +114,8 @@ mod custom_core {
 
     // ANCHOR: custom_core
     fn main() {
-        let predefined = rotor_core(electrical_steel(), ferrite(), Arc::new(rotor_slot()));
-        let custom = rotor_core(electrical_steel(), ferrite(), Arc::new(CustomRotorSlot));
+        let predefined = rotor_core(m270_50a(), nmf_12j(), Arc::new(rotor_slot()));
+        let custom = rotor_core(m270_50a(), nmf_12j(), Arc::new(CustomRotorSlot));
 
         for core in [predefined, custom] {
             let mass = core.mass().eval(&[]).get::<kilogram>();
@@ -129,7 +130,7 @@ mod winding_zones {
 
     // ANCHOR: winding_zones
     fn main() {
-        let core = stator_core(electrical_steel());
+        let core = stator_core(m270_50a());
         for layout in [CoilLayout::Single, CoilLayout::DoubleVertical] {
             for layer in 0..layout.layers().get() {
                 let contour = core
@@ -149,7 +150,7 @@ mod interior_magnets {
 
     // ANCHOR: interior_magnets
     fn main() {
-        let core = rotor_core(electrical_steel(), ferrite(), Arc::new(rotor_slot()));
+        let core = rotor_core(m270_50a(), nmf_12j(), Arc::new(rotor_slot()));
         let mass = core.interior_magnets_mass().eval(&[]).get::<kilogram>();
         println!("Total magnet mass: {mass:.4} kg");
 
@@ -292,7 +293,7 @@ mod phase_resistance {
 
     // ANCHOR: phase_resistance
     fn main() {
-        let core = stator_core(electrical_steel());
+        let core = stator_core(m270_50a());
         let mut winding = stator_winding(copper());
         let phase = NonZeroU16::new(1).unwrap();
         let stranded = winding.resistance(core.as_core_ref(), phase);
@@ -317,7 +318,7 @@ mod current_displacement {
 
     // ANCHOR: current_displacement
     fn main() {
-        let core = rotor_core(electrical_steel(), ferrite(), Arc::new(rotor_slot()));
+        let core = rotor_core(m270_50a(), nmf_12j(), Arc::new(rotor_slot()));
         let core_ref = core.as_core_ref();
         let cage = rotor_winding(copper());
         let phase = NonZeroU16::new(1).unwrap();
@@ -345,7 +346,7 @@ mod assembly_resistance {
 
     // ANCHOR: assembly_resistance
     fn main() -> Result<(), stem_machine::error::Error> {
-        let stator = stator(electrical_steel(), copper())?;
+        let stator = stator(m270_50a(), copper())?;
         let phase = NonZeroU16::new(1).unwrap();
         let resistance = stator.resistance(phase);
         for temp in [20.0, 120.0] {
@@ -364,10 +365,10 @@ mod air_gaps {
 
     // ANCHOR: air_gaps
     fn main() -> Result<(), stem_machine::error::Error> {
-        let steel = electrical_steel();
+        let steel = m270_50a();
         let copper = copper();
         let mut stator = stator(Arc::clone(&steel), Arc::clone(&copper))?;
-        let mut rotor = rotor(steel, copper, ferrite())?;
+        let mut rotor = rotor(steel, copper, nmf_12j())?;
 
         let geometric_air_gap = stator.air_gap_radius() - rotor.air_gap_radius();
         let core_gap = stator.core().air_gap_radius() - rotor.core().air_gap_radius();
@@ -409,10 +410,10 @@ mod assembly_roles {
 
     // ANCHOR: assembly_roles
     fn main() -> Result<(), stem_machine::error::Error> {
-        let steel = electrical_steel();
+        let steel = m270_50a();
         let copper = copper();
         let outer = stator(steel.clone(), copper.clone())?;
-        let inner = rotor(steel, copper, ferrite())?;
+        let inner = rotor(steel, copper, nmf_12j())?;
 
         if let Err(error) = RotMachine::new("Two stators".into(), outer.clone(), outer.clone()) {
             println!("{error}");
@@ -441,10 +442,10 @@ mod automatic_air_gaps {
             println!("{name:<18} core {core:5.3} mm, effective {effective:5.3} mm");
         }
 
-        let steel = electrical_steel();
+        let steel = m270_50a();
         let copper = copper();
         let stator = stator(steel.clone(), copper.clone())?;
-        let rotor = rotor(steel, copper, ferrite())?;
+        let rotor = rotor(steel, copper, nmf_12j())?;
         print_gaps("Standalone stator:", &stator);
         print_gaps("Standalone rotor:", &rotor);
 

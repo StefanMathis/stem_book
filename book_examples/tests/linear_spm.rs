@@ -1,23 +1,24 @@
 use approxim::assert_abs_diff_eq;
-use book_examples::{machines::linear_spm, persistence};
+use my_machines::{machines::linear_spm, persistence};
 use stem_machine::prelude::*;
 
 #[test]
 fn compare_linear_spm_descriptions() -> Result<(), Box<dyn std::error::Error>> {
     let mut database = persistence::database()?;
-    let built = linear_spm::build(&mut database)?;
+    let built = linear_spm::build()?;
     let loaded: LinMachine = database.read("Linear SPM")?;
 
     for motor in [&built, &loaded] {
         assert_eq!(motor.stator().slots(), 12);
+        assert_eq!(motor.stator().winding_zones().count(), 24);
         assert_eq!(motor.rotor().num_surface_magnets(), 20);
         assert!(motor.rotor().winding().is_none());
-        // Between the cores: an 11 mm air-gap winding, two 2 mm sleeves,
+        // Between the cores: a 5 mm air-gap winding, two 2 mm sleeves,
         // the 2 mm clearance and a 5 mm magnet layer.
         let clearance = motor.geometric_air_gap().get::<millimeter>();
         let core_gap = motor.core_air_gap().get::<millimeter>();
         assert_abs_diff_eq!(clearance, 2.0, epsilon = 1e-12);
-        assert_abs_diff_eq!(core_gap, 22.0, epsilon = 1e-12);
+        assert_abs_diff_eq!(core_gap, 16.0, epsilon = 1e-12);
         // Neither smooth core needs a slotting correction.
         assert_eq!(motor.effective_air_gap(), motor.core_air_gap());
         // Twenty 20 × 8 × 5 mm³ blocks of SmCo at 8300 kg/m³.

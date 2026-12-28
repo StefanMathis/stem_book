@@ -5,7 +5,7 @@ LinMachine:
   stator:
     core:
       width: 200 mm
-      height: 20 mm
+      height: 10 mm
       axial_length: 20 mm
       axial_coil_overhang: 6 mm
       skew_angle: 0.0
@@ -15,7 +15,7 @@ LinMachine:
       pole_pairs: 5
       air_gap:
         PlainAirGap:
-          air_gap_winding_height: 11 mm
+          air_gap_winding_height: 5 mm
           winding_coverage: 0.6
           num_segments: 0
           starts_in_slot_middle: true

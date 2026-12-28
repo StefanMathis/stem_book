@@ -9,7 +9,7 @@ use plotters::{
 };
 use stem_machine::prelude::*;
 
-use crate::machines::fls_364_v1::{B_TESLA, H_A_PER_M, IRON_FILL_FACTOR};
+use crate::materials::{B_TESLA, H_A_PER_M, IRON_FILL_FACTOR};
 
 pub(super) fn steel(steel: &Material, dir: &Path) -> Result<(), Box<dyn Error>> {
     let path = dir.join("steel_magnetization.svg");

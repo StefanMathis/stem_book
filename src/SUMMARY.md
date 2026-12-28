@@ -13,6 +13,7 @@
   - [Windings](./machine_description/windings.md)
   - [Stator and rotor assemblies](./machine_description/assemblies.md)
   - [Machine](./machine_description/machine.md)
+- [Refactoring our Cargo project](./refactoring_our_cargo_project.md)
 - [More machine descriptions](./more_machine_descriptions.md)
 - [Serialisation and deserialisation](./serialization_and_deserialization.md)
 

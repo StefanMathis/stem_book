@@ -19,7 +19,7 @@ from textwrap import dedent
 
 INCLUDE = re.compile(r"{{#include\s+([^:\s}]+)(?::([\w-]+))?\s*}}")
 FENCE = re.compile(
-    r"^(?:<!-- tutorial: (?P<step>\w+)(?P<figures>(?: [\w-]+\.svg)*) -->\n)?"
+    r"^(?:<!-- tutorial: (?P<step>\w+)(?P<args>(?: [\w.-]+)*) -->\n)?"
     r"```(?P<language>\w+)\n(?P<code>.*?)^```$",
     re.MULTILINE | re.DOTALL,
 )
@@ -58,13 +58,29 @@ def check_includes(items, source):
             read_include(source / path, filename, anchor)
 
 
+def cargo(project, env, location, *args):
+    result = subprocess.run(
+        ["cargo", *args, "--offline", "--quiet"],
+        cwd=project,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode:
+        raise SystemExit(f"{location}: cargo {' '.join(args)} failed\n{result.stderr}")
+    return result.stdout
+
+
 def check_tutorial(items, source, examples):
     """Compile the documented program after each append, and run each main."""
     starter_main = 'fn main() { println!("Hello, world!"); }\n'
     parts = []
+    materials = []
+    machine = []
     extension = []
     base_manifest = None
     plot_manifest = None
+    plot_main = None
     figures = {}
     finished = False
     with TemporaryDirectory() as temporary:
@@ -106,13 +122,17 @@ def check_tutorial(items, source, examples):
                     raise SystemExit(f"{location}: only experiments may follow the finished main")
 
                 if step == "plot_experiment":
-                    if plot_manifest is None or not fence.group("figures"):
+                    if plot_manifest is None or not fence.group("args"):
                         raise SystemExit(f"{location}: declare plotting dependencies and SVG outputs")
                     manifest.write_text(plot_manifest, encoding="utf-8")
                 code = INCLUDE.sub(lambda match: read_include(source / path, *match.groups()), code)
                 if step in ("append", "extension"):
                     target = parts if step == "append" else extension
                     target.append(code)
+                    if step == "append":
+                        # Keep the reader's actual snippets for the subsequent refactoring.
+                        destination = materials if path.name == "materials.md" else machine
+                        destination.append(code)
                     main, command = starter_main, "check"
                 else:
                     main, command = code, "run"
@@ -120,27 +140,124 @@ def check_tutorial(items, source, examples):
                 # The ordinary tutorial must still work if the reader skips the extension.
                 extra = extension if step in ("extension", "extension_experiment") else []
                 main_file.write_text("\n".join([*parts, *extra, main]), encoding="utf-8")
-                result = subprocess.run(
-                    ["cargo", command, "--offline", "--quiet"],
-                    cwd=project,
-                    env=env,
-                    capture_output=True,
-                    text=True,
-                )
-                if result.returncode:
-                    raise SystemExit(f"{location}: copied tutorial code failed\n{result.stderr}")
-                output = result.stdout if command == "run" else None
+                result = cargo(project, env, location, command)
+                output = result if command == "run" else None
                 if step == "plot_experiment":
+                    plot_main = code
                     # The next ordinary experiment must still work without Cairo.
                     manifest.write_text(base_manifest, encoding="utf-8")
-                    for name in fence.group("figures").split():
+                    for name in fence.group("args").split():
                         image = project / name
                         if not image.is_file():
                             raise SystemExit(f"{location}: plotting experiment did not write {name}")
                         figures[name] = image.read_bytes()
-    if base_manifest is None or not parts or not finished:
-        raise SystemExit("Tutorial must provide a project manifest, construction code and final main")
+        if base_manifest is None or not parts or not finished:
+            raise SystemExit("Tutorial must provide a project manifest, construction code and final main")
+
+        main_file.unlink()
+        check_library(items, source, project, env, materials, machine, plot_manifest, plot_main, figures)
     return figures
+
+
+def check_library(items, source, project, env, materials, machine, plot_manifest, plot_main, figures):
+    """Move the construction steps into modules and run the documented binaries."""
+    src = project / "src"
+    (src / "machines").mkdir()
+    (src / "bin").mkdir()
+    manifest = project / "Cargo.toml"
+    base_manifest = manifest.read_text(encoding="utf-8")
+    pages = dict(chapters(items))
+    library = Path("refactoring_our_cargo_project.md")
+    more = Path("more_machine_descriptions.md")
+    lib_file = src / "lib.rs"
+    material_file = src / "materials.rs"
+
+    def check_page(path, omit=None):
+        output = None
+        binaries = set()
+        content = pages[path]
+        skip = False
+        for fence in FENCE.finditer(content):
+            step, language, code = fence.group("step", "language", "code")
+            if language != "rust" and step is None:
+                continue
+            name = (fence.group("args") or "").strip()
+            if step == "add_materials":
+                skip = name == omit
+            if skip:
+                continue
+            line = content.count("\n", 0, fence.start()) + 1
+            location = f"{path}:{line}"
+            if step == "output" and language == "text":
+                if output != code:
+                    raise SystemExit(f"{location}: expected {code!r}, got {output!r}")
+                output = None
+                continue
+            if output is not None:
+                raise SystemExit(f"{location}: missing expected output for preceding binary")
+            if language != "rust":
+                raise SystemExit(f"{location}: expected Rust code")
+            code = INCLUDE.sub(lambda m: read_include(source / path, *m.groups()), code)
+            if step == "materials":
+                material_file.write_text("\n".join([code, *materials]), encoding="utf-8")
+            elif step == "machine":
+                (src / "machines/fls_364_v1.rs").write_text("\n".join([code, *machine]), encoding="utf-8")
+            elif step == "library":
+                lib_file.write_text(code, encoding="utf-8")
+                cargo(project, env, location, "check", "--lib")
+            elif step == "plot_imports":
+                if not plot_main or not plot_manifest:
+                    raise SystemExit(f"{location}: missing plotting experiment")
+                plot_file = src / "bin/plot.rs"
+                plot_file.write_text(code + "\n" + plot_main, encoding="utf-8")
+                manifest.write_text(plot_manifest, encoding="utf-8")
+                for filename in figures:
+                    (project / filename).unlink()
+                cargo(project, env, location, "run", "--bin", "plot")
+                for filename, original in figures.items():
+                    if (project / filename).read_bytes() != original:
+                        raise SystemExit(f"{location}: refactoring changed {filename}")
+                plot_file.unlink()
+                manifest.write_text(base_manifest, encoding="utf-8")
+            elif step == "add_materials":
+                with material_file.open("a", encoding="utf-8") as file:
+                    file.write("\n" + code)
+            elif step == "register":
+                lib = lib_file.read_text(encoding="utf-8")
+                first = "pub mod fls_364_v1;"
+                lib_file.write_text(lib.replace(first, first + "\n    " + code), encoding="utf-8")
+            elif step == "module":
+                with (src / "machines" / f"{name}.rs").open("a", encoding="utf-8") as file:
+                    file.write(code + "\n")
+            elif step == "bin":
+                (src / "bin" / f"{name}.rs").write_text(code, encoding="utf-8")
+                output = cargo(project, env, location, "run", "--bin", name)
+                binaries.add(name)
+            else:
+                raise SystemExit(f"{location}: unexpected tutorial step {step!r}")
+        if output is not None:
+            raise SystemExit(f"{path}: missing output after last binary")
+        return binaries
+
+    if check_page(library) != {"fls_364_v1"}:
+        raise SystemExit(f"{library}: missing FLS-364 V1 executable")
+    # Both optional machines must also work in isolation.
+    base_lib = lib_file.read_bytes()
+    base_materials = material_file.read_bytes()
+    for omitted in ("linear_spm", "hefie2", None):
+        binaries = check_page(more, omitted)
+        expected = {"hefie2", "linear_spm"} - {omitted}
+        if "hefie2" in expected:
+            expected.add("compare_rotors")
+        if binaries != expected:
+            raise SystemExit(f"{more}: expected binaries {expected}, got {binaries}")
+        cargo(project, env, more, "check", "--bins")
+        if omitted:
+            for name in binaries:
+                (src / "bin" / f"{name}.rs").unlink()
+                (src / "machines" / f"{name}.rs").unlink(missing_ok=True)
+            lib_file.write_bytes(base_lib)
+            material_file.write_bytes(base_materials)
 
 
 def generate_figures(examples, destination, tutorial_figures):
