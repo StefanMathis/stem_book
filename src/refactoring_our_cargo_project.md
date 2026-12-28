@@ -118,7 +118,7 @@ With our library in place, we're ready for [Part II](physical_models.md).
 The remainder of Part I is optional. Feel free to read it now or come
 back to it later:
 
-- [More machine descriptions](more_machine_descriptions.md) explores
+- [More examples](more_examples.md) explores
   two further examples: a rotary asynchronous motor and a linear synchronous motor.
 - [Serialisation and deserialisation](serialization_and_deserialization.md)
   shows how to save and load materials and machines.

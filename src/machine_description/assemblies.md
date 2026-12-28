@@ -156,9 +156,9 @@ of letting stem determine the air-gap widths automatically, let's calculate
 them ourselves.
 
 Since our stator surrounds the rotor, we subtract the rotor radius from the
-stator radius. Use the assembly radii for the clearance and the core radii for
-the core gap. Set the core gap on both assemblies *before* asking for their
-[Carter factors][carter]: each factor depends on the width of that gap.
+stator radius. Use the assembly radii for the geometric air gap and the core
+radii for the core air gap. Set the core air gap on both assemblies *before*
+asking for their [Carter factors][carter]: each factor depends on its width.
 
 <!-- tutorial: experiment -->
 ```rust
@@ -174,9 +174,9 @@ Effective air gap: 0.683 mm
 Rotor slot leakage at 20 °C and 300 Hz: 184.84 nH
 ```
 
-The stator slots alone increase the effective gap by about 9%, while the
+The stator slots alone increase the effective air gap by about 9%, while the
 rotor slots increase it by a further 4% relative to that value. Neither
-correction changes the clearance available to the rotor.
+correction changes the geometric air gap.
 
 | Width | FLS-364 V1 | Where to query it |
 | --- | ---: | --- |
@@ -185,7 +185,7 @@ correction changes the clearance available to the rotor.
 | Effective | ≈ 0.683 mm | `stator.effective_air_gap()` or `rotor.effective_air_gap()` |
 
 Did you notice the small difference from the 184.88 nH we obtained on the
-Windings page? We rounded the effective gap to 0.683 mm there. Here the
+Windings page? We rounded the effective air gap to 0.683 mm there. Here the
 rotor uses the full calculated value. Try passing `Length::new::<millimeter>(0.683)`
 to `rotor.set_effective_air_gap()` to reproduce the earlier result.
 

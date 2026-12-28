@@ -216,7 +216,7 @@ pub fn m800_50a() -> Arc<Material> {
 }
 // ANCHOR_END: hefie2_materials
 
-// ANCHOR: linear_materials
+// ANCHOR: gfrp
 // Illustrative sleeve properties.
 pub fn gfrp() -> Arc<Material> {
     let mut sleeve = Material::default();
@@ -225,6 +225,7 @@ pub fn gfrp() -> Arc<Material> {
     sleeve.set_mass_density(MassDensity::new::<kilogram_per_cubic_meter>(1900.0).into());
     Arc::new(sleeve)
 }
+// ANCHOR_END: gfrp
 
 // Material data adapted from stem_test_database (MIT).
 pub fn smco() -> Arc<Material> {
@@ -292,4 +293,3 @@ pub fn m330_35a() -> Arc<Material> {
     steel.set_thermal_conductivity(ThermalConductivity::new::<watt_per_meter_kelvin>(30.0).into());
     Arc::new(steel)
 }
-// ANCHOR_END: linear_materials

@@ -140,9 +140,9 @@ pub(super) fn current_displacement(motor: &RotMachine, dir: &Path) -> Result<(),
     let core = rotor.core().as_core_ref();
     let phase = NonZeroU16::MIN;
     let resistance = cage.resistance(core, phase);
-    // Use the same rounded effective gap as the tutorial.
-    let gap = Length::new::<millimeter>(0.683);
-    let inductance = cage.slot_leakage_inductance(core, phase, gap);
+    // Use the same rounded effective air gap as the tutorial.
+    let effective_air_gap = Length::new::<millimeter>(0.683);
+    let inductance = cage.slot_leakage_inductance(core, phase, effective_air_gap);
     frequency_plot(
         &dir.join("rotor_resistance.svg"),
         "Cage phase resistance (µΩ)",

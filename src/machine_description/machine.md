@@ -105,10 +105,10 @@ inductance of 184.84 nH at 20 °C and 300 Hz?
 
 <!-- tutorial: output -->
 ```text
-Standalone stator: core   inf mm, effective   inf mm
-Standalone rotor:  core   inf mm, effective   inf mm
-Assembled stator:  core 0.600 mm, effective 0.683 mm
-Assembled rotor:   core 0.600 mm, effective 0.683 mm
+Standalone stator: core air gap   inf mm, effective air gap   inf mm
+Standalone rotor:  core air gap   inf mm, effective air gap   inf mm
+Assembled stator:  core air gap 0.600 mm, effective air gap 0.683 mm
+Assembled rotor:   core air gap 0.600 mm, effective air gap 0.683 mm
 Geometric air gap: 0.600 mm
 Rotor slot leakage: 184.84 nH
 ```

@@ -182,7 +182,7 @@ mod wires {
     fn main() {
         let wire = stator_wire(copper());
         let zone = stator_slot().winding_area();
-        let turns = 30.try_into().unwrap();
+        let turns = NonZeroUsize::new(30).expect("not zero");
         let length = Length::new::<meter>(1.0);
 
         let bare = wire.effective_conductor_area(zone, turns); // A_Cu
@@ -215,7 +215,7 @@ mod compare_wires {
     // ANCHOR: compare_wires
     fn main() {
         let zone = stator_slot().winding_area();
-        let turns = 30.try_into().unwrap();
+        let turns = NonZeroUsize::new(30).expect("not zero");
         let length = Length::new::<meter>(1.0);
         let stranded = stator_wire(copper()).resistance(length, zone, turns);
         let sff = stator_wire_sff(copper()).resistance(length, zone, turns);
@@ -260,7 +260,7 @@ mod compare_layouts {
 
     // ANCHOR: compare_layouts
     fn main() {
-        let phase = NonZeroU16::new(1).unwrap();
+        let phase = NonZeroU16::new(1).expect("not zero");
         for (index, slots) in [36, 30].into_iter().enumerate() {
             if index > 0 {
                 println!();
@@ -295,7 +295,7 @@ mod phase_resistance {
     fn main() {
         let core = stator_core(m270_50a());
         let mut winding = stator_winding(copper());
-        let phase = NonZeroU16::new(1).unwrap();
+        let phase = NonZeroU16::new(1).expect("not zero");
         let stranded = winding.resistance(core.as_core_ref(), phase);
 
         winding.set_wire(Arc::new(stator_wire_sff(copper())));
@@ -321,11 +321,11 @@ mod current_displacement {
         let core = rotor_core(m270_50a(), nmf_12j(), Arc::new(rotor_slot()));
         let core_ref = core.as_core_ref();
         let cage = rotor_winding(copper());
-        let phase = NonZeroU16::new(1).unwrap();
-        let gap = Length::new::<millimeter>(0.683);
+        let phase = NonZeroU16::new(1).expect("not zero");
+        let effective_air_gap = Length::new::<millimeter>(0.683);
         let resistance: VarQuantity<ElectricalResistance> = cage.resistance(core_ref, phase);
         let inductance: VarQuantity<Inductance> =
-            cage.slot_leakage_inductance(core_ref, phase, gap);
+            cage.slot_leakage_inductance(core_ref, phase, effective_air_gap);
 
         for temp in [20.0, 120.0] {
             let temperature = ThermodynamicTemperature::new::<degree_celsius>(temp);
@@ -347,7 +347,7 @@ mod assembly_resistance {
     // ANCHOR: assembly_resistance
     fn main() -> Result<(), stem_machine::error::Error> {
         let stator = stator(m270_50a(), copper())?;
-        let phase = NonZeroU16::new(1).unwrap();
+        let phase = NonZeroU16::new(1).expect("not zero");
         let resistance = stator.resistance(phase);
         for temp in [20.0, 120.0] {
             let temperature = ThermodynamicTemperature::new::<degree_celsius>(temp);
@@ -371,28 +371,32 @@ mod air_gaps {
         let mut rotor = rotor(steel, copper, nmf_12j())?;
 
         let geometric_air_gap = stator.air_gap_radius() - rotor.air_gap_radius();
-        let core_gap = stator.core().air_gap_radius() - rotor.core().air_gap_radius();
-        stator.set_core_air_gap(core_gap)?;
-        rotor.set_core_air_gap(core_gap)?;
+        let core_air_gap = stator.core().air_gap_radius() - rotor.core().air_gap_radius();
+        stator.set_core_air_gap(core_air_gap)?;
+        rotor.set_core_air_gap(core_air_gap)?;
 
         // Values are >= 1 by definition
         let k_s = stator.carter_factor();
         let k_r = rotor.carter_factor();
-        let effective = core_gap * k_s * k_r;
+        let effective_air_gap = core_air_gap * k_s * k_r;
 
-        // effective must be positive
-        stator.set_effective_air_gap(effective)?;
-        rotor.set_effective_air_gap(effective)?;
+        // The effective air gap must be positive.
+        stator.set_effective_air_gap(effective_air_gap)?;
+        rotor.set_effective_air_gap(effective_air_gap)?;
 
         println!(
             "Geometric air gap: {:.3} mm",
             geometric_air_gap.get::<millimeter>()
         );
-        println!("Core air gap: {:.3} mm", core_gap.get::<millimeter>());
+        println!("Core air gap: {:.3} mm", core_air_gap.get::<millimeter>());
         println!("Carter factors: stator {k_s:.4}, rotor {k_r:.4}");
-        println!("Effective air gap: {:.3} mm", effective.get::<millimeter>());
+        println!(
+            "Effective air gap: {:.3} mm",
+            effective_air_gap.get::<millimeter>()
+        );
 
-        let leakage = rotor.slot_leakage_inductance(NonZeroU16::MIN);
+        let phase = NonZeroU16::new(1).expect("not zero");
+        let leakage = rotor.slot_leakage_inductance(phase);
         let temperature = ThermodynamicTemperature::new::<degree_celsius>(20.0);
         let frequency = Frequency::new::<hertz>(300.0);
         let l = leakage.eval(&[temperature.into(), frequency.into()]);
@@ -437,9 +441,12 @@ mod automatic_air_gaps {
     // ANCHOR: automatic_air_gaps
     fn main() -> Result<(), stem_machine::error::Error> {
         fn print_gaps(name: &str, assembly: &RotAssembly) {
-            let core = assembly.core_air_gap().get::<millimeter>();
-            let effective = assembly.effective_air_gap().get::<millimeter>();
-            println!("{name:<18} core {core:5.3} mm, effective {effective:5.3} mm");
+            let core_air_gap = assembly.core_air_gap().get::<millimeter>();
+            let effective_air_gap = assembly.effective_air_gap().get::<millimeter>();
+            println!(
+                "{name:<18} core air gap {core_air_gap:5.3} mm, \
+                 effective air gap {effective_air_gap:5.3} mm"
+            );
         }
 
         let steel = m270_50a();
@@ -452,10 +459,10 @@ mod automatic_air_gaps {
         let motor = RotMachine::new("FLS-364 V1".into(), stator, rotor)?;
         print_gaps("Assembled stator:", motor.stator());
         print_gaps("Assembled rotor:", motor.rotor());
-        let clearance = motor.geometric_air_gap().get::<millimeter>();
-        println!("Geometric air gap: {clearance:.3} mm");
+        let geometric_air_gap = motor.geometric_air_gap().get::<millimeter>();
+        println!("Geometric air gap: {geometric_air_gap:.3} mm");
 
-        let phase = NonZeroU16::MIN;
+        let phase = NonZeroU16::new(1).expect("not zero");
         let leakage = motor.rotor().slot_leakage_inductance(phase);
         let temperature = ThermodynamicTemperature::new::<degree_celsius>(20.0);
         let frequency = Frequency::new::<hertz>(300.0);

@@ -11,7 +11,12 @@ use crate::persistence;
 
 /// Draw both assemblies in the machine's common coordinate system.
 pub fn plot_machine(motor: &impl MachineExt, path: &Path) -> Result<(), cairo_viewport::Error> {
-    let viewport = padded_viewport(motor.bounding_box(), 800);
+    let bounds = motor.bounding_box();
+    let viewport = match motor.as_machine_ref() {
+        // Base the margin on the stack height rather than the length of the track.
+        MachineRef::Lin(_) => viewport_with_margin(bounds, 800, 0.05 * bounds.height()),
+        MachineRef::Rot(_) => padded_viewport(bounds, 800),
+    };
     write_figure(&viewport, path, |cr| draw_machine(motor, cr))
 }
 
@@ -293,104 +298,6 @@ fn plot_flux_barrier(core: &RotCore, dir: &Path) -> Result<(), Box<dyn std::erro
     Ok(())
 }
 
-/// Dimension a detail of the slotless linear SPM motor.
-pub fn plot_linear_air_gaps(
-    motor: &LinMachine,
-    dir: &Path,
-) -> Result<(), Box<dyn std::error::Error>> {
-    let stator = motor.stator();
-    let rotor = motor.rotor();
-    let stator_sleeve = stator
-        .sleeve()
-        .ok_or("missing stator sleeve")?
-        .thickness()
-        .get::<millimeter>();
-    let rotor_sleeve = rotor
-        .sleeve()
-        .ok_or("missing rotor sleeve")?
-        .thickness()
-        .get::<millimeter>();
-    let clearance = motor.geometric_air_gap().get::<millimeter>();
-    let gap = motor.core_air_gap().get::<millimeter>();
-    // Each assembly spans its core, the surface layer and its sleeve.
-    let winding = stator.bounding_box().height() * 1000.0
-        - stator.core().height().get::<millimeter>()
-        - stator_sleeve;
-    let magnets = rotor.bounding_box().height() * 1000.0
-        - rotor.core().height().get::<millimeter>()
-        - rotor_sleeve;
-    let viewport = Viewport::new([0.0, 0.0], 1.0, 850, 288);
-    write_figure(&viewport, &dir.join("linear_spm_air_gaps.svg"), |cr| {
-        // The stator surface is at y = 0, the rotor surface at y = -gap.
-        let scale = 11.0;
-        let bottom = 144.0 + gap * scale / 2.0;
-        let top = bottom - gap * scale;
-        // Show three complete pairs of coil sides and two magnet poles.
-        let left = 150.0;
-        let width = 44.0 * scale;
-        let centre = left + width / 2.0;
-        let right = left + width;
-        cr.save()?;
-        cr.rectangle(left, 4.0, width, 280.0);
-        cr.clip();
-        cr.translate(centre, bottom);
-        cr.scale(scale * 1000.0, scale * 1000.0);
-        cr.translate(-stator.core().width().get::<meter>() / 2.0, 0.0);
-        draw_machine(motor, cr)?;
-        cr.restore()?;
-
-        cr.set_source_rgb(0.0, 0.0, 0.0);
-        cr.set_font_size(19.0);
-        label(cr, centre, top - 25.0, "Rotor core")?;
-        label(cr, centre, bottom + 25.0, "Stator core")?;
-        cr.set_line_width(1.0);
-        for y in [top, bottom] {
-            cr.move_to(113.0, y);
-            cr.line_to(left, y);
-            cr.stroke()?;
-        }
-        // Draw the dimension arrows at the same size as the other schematics.
-        let dimension = |x: f64, start: f64, end: f64| {
-            cr.save()?;
-            cr.translate(x, (start + end) / 2.0);
-            cr.scale(30.0, 30.0);
-            cr.set_line_width(0.05);
-            let half = (end - start) / 60.0;
-            arrow(cr, [0.0, 0.0], [0.0, -half])?;
-            arrow(cr, [0.0, 0.0], [0.0, half])?;
-            cr.restore()
-        };
-        dimension(130.0, top, bottom)?;
-        label(cr, 63.0, 130.0, "Core gap")?;
-        label(cr, 63.0, 158.0, &format!("{gap:.0} mm"))?;
-
-        // Chain the individual dimensions along the same interfaces as the core gap.
-        let mut y = top;
-        cr.set_font_size(17.0);
-        cr.move_to(right, top);
-        cr.line_to(right + 35.0, top);
-        cr.stroke()?;
-        for (name, thickness) in [
-            ("Magnets", magnets),
-            ("Rotor sleeve", rotor_sleeve),
-            ("Clearance", clearance),
-            ("Stator sleeve", stator_sleeve),
-            ("Winding", winding),
-        ] {
-            let end = y + thickness * scale;
-            cr.move_to(right, end);
-            cr.line_to(right + 35.0, end);
-            cr.stroke()?;
-            dimension(right + 22.0, y, end)?;
-            cr.move_to(right + 44.0, (y + end) / 2.0 + 6.0);
-            cr.show_text(&format!("{name}: {thickness:.0} mm"))?;
-            y = end;
-        }
-        Ok(())
-    })?;
-    Ok(())
-}
-
 fn draw_current_displacement(dir: &Path) -> Result<(), cairo_viewport::Error> {
     let viewport = Viewport::new([0.0, 0.0], 1.0, 720, 328);
     write_figure(&viewport, &dir.join("current_displacement.svg"), |cr| {
@@ -592,6 +499,10 @@ fn winding_zones() -> (ZoneDrawablesConfig, ZoneDrawablesConfig) {
 
 fn padded_viewport(bounds: BoundingBox, pixels: u32) -> Viewport {
     let margin = 0.05 * bounds.width().max(bounds.height());
+    viewport_with_margin(bounds, pixels, margin)
+}
+
+fn viewport_with_margin(bounds: BoundingBox, pixels: u32, margin: f64) -> Viewport {
     let bounds = BoundingBox::new(
         bounds.xmin() - margin,
         bounds.xmax() + margin,

@@ -12,5 +12,6 @@ command = "python3 scripts/_mdbook_check_examples.py"
 before = ["links"]
 
 [output.html.redirect]
+"/more_machine_descriptions.html" = "more_examples.html"
 "/description_of_electric_motors.html" = "machine_description.html"
-"/machine_description/configurations.html" = "../more_machine_descriptions.html"
+"/machine_description/configurations.html" = "../more_examples.html"

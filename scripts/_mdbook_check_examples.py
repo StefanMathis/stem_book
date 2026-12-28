@@ -58,7 +58,7 @@ def check_includes(items, source):
             read_include(source / path, filename, anchor)
 
 
-def cargo(project, env, location, *args):
+def cargo(project, env, location, *args, expected_error=None):
     result = subprocess.run(
         ["cargo", *args, "--offline", "--quiet"],
         cwd=project,
@@ -66,7 +66,10 @@ def cargo(project, env, location, *args):
         capture_output=True,
         text=True,
     )
-    if result.returncode:
+    if expected_error is not None:
+        if not result.returncode or not re.search(expected_error, result.stderr):
+            raise SystemExit(f"{location}: expected {expected_error!r}\n{result.stdout}{result.stderr}")
+    elif result.returncode:
         raise SystemExit(f"{location}: cargo {' '.join(args)} failed\n{result.stderr}")
     return result.stdout
 
@@ -159,6 +162,57 @@ def check_tutorial(items, source, examples):
     return figures
 
 
+def check_copper_experiment(project, env, location, original):
+    """Switch from A to B in the reader's copy, then restore the original cage materials."""
+    binary = project / "src/bin/compare_rotors.rs"
+    code = binary.read_text(encoding="utf-8")
+    lines = code.splitlines(keepends=True)
+    for i, line in enumerate(lines):
+        if line.strip().startswith("// A:"):
+            for j in range(i + 1, i + 4):
+                lines[j] = lines[j].replace("let ", "// let ", 1)
+        elif line.strip().startswith("// B:"):
+            lines[i + 1] = lines[i + 1].replace("// let ", "let ", 1)
+    binary.write_text("".join(lines), encoding="utf-8")
+    try:
+        copper = cargo(project, env, location, "run", "--bin", "compare_rotors")
+    finally:
+        binary.write_text(code, encoding="utf-8")
+
+    # Only the HEFIE2 correction factors at 50 and 300 Hz should change.
+    expected = original.splitlines()
+    for i, factor in [(-2, "1.34"), (-1, "3.36")]:
+        expected[i] = expected[i].rsplit(" ", 1)[0] + " " + factor
+    if copper.splitlines() != expected:
+        raise SystemExit(f"{location}: unexpected copper comparison:\n{copper}")
+
+
+def check_magnet_experiments(project, env, location):
+    """Vary each magnet count independently, then run the restored example."""
+    module = project / "src/machines/linear_spm.rs"
+    code = module.read_text(encoding="utf-8")
+
+    def change_count(direction, old, new):
+        prefix = f"let num_{direction} = NonZeroUsize::new"
+        original = f"{prefix}({old})"
+        if code.count(original) != 1:
+            raise SystemExit(f"{location}: cannot locate the {direction} magnet count")
+        module.write_text(code.replace(original, f"{prefix}({new})"), encoding="utf-8")
+
+    try:
+        change_count("axial", 1, 2)
+        segmented = cargo(project, env, location, "run", "--bin", "linear_spm")
+        change_count("tangential", 2, 3)
+        cargo(project, env, location, "run", "--bin", "linear_spm",
+              expected_error=r"AssemblyFailure.*SurfaceMagnet.*SurfaceMagnet.*Overlap")
+    finally:
+        module.write_text(code, encoding="utf-8")
+    original = cargo(project, env, location, "run", "--bin", "linear_spm")
+    if segmented != original.replace("20 surface magnets", "40 surface magnets") or segmented == original:
+        raise SystemExit(f"{location}: unexpected axial segmentation result:\n{segmented}")
+    return original
+
+
 def check_library(items, source, project, env, materials, machine, plot_manifest, plot_main, figures):
     """Move the construction steps into modules and run the documented binaries."""
     src = project / "src"
@@ -168,7 +222,7 @@ def check_library(items, source, project, env, materials, machine, plot_manifest
     base_manifest = manifest.read_text(encoding="utf-8")
     pages = dict(chapters(items))
     library = Path("refactoring_our_cargo_project.md")
-    more = Path("more_machine_descriptions.md")
+    more = Path("more_examples.md")
     lib_file = src / "lib.rs"
     material_file = src / "materials.rs"
 
@@ -222,16 +276,26 @@ def check_library(items, source, project, env, materials, machine, plot_manifest
             elif step == "add_materials":
                 with material_file.open("a", encoding="utf-8") as file:
                     file.write("\n" + code)
-            elif step == "register":
-                lib = lib_file.read_text(encoding="utf-8")
-                first = "pub mod fls_364_v1;"
-                lib_file.write_text(lib.replace(first, first + "\n    " + code), encoding="utf-8")
             elif step == "module":
-                with (src / "machines" / f"{name}.rs").open("a", encoding="utf-8") as file:
+                module = src / "machines" / f"{name}.rs"
+                if not module.exists():
+                    declaration = f"pub mod {name};"
+                    if f"`{declaration}`" not in content[:fence.start()]:
+                        raise SystemExit(f"{location}: missing inline `{declaration}`")
+                    lib = lib_file.read_text(encoding="utf-8")
+                    first = "pub mod fls_364_v1;"
+                    lib_file.write_text(lib.replace(first, first + "\n    " + declaration), encoding="utf-8")
+                with module.open("a", encoding="utf-8") as file:
                     file.write(code + "\n")
+                cargo(project, env, location, "check", "--lib")
             elif step == "bin":
                 (src / "bin" / f"{name}.rs").write_text(code, encoding="utf-8")
-                output = cargo(project, env, location, "run", "--bin", name)
+                if name == "linear_spm" and omit is None:
+                    output = check_magnet_experiments(project, env, location)
+                else:
+                    output = cargo(project, env, location, "run", "--bin", name)
+                if name == "compare_rotors" and omit is None:
+                    check_copper_experiment(project, env, location, output)
                 binaries.add(name)
             else:
                 raise SystemExit(f"{location}: unexpected tutorial step {step!r}")

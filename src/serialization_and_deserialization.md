@@ -63,8 +63,8 @@ assembly contains a `core` and may contain a `winding`. A field such as the
 core's `air_gap` includes a variant name, `SlottedAirGap` in this example,
 followed by that variant's parameters. The variant tells the deserialiser
 which concrete geometry to reconstruct. Here `air_gap` describes the shape
-of a core's air-gap surface; the rotary machine's clearance is calculated
-from the assembled geometry.
+of a core's air-gap surface. stem calculates the rotary machine's geometric
+air gap from the assembled geometry.
 
 What about the [custom rotor slot](machine_description/slots.md#defining-your-own-slot)?
 With `stem_machine`'s `serde` feature enabled, the [companion example][custom-slot]
@@ -131,7 +131,7 @@ database manager. The [database][database] uses the same M270-50A magnetisation
 data and Jordan coefficients as the [Rust example](machine_description/materials.md#electrical-steel).
 It also supplies properties such as heat capacity and thermal conductivity.
 
-If you tried the [linear SPM motor](more_machine_descriptions.md#linear-spm-motor),
+If you tried the [linear SPM motor](more_examples.md#linear-spm-motor),
 compare its [database entry][linear-yaml] with the rotary example. It
 starts with `LinMachine` and specifies `geometric_air_gap: 2 mm` explicitly.
 The `surface_magnet_assembly` belongs to `rotor`, alongside `core`.
@@ -149,8 +149,8 @@ the input at three levels:
    material exists under the name given in the machine file.
 3. **Construction.** Deserialisation applies the same checks as construction
    in Rust. For example, setting the rotor's air-gap radius to `55 mm` would
-   match the stator radius and leave zero clearance, so the machine is rejected
-   even though both lengths are valid.
+   match the stator radius and reduce the geometric air gap to zero. The
+   machine is rejected even though both lengths are valid.
 
 ```rust
 {{#include ../book_examples/tests/serialization.rs:wrong_dimensions}}

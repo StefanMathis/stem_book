@@ -114,7 +114,7 @@ If we were to construct a [`LinCore`][lin-core] instead, we would use a
 [`LinCoreBuilder`][lin-core-builder]. In place of the two radii, it requires the
 width and height of the cross section. All other parameters are shared between
 the two builders. See the
-[linear SPM motor](../more_machine_descriptions.md#linear-spm-motor) description
+[linear SPM motor](../more_examples.md#linear-spm-motor) description
 for an example.
 
 ### Winding zones

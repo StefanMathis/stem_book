@@ -1,24 +1,30 @@
 // ANCHOR: hefie2_stator
 //! HEFIE2 112L-4, adapted from the `stem_machine` 0.2.0 test database.
 
-use std::sync::Arc;
+use std::{
+    num::{NonZeroU16, NonZeroUsize},
+    sync::Arc,
+};
 
 use stem_machine::prelude::*;
 
 use crate::materials::{copper, die_cast_aluminium, m800_50a};
 
+const POLE_PAIRS: NonZeroU16 = NonZeroU16::new(2).expect("compile-time error if 0");
+
 fn stator_winding(copper: Arc<Material>) -> Result<DistributedWinding, Box<dyn std::error::Error>> {
     let mm = Length::new::<millimeter>;
     let strand = RoundWire::new(copper, mm(0.63), mm(0.0), mm(0.04725))?;
-    let wire = StrandedWire::new(vec![WireGroup::new(strand, 3.try_into()?)])?;
+    let count = NonZeroUsize::new(3).expect("not zero");
+    let wire = StrandedWire::new(vec![WireGroup::new(strand, count)])?;
     Ok(DistributedWinding::new(DistributedBuilder {
-        slots: 36.try_into()?,
-        pole_pairs: 2.try_into()?,
-        phases: 3.try_into()?,
-        layers: 1.try_into()?,
+        slots: NonZeroU16::new(36).expect("not zero"),
+        pole_pairs: POLE_PAIRS,
+        phases: NonZeroU16::new(3).expect("not zero"),
+        layers: NonZeroU16::new(1).expect("not zero"),
         winding_table_constructor: WindingTableConstructor::Tingley,
-        turns_per_coil: 42.try_into()?,
-        parallel_paths: 1.try_into()?,
+        turns_per_coil: NonZeroUsize::new(42).expect("not zero"),
+        parallel_paths: NonZeroU16::new(1).expect("not zero"),
         connection: Connection::Delta,
         end_winding_leakage_coefficient: 0.25,
         wire: Arc::new(wire),
@@ -45,9 +51,31 @@ fn stator_slot() -> Result<SemiTrapezoidSlot, stem_machine::stem_slot::error::Er
     .try_into()
 }
 
+fn stator(steel: Arc<Material>) -> Result<RotAssembly, Box<dyn std::error::Error>> {
+    let mm = Length::new::<millimeter>;
+    let winding = stator_winding(copper())?;
+    let core = RotCore::new(RotCoreBuilder {
+        air_gap_radius: mm(51.5),
+        yoke_radius: mm(85.0),
+        axial_length: mm(165.0),
+        axial_coil_overhang: mm(6.0),
+        skew_angle: 0.0,
+        iron_fill_factor: 0.95,
+        material: steel,
+        pole_pairs: winding.pole_pairs(),
+        air_gap: Box::new(SlottedAirGap::new(
+            winding.slots(),
+            false,
+            CarterFactorModel::Bin12,
+            Arc::new(stator_slot()?),
+        )),
+        flux_barrier: None,
+    })?;
+    Ok(RotAssembly::new(core, Some(Arc::new(winding)), None, None)?)
+}
 // ANCHOR_END: hefie2_stator
 
-// ANCHOR: hefie2_rotor_slot
+// ANCHOR: hefie2_rotor
 fn rotor_slot() -> Result<SemiTrapezoidSlot, stem_machine::stem_slot::error::Error> {
     let mm = Length::new::<millimeter>;
     let bottom_radius = mm(0.486_391_786_723_084_3);
@@ -64,39 +92,12 @@ fn rotor_slot() -> Result<SemiTrapezoidSlot, stem_machine::stem_slot::error::Err
     }
     .try_into()
 }
-// ANCHOR_END: hefie2_rotor_slot
 
-// ANCHOR: hefie2_build
-pub fn build() -> Result<RotMachine, Box<dyn std::error::Error>> {
+fn rotor(steel: Arc<Material>) -> Result<RotAssembly, Box<dyn std::error::Error>> {
     let mm = Length::new::<millimeter>;
-    let winding = stator_winding(copper())?;
-    let mut core = RotCoreBuilder {
-        air_gap_radius: mm(51.5),
-        yoke_radius: mm(85.0),
-        axial_length: mm(165.0),
-        axial_coil_overhang: mm(6.0),
-        skew_angle: 0.0,
-        iron_fill_factor: 0.95,
-        material: m800_50a(),
-        pole_pairs: winding.pole_pairs(),
-        air_gap: Box::new(SlottedAirGap::new(
-            winding.slots(),
-            false,
-            CarterFactorModel::Bin12,
-            Arc::new(stator_slot()?),
-        )),
-        flux_barrier: None,
-    };
-    let stator = RotAssembly::new(
-        RotCore::new(core.clone())?,
-        Some(Arc::new(winding)),
-        None,
-        None,
-    )?;
-
     let cage = SquirrelCageWinding::new(SquirrelCageBuilder {
-        slots: 28.try_into()?,
-        pole_pairs: core.pole_pairs,
+        slots: NonZeroU16::new(28).expect("not zero"),
+        pole_pairs: POLE_PAIRS,
         end_winding_leakage_coefficient: 0.35,
         wire: Arc::new(CastWire::new(die_cast_aluminium())),
         end_ring_width: mm(11.0),
@@ -104,17 +105,34 @@ pub fn build() -> Result<RotMachine, Box<dyn std::error::Error>> {
         consider_current_displacement: true,
     })?;
 
-    core.air_gap_radius = mm(51.25);
-    core.yoke_radius = mm(19.0);
-    core.axial_coil_overhang = mm(0.0);
-    core.air_gap = Box::new(SlottedAirGap::new(
-        cage.slots(),
-        false,
-        CarterFactorModel::Bin12,
-        Arc::new(rotor_slot()?),
-    ));
-    let rotor = RotAssembly::new(RotCore::new(core)?, Some(Arc::new(cage)), None, None)?;
-    let motor = RotMachine::new("HEFIE2 112L-4".into(), stator, rotor)?;
-    Ok(motor)
+    let core = RotCore::new(RotCoreBuilder {
+        air_gap_radius: mm(51.25),
+        yoke_radius: mm(19.0),
+        axial_length: mm(165.0),
+        axial_coil_overhang: mm(0.0),
+        skew_angle: 0.0,
+        iron_fill_factor: 0.95,
+        material: steel,
+        pole_pairs: cage.pole_pairs(),
+        air_gap: Box::new(SlottedAirGap::new(
+            cage.slots(),
+            false,
+            CarterFactorModel::Bin12,
+            Arc::new(rotor_slot()?),
+        )),
+        flux_barrier: None,
+    })?;
+    let mut rotor = RotAssembly::new(core, Some(Arc::new(cage)), None, None)?;
+    rotor.set_is_stator(false);
+    Ok(rotor)
+}
+// ANCHOR_END: hefie2_rotor
+
+// ANCHOR: hefie2_build
+pub fn build() -> Result<RotMachine, Box<dyn std::error::Error>> {
+    let steel = m800_50a();
+    let stator = stator(steel.clone())?;
+    let rotor = rotor(steel)?;
+    Ok(RotMachine::new("HEFIE2 112L-4".into(), stator, rotor)?)
 }
 // ANCHOR_END: hefie2_build

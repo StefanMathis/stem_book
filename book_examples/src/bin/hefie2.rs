@@ -10,7 +10,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         motor.rotor().slots()
     );
     println!(
-        "Clearance: {:.3} mm",
+        "Geometric air gap: {:.3} mm",
         motor.geometric_air_gap().get::<millimeter>()
     );
     println!(

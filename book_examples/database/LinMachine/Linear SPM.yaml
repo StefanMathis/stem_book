@@ -11,7 +11,7 @@ LinMachine:
       skew_angle: 0.0
       iron_fill_factor: 0.95
       material:
-        name: M330-35A
+        name: M270-50A
       pole_pairs: 5
       air_gap:
         PlainAirGap:
@@ -50,7 +50,7 @@ LinMachine:
       skew_angle: 0.0
       iron_fill_factor: 0.95
       material:
-        name: M330-35A
+        name: M270-50A
       pole_pairs: 5
       air_gap:
         PlainAirGap: {}
@@ -62,7 +62,7 @@ LinMachine:
           thickness: 5 mm
           fillet: 0 mm
           material:
-            name: SmCo MEAS-Servo
+            name: NMF-12J 430mT
       num_axial: 1
       num_tangential: 2
     sleeve:
