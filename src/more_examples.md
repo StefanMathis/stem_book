@@ -1,7 +1,7 @@
 # More examples
 
-On this page, you'll find examples of how to describe different types of
-electrical machines using stem. Each example builds on our
+On this page, you'll find additional examples of how to describe different types
+of electrical machines using stem. Each example builds on our
 [refactored Cargo project](refactoring_our_cargo_project.md) and can be
 followed independently. All examples are optional; the remainder of the
 book assumes no knowledge of them.
@@ -11,7 +11,7 @@ book assumes no knowledge of them.
 
 Each example follows the same pattern. We define any additional materials,
 construct the stator and rotor assemblies and finally combine them into a
-machine. Familiar code is collapsed by default (▶).
+machine. Build steps without new concepts are collapsed by default (▶).
 
 ## Asynchronous motor
 
@@ -22,15 +22,13 @@ FLS-364 V1 was derived. Both machines have 36 stator slots, 28 rotor
 slots and four poles. They also share the same stator and rotor yoke
 radii and axial length.
 
-Compare their cross sections:
-
 | FLS-364 V1 | HEFIE2 112L-4 |
 | --- | --- |
 | ![Shallow rotor slots above four V-shaped flux barriers](img/generated/fls_364_v1.svg) | ![Deep rotor slots tapering towards the shaft, without flux barriers or magnets](img/generated/hefie2.svg) |
 
-Notice how much deeper the rotor slots of the HEFIE2 are. Unlike the
-rotor of the FLS-364 V1, the HEFIE2's rotor has neither permanent magnets
-nor flux barriers.
+The side-by-side comparison shows how much deeper the rotor slots of the HEFIE2
+are. Unlike the rotor of the FLS-364 V1, the HEFIE2's rotor has neither
+permanent magnets nor flux barriers.
 
 **Build step:** Append two new material definitions to `src/materials.rs`:
 die-cast aluminium for the squirrel cage and M800-50A electrical steel
@@ -63,11 +61,9 @@ winding with 42 turns per coil.
 
 For the cage of the FLS-364 V1, we used a
 [rectangular copper bar](machine_description/wires.md#rotor-wire). In the
-HEFIE2, the aluminium is cast directly into the rotor slots.
-
-To describe such a bar, we use [`CastWire`][cast]. All we need to specify
-is the conductor material. The winding zone determines the cross section
-of the bar.
+HEFIE2, the aluminium is cast directly into the rotor slots. To describe such a
+bar, we use [`CastWire`][cast], which is essentially a wrapper around the 
+conductor material -- its cross section is determined by the winding zone.
 
 Like the [`SffWire`][sff] we encountered earlier, `CastWire` therefore
 requires the winding zone area to calculate its resistance. Unlike `SffWire`,
@@ -117,22 +113,18 @@ The stator bore radius is 51.5 mm. Subtracting the rotor radius of
 rotor slot fill factor is 100 %: in this model, aluminium occupies the
 entire winding zone.
 
-Unlike the FLS-364 V1, the HEFIE2 relies on currents induced in its cage
-to produce torque in steady operation. What would happen to the current
-induced by the fundamental field if the rotor reached synchronous speed?
-
 ### Current displacement
 
 Given the depth of the HEFIE2's rotor slots, we'd expect
 [current displacement](machine_description/windings.md#current-displacement)
 to increase the rotor resistance considerably at standstill. Why would
-we deliberately design a rotor that way?
+someone deliberately design a rotor that way?
 
 When starting an asynchronous motor directly from the grid, increasing
 the rotor resistance can increase the starting torque up to a certain
 limit. This can help the motor accelerate under load. During normal
-operation at low slip, however, we'd like to keep the rotor resistance
-low to minimise losses.
+operation at low slip, however, the rotor resistance should be small to minimise
+losses.
 
 Remember how the
 [rotor current frequency](machine_description/windings.md#which-frequency-does-the-rotor-see)
@@ -178,11 +170,8 @@ HEFIE2 112L-4 at 20 °C
 At standstill on a 50 Hz supply, the fundamental field induces currents
 at 50 Hz in both cages. At this frequency, the phase resistance has
 already risen by about 14 % in the HEFIE2, compared with less than 2 %
-in the FLS-364 V1. These resistances alone don't tell us which motor
-develops more starting torque.
-
-The difference between the cages is even more pronounced at 300 Hz.
-That's the rotor current frequency we found for the
+in the FLS-364 V1. The difference between the cages is even more pronounced at
+300 Hz. That's the rotor current frequency we found for the
 [fifth and seventh spatial harmonics](machine_description/windings.md#which-frequency-does-the-rotor-see)
 at synchronous speed.
 
@@ -218,20 +207,18 @@ the one under **B**.
 
 ### Machine description
 
-Our second example is a hypothetical linear synchronous motor with
-surface-mounted permanent magnets (SPM). In contrast to the slotted cores
-discussed so far, both cores are smooth. The stator carries an
-_air-gap winding_, in our case a double-layer tooth-coil winding with twelve “slots”.
-The moving part, called the *rotor* in stem, carries two block magnets
-side by side at each of its ten poles.
+Our second example is a linear synchronous motor with surface-mounted permanent
+magnets (SPM). In contrast to the slotted cores discussed so far, both cores are
+smooth. The stator carries an _air-gap winding_, in particular a double-layer
+tooth-coil winding with twelve “slots”. The moving part, again called the
+_rotor_, carries two block magnets side by side at each of its ten poles.
 
 ![Linear motor with a slotless stator, air-gap winding zones beneath a sleeve, two sleeves facing across the air gap and ten pairs of surface magnets on a smooth rotor core](img/generated/linear_spm.svg)
 
 The orange rectangles show two sleeves made of glass-fibre reinforced
 polymer (GFRP). One holds the winding against the stator core and the other
 holds the magnets against the rotor core. In some machines, the sleeves
-also protect the winding and magnets from the medium in the air gap,
-such as a chemically aggressive liquid.
+also protect the winding and magnets from an aggressive medium in the air gap.
 
 We'll reuse the copper, M270-50A electrical steel and NMF-12J ferrite
 from the FLS-364 V1. Only the sleeves need a new material.
@@ -268,10 +255,10 @@ the complete stator assembly.
 With `slots: 12`, [`PlainAirGap`][plain-air-gap] divides the 200 mm wide
 stator surface into twelve slot pitches without cutting slots into the
 steel. We set `winding_coverage` to 0.6, so the winding occupies 60 % of
-each pitch, or `0.6 × 200 mm / 12 = 10 mm` in the direction of motion.
-The two layers sit side by side ([`CoilLayout::DoubleHorizontal`][coil-layout]),
-so each [winding zone](machine_description/cores.md#winding-zones) is
-5 mm wide. We set `air_gap_winding_height` to 5 mm as well.
+each pitch, or `0.6 × 200 mm / 12 = 10 mm`. The two layers sit side by side
+([`CoilLayout::DoubleHorizontal`][coil-layout]), so each
+[winding zone](machine_description/cores.md#winding-zones) is 5 mm wide. We set
+`air_gap_winding_height` to 5 mm as well.
 
 Can you spot all 24 winding zones in the illustration? There are eleven
 pairs and a single zone at either end of the stator. With
@@ -282,10 +269,11 @@ stator.
 For the FLS-364 V1, the flux barrier determined the width and thickness of
 the [interior magnets](machine_description/cores.md#winding-zones-and-interior-magnets),
 while the core determined their axial length. Here we mount the magnets
-directly on the surface of the rotor core. We'll use a
-[`BlockMagnet`][block-magnet] to define the geometry of one magnet and a
-[`MagnetAssembly`][magnet-assembly] to describe how we arrange identical
-magnets to form a pole.
+directly on the surface of the rotor core, hence we need to describe their
+geometry manually. To do so, we use the predefined [`BlockMagnet`][block-magnet]
+type to define the geometry of one magnet and a
+[`MagnetAssembly`][magnet-assembly] to describe how the magnets are arranged to
+form a pole.
 
 **Build step:** Append the rotor assembly to `src/machines/linear_spm.rs`.
 
@@ -294,11 +282,10 @@ magnets to form a pole.
 {{#include ../book_examples/src/machines/linear_spm.rs:linear_rotor}}
 ```
 
-Each magnet spans the entire axial length of the core, so we set
-`num_axial` to 1. The tangential direction here is the direction of
-motion. With `num_tangential` set to 2, we place two magnets side by
-side in that direction. With ten poles, we should have twenty magnets
-in total.
+Each magnet spans the entire axial length of the core, so `num_axial` is 1. The
+tangential direction is the direction of motion, hence two magnets are placed
+side by side as shown in the cross-section view. With 10 poles, the total number
+of magnets is therefore 20.
 
 Could we fit another magnet alongside those two? We'll
 [put this to the test](#will-the-magnets-fit) once we've finished
@@ -312,20 +299,19 @@ the two assemblies. Both use the same electrical steel and identical sleeves.
 {{#include ../book_examples/src/machines/linear_spm.rs:linear_build}}
 ```
 
-Did you notice the extra length argument `mm(2.0)` in the call to
-[`LinMachine::new`][lin-machine]? Why didn't we need to specify a
-length when we called [`RotMachine::new`][rot-new]?
+You may have noticed that we provided an extra length argument `mm(2.0)` in the
+call to [`LinMachine::new`][lin-machine]. Why didn't we need to specify a length
+when we called [`RotMachine::new`][rot-new]?
 
 ### Air-gap widths
 
 In a rotary machine, the radii of the stator and rotor assemblies determine
 the [geometric air gap](machine_description/assemblies.md#three-air-gap-widths).
-In a linear machine, however, we can move the two assemblies closer together
-or further apart without changing either of them. We therefore need to
-specify the geometric air gap explicitly. In our example, we chose `mm(2.0)`.
+In a linear machine, however, the distance between the two assemblies can be
+chosen freely. For this particular motor, the geometric air gap is `mm(2.0)`.
 
-Unlike the FLS-364 V1, the linear motor has several components between
-its magnetic cores:
+Unlike the FLS-364 V1, the linear motor has several components between its
+magnetic cores, hence the core air gap differs from the geometric air gap:
 
 ![The 16 mm between the smooth cores comprise a 5 mm winding, two 2 mm sleeves separated by 2 mm of air and 5 mm magnets.](img/air_gap_widths.svg)
 
@@ -358,7 +344,7 @@ Magnet shapes in cross section: 20; total magnet mass: 79.2 g
 Geometric air gap: 2.0 mm; core air gap: 16.0 mm; effective air gap: 16.0 mm
 ```
 
-### How many magnets can you see?
+### How many magnets?
 
 Did you notice that we obtained the number 20 twice? What exactly did we count?
 
