@@ -409,20 +409,20 @@ def check_sweep(page, blocks, project, env):
         header, *rows = csv.reader(file)
     if header != ["height_mm", "r_dc_uohm", "r_50_hz_uohm", "k_r"]:
         raise SystemExit(f"{page}: unexpected sweep header: {header}")
-    if [float(row[0]) for row in rows] != sorted([*range(8, 23), 17.93, 22.24]):
-        raise SystemExit(f"{page}: expected depths 8 to 22 mm plus 17.93 and 22.24 mm")
-    by_depth = {float(row[0]): row[1:] for row in rows}
-    if (by_depth[8] != ["173.65", "175.87", "1.0139"]
-            or by_depth[13] != blocks["shallower_slot"].strip().split(",")
-            or by_depth[17.93] != blocks["displacement"].strip().split(",")
-            or by_depth[20][:2] != ["102.53", "120.23"]
-            or by_depth[22.24] != ["101.49", "120.33", "1.2148"]):
+    if [float(row[0]) for row in rows] != sorted([*range(8, 23), 17.93]):
+        raise SystemExit(f"{page}: expected slot heights 8 to 22 mm plus 17.93 mm")
+    by_height = {float(row[0]): row[1:] for row in rows}
+    if (by_height[8] != ["169.47", "171.63", "1.0139"]
+            or by_height[13] != blocks["shallower_slot"].strip().split(",")
+            or by_height[17.93] != blocks["displacement"].strip().split(",")
+            or by_height[20][:2] != ["101.23", "118.67"]
+            or by_height[22] != ["100.23", "118.77", "1.2144"]):
         raise SystemExit(f"{page}: sweep disagrees with the illustrated results")
     for previous, current in zip(rows, rows[1:]):
-        depth, dc, ac, factor = map(float, current)
+        height, dc, ac, factor = map(float, current)
         # The 50 Hz resistance levels off as the sides converge.
         if not (0 < dc < ac and dc < float(previous[1]) and factor > float(previous[3])
-                and (depth > 20 or ac < float(previous[2]))):
+                and (height > 20 or ac < float(previous[2]))):
             raise SystemExit(f"{page}: unexpected resistance trend at {current[0]} mm")
     return output.read_bytes()
 

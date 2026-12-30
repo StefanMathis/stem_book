@@ -261,4 +261,4 @@ you can customize: its [interior magnets and flux barriers](flux_barriers.md).
 [slices]: https://docs.rs/stem_slot/0.5.6/stem_slot/slot/trait.Slot.html#method.slices
 [magnet]: https://docs.rs/stem_magnet/0.6.4/stem_magnet/magnet/trait.Magnet.html
 [wire]: https://docs.rs/stem_wire/0.4.1/stem_wire/wire/trait.Wire.html
-[winding]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/trait.Winding.html
+[winding]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/trait.Winding.html

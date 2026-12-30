@@ -10,8 +10,8 @@ calculating their properties and simulating their operation.
 
 > **Project status (December 2026).** The machine description layer of stem
 > is complete and available on crates.io. Its API is documented in the
-> individual crates, and Part I of this book is currently under development.
-> Publication of the physical modelling and simulation layers is planned for 2027.
+> individual crates, and Part I of this book is complete. Publication of the
+> physical model and application layers (Parts II and III) is planned for 2027.
 
 ## Why stem?
 

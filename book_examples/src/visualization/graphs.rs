@@ -52,7 +52,7 @@ pub fn plot_slot_sweep(dir: &Path) -> Result<(), Box<dyn Error>> {
             .build_cartesian_2d(7.5..22.75, range)?;
         chart
             .configure_mesh()
-            .x_desc("Rotor slot depth (mm)")
+            .x_desc("Rotor slot height (mm)")
             .y_desc(label)
             .x_labels(8)
             .x_label_formatter(&|x| format!("{x:.0}"))

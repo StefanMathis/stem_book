@@ -1230,9 +1230,9 @@ dependencies = [
 
 [[package]]
 name = "stem_machine"
-version = "0.2.1"
+version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a07fab57b88da52efebe39b09f22e40521c4a4497117742f375d538167743dde"
+checksum = "7f4409733b7f8b6c4e246e3f4c0dbc1983f0ce5955c05e6ca5eca8ea700a7b65"
 dependencies = [
  "compare_variables",
  "deserialize_untagged_verbose_error",
@@ -1310,9 +1310,9 @@ dependencies = [
 
 [[package]]
 name = "stem_winding"
-version = "0.3.1"
+version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9521421bc3df7746f61a1ee20b3ec3532dfc18de22028e0b81441b7490dd299d"
+checksum = "13333a6c80229b49c17b34873b456abe76708fb96f909f4090f0898a2d1ca89e"
 dependencies = [
  "approxim",
  "cart_lin",

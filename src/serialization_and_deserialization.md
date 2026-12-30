@@ -1,7 +1,7 @@
 # Deserialization and serialization
 
 So far, we've specified the dimensions of our machines directly in Rust. Imagine
-we want to vary the slot depth of the
+we want to vary the slot height of the
 [ASM112 IE2 4 kW](more_examples.md#asynchronous-motor) and calculate the
 [current displacement](machine_description/windings.md#current-displacement)
 resistance correction factor *k*<sub>r</sub> for each design.
@@ -24,11 +24,11 @@ choice of data format to the application developer. For example, you could
 use YAML, JSON or a compatible binary format.
 
 To automate the parameter sweep, we use a Python script which creates the
-machine description with the modified slot depth, invokes the Rust executable
+machine description with the modified slot height, invokes the Rust executable
 and records the results. For the file format, we'll use JSON because Python's
 standard library can read and write it.
 
-![Python reads asm112.json and writes trial.json for each slot depth. The Rust executable returns the resistances and correction factor on standard output. Python collects the results in sweep.csv.](img/slot_sweep_workflow.svg)
+![Python reads asm112.json and writes trial.json for each slot height. The Rust executable returns the resistances and correction factor on standard output. Python collects the results in sweep.csv.](img/slot_sweep_workflow.svg)
 
 **Build step:** Create `asm112.json` alongside `Cargo.toml` in the
 [refactored `my_machines` project](refactoring_our_cargo_project.md).
@@ -116,11 +116,10 @@ the dimensions of the supplied quantities.
 
 ### Creating the executable
 
-The ASM112 is an asynchronous motor with a cast aluminium cage, where the
-aluminium bar fills the entire winding zone of each rotor slot. Unlike the
-[rectangular copper bars](machine_description/wires.md#rotor-wire) of the
-FLS-364 V1, changing the slot depth therefore changes the bar's cross section
-too.
+In the ASM112, each cast aluminium bar fills the entire rotor slot,
+including its opening. Changing the slot height therefore changes the
+bar's cross section too. By contrast, the [rectangular copper bars](machine_description/wires.md#rotor-wire)
+of the FLS-364 V1 have fixed dimensions.
 
 Suppose we'd like to use less aluminium in the cage. We could make the
 rotor slots shallower, leaving the stack length and end rings unchanged.
@@ -135,7 +134,7 @@ experiment, keep it in the feature list alongside `serde`.
 
 <!-- tutorial: serde_dependencies -->
 ```toml
-stem_machine = { version = "=0.2.1", features = ["serde"] }
+stem_machine = { version = "=0.2.2", features = ["serde"] }
 serde_json = "1"
 ```
 
@@ -203,32 +202,32 @@ Run the executable directly from the project directory. On Windows, use
 
 <!-- tutorial: displacement -->
 ```text
-105.42,120.66,1.1663
+104.03,119.03,1.1663
 ```
 
-The output is written in a terse manner to simplify processing it with the
-Python script. The first two are the DC and 50 Hz phase resistances in µΩ. The
-third is *k*<sub>r</sub>. It applies only to the part of the bar inside the
-stack. The phase resistance also includes the end rings, so dividing
-120.66 by 105.42 does not give 1.1663.
+The executable writes three comma-separated values so that we can easily
+process them in Python. The first two are the DC and 50 Hz cage phase
+resistances in µΩ. The third is *k*<sub>r</sub>. This factor applies only
+to the part of the bar inside the stack. Since the phase resistance also
+includes the end rings, dividing the 50 Hz phase resistance by the DC phase
+resistance does not give us *k*<sub>r</sub>.
 
-How do we make the slots shallower? Let's move the bottom of each slot
-towards the air gap along the existing sides. We can also go the other
-way, towards the shaft. In both cases the slot opening and the width of
-the rotor teeth along the straight sides stay the same. Here are four
-slots drawn to scale, with the aluminium shown in orange:
+To make the slots shallower, we decrease the slot height while keeping the
+tooth width and the geometry near the slot opening unchanged. To get the full
+picture, we'll also evaluate deeper slots. The following image shows four
+resulting slot geometries, including the original ASM112 slot with a height
+of 17.93 mm.
 
-![Rotor slots 8, 13, 17.93 and 22.24 mm deep, aligned at the air gap. The slots have the same profile near the opening. The sides of the deepest slot almost meet at the bottom.](img/generated/slot_profiles.svg)
+![Four rotor slots with heights of 8, 13, 17.93 and 22 mm, drawn to the same scale and aligned at the air gap. The aluminium shown in orange fills each slot up to the air gap.](img/generated/slot_profiles.svg)
 
-In `asm112.json`, we've specified the tooth width rather than the slot's
-bottom width. The [slot builder][slot-builder] calculates the latter for
-us. All we need to change is `side_height`. Add the 0.68 mm opening height
-to get the total slot depth: 17.25 mm + 0.68 mm = 17.93 mm for the original
-ASM112.
+In `asm112.json`, we use a different [slot builder][slot-builder] from the
+one in [More examples](more_examples.md#asynchronous-motor). Instead of
+specifying the total slot height directly, we specify `side_height`, which
+is the slot height minus the `opening_height` (0.68 mm).
 
 **Optional experiment:** Copy `asm112.json` to `trial.json`. In the rotor's
 `SemiTrapezoidSlot` in `trial.json`, change `side_height` to `"12.32 mm"`
-for a slot depth of 13 mm. Run the same executable on the copy:
+for a slot height of 13 mm. Run the same executable on the copy:
 
 ```console
 ./target/debug/displacement trial.json
@@ -236,7 +235,7 @@ for a slot depth of 13 mm. Run the same executable on the copy:
 
 <!-- tutorial: shallower_slot -->
 ```text
-122.20,129.92,1.0711
+120.26,127.84,1.0711
 ```
 
 The correction factor has decreased, yet both resistances have
@@ -264,14 +263,8 @@ the [machine description](machine_description/machine.md) are performed.
 ### Automating the parameter sweep
 
 Does the phase resistance at 50 Hz keep falling if we make the slots
-deeper than in the original ASM112? Let's try slot depths from 8 to
+deeper than in the original ASM112? Let's try slot heights from 8 to
 22 mm in steps of 1 mm and include the original 17.93 mm for comparison.
-
-How far can we go? The sides meet at a depth of about 22.247 mm.
-The builder requires a positive bottom width, so we'll stop just short
-of that limit at 22.24 mm. As the bottom gets narrower, stem reduces
-the corner radius to fit. We're exploring the geometry here, without
-considering whether we could manufacture such a slot.
 
 **Optional experiment:** With Python 3 installed, create `sweep.py`
 alongside `asm112.json`. Pass the path to the Rust executable as the
@@ -288,21 +281,21 @@ python3 sweep.py ./target/debug/displacement
 ```
 
 The script writes the results to `sweep.csv`. Plotting them against the rotor
-slot depth gives the following:
+slot height gives the following:
 
-![From 8 to 22.24 mm, the bar resistance correction factor at 50 Hz rises from 1.0139 to 1.2148. The DC cage phase resistance falls throughout, while the 50 Hz curve levels off near 20 mm.](img/generated/slot_sweep.svg)
+![From 8 to 22 mm, the bar resistance correction factor at 50 Hz rises from 1.0139 to 1.2144. The DC cage phase resistance falls throughout, while the 50 Hz curve levels off near 20 mm.](img/generated/slot_sweep.svg)
 
 At 8 mm, current displacement increases the resistance of the bar inside
 the stack by only 1.4 %, compared with 16.6 % in the original design.
 But the smaller bar cross section raises the DC cage phase resistance
-from 105.42 to 173.65 µΩ. For these slots, that increase more than offsets
+from 104.03 to 169.47 µΩ. For these slots, that increase more than offsets
 the reduction in *k*<sub>r</sub>: the cage phase resistance at 50 Hz
-rises from 120.66 to 175.87 µΩ.
+rises from 119.03 to 171.63 µΩ.
 
 What about the other end of the sweep? As the sides converge, each extra
-millimetre of depth adds less aluminium. While the DC cage phase resistance
+millimetre of slot height adds less aluminium. While the DC cage phase resistance
 still falls noticeably beyond 18 mm, the resistance at 50 Hz barely changes.
-In fact, the original ASM112 with its slot depth of 17.93 mm is already
+In fact, the original ASM112 with its slot height of 17.93 mm is already
 within 0.4 % of the lowest cage phase resistance at standstill observed in
 our sweep.
 
@@ -599,8 +592,8 @@ now have just one copper entry to maintain.
 [check-output]: https://docs.python.org/3/library/subprocess.html#subprocess.check_output
 [slot]: https://docs.rs/stem_slot/0.5.6/stem_slot/slot/trait.Slot.html
 [typetag]: https://crates.io/crates/typetag
-[machine]: https://docs.rs/stem_machine/0.2.1/stem_machine/machine/enum.Machine.html
-[mass]: https://docs.rs/stem_machine/0.2.1/stem_machine/machine/trait.MachineExt.html#method.mass
+[machine]: https://docs.rs/stem_machine/0.2.2/stem_machine/machine/enum.Machine.html
+[mass]: https://docs.rs/stem_machine/0.2.2/stem_machine/machine/trait.MachineExt.html#method.mass
 [core]: https://docs.rs/stem_core/0.4.8/stem_core/core/rot/struct.RotCore.html#serialization-and-deserialization
 [semi]: https://docs.rs/stem_slot/0.5.6/stem_slot/semi_trapezoid/struct.SemiTrapezoidSlot.html
 [slot-builder]: https://docs.rs/stem_slot/0.5.6/stem_slot/semi_trapezoid/struct.SemiTrapezoidFromToothWidthRotWithoutSlopesBuilder.html

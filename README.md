@@ -21,7 +21,7 @@ run the locked companion crate's tests, and check the cumulative FLS-364 V1
 tutorial in a separate Cargo project using the manifest shown in the book.
 The preprocessor then moves the same snippets into the `my_machines` library,
 runs its binaries and checks their output. It tries the ASM112 and linear SPM
-additions both independently and together. It checks the ASM112 slot depth
+additions both independently and together. It checks the ASM112 slot height
 experiments, runs the Python sweep against the reader's Rust executable and
 plots the resulting CSV. It also checks that the optional custom slot compiles
 when `serde` is enabled, tests the receiving executable with and without the
@@ -108,7 +108,7 @@ to red (maximum at the bore). Neither plot is a simulation of the MEAS-Servo.
 ### Rotor slot sweep
 
 The hand-written ASM112 description in `book_examples/tutorial/asm112.json`
-is adapted from the `stem_machine` 0.2.1 test database (MIT). To repeat the
+is adapted from the `stem_machine` 0.2.2 test database (MIT). To repeat the
 sweep manually, build the executable from the repository root:
 
 ```bash

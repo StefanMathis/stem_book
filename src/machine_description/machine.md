@@ -173,7 +173,7 @@ If you've enabled caching, you can keep `"caching"` alongside `"cairo"`.
 <!-- tutorial: plot_dependencies -->
 ```toml
 [dependencies]
-stem_machine = { version = "=0.2.1", features = ["cairo"] }
+stem_machine = { version = "=0.2.2", features = ["cairo"] }
 cairo_viewport = "0.3"
 ```
 
@@ -283,16 +283,16 @@ centroid coordinates must be negative. Replace `m.pole == 2` with
 `m.shape.centroid().into_iter().all(|c| c < 0.0)` to filter for the two magnets
 with such a centroid. Use `nth(0)` or `nth(1)` to choose between them.
 
-[rot-new]: https://docs.rs/stem_machine/0.2.1/stem_machine/machine/struct.RotMachine.html#method.new
-[is-outer]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/struct.RotAssembly.html#method.is_outer
-[lin-new]: https://docs.rs/stem_machine/0.2.1/stem_machine/machine/struct.LinMachine.html#method.new
-[mass]: https://docs.rs/stem_machine/0.2.1/stem_machine/machine/trait.MachineExt.html#method.mass
-[caching]: https://docs.rs/stem_machine/0.2.1/stem_machine/machine/struct.RotMachine.html#method.enable_caching
-[components]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/trait.AssemblyExt.html#method.components
-[component]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/enum.AssemblyComponent.html
-[coordinates]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/struct.RotAssembly.html#coordinate-systems-and-dimensions
+[rot-new]: https://docs.rs/stem_machine/0.2.2/stem_machine/machine/struct.RotMachine.html#method.new
+[is-outer]: https://docs.rs/stem_machine/0.2.2/stem_machine/assembly/struct.RotAssembly.html#method.is_outer
+[lin-new]: https://docs.rs/stem_machine/0.2.2/stem_machine/machine/struct.LinMachine.html#method.new
+[mass]: https://docs.rs/stem_machine/0.2.2/stem_machine/machine/trait.MachineExt.html#method.mass
+[caching]: https://docs.rs/stem_machine/0.2.2/stem_machine/machine/struct.RotMachine.html#method.enable_caching
+[components]: https://docs.rs/stem_machine/0.2.2/stem_machine/assembly/trait.AssemblyExt.html#method.components
+[component]: https://docs.rs/stem_machine/0.2.2/stem_machine/assembly/enum.AssemblyComponent.html
+[coordinates]: https://docs.rs/stem_machine/0.2.2/stem_machine/assembly/struct.RotAssembly.html#coordinate-systems-and-dimensions
 [positioned]: https://docs.rs/stem_core/0.4.8/stem_core/magnets/struct.PositionedMagnetShape.html
 [centroid]: https://docs.rs/planar_geo/0.7.1/planar_geo/composite/trait.Composite.html#tymethod.centroid
 [cairo]: https://www.cairographics.org/download/
 [viewport]: https://docs.rs/cairo_viewport/0.3.0/cairo_viewport/struct.Viewport.html
-[drawables]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/trait.AssemblyExt.html#method.drawables
+[drawables]: https://docs.rs/stem_machine/0.2.2/stem_machine/assembly/trait.AssemblyExt.html#method.drawables

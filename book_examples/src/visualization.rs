@@ -381,38 +381,35 @@ fn plot_slot_profiles(dir: &Path, rows: &[[f64; 4]]) -> Result<(), Box<dyn std::
         serde_json::from_value(air_gap["slot"]["SemiTrapezoidSlot"].clone())?;
     let mm = Length::new::<millimeter>;
     let mut profiles = Vec::new();
-    for &[depth, ..] in rows {
+    for &[height, ..] in rows {
         let slot: SemiTrapezoidSlot = SemiTrapezoidFromToothWidthRotWithoutSlopesBuilder {
-            side_height: mm(depth) - original.opening_height,
+            side_height: mm(height) - original.opening_height,
             ..original
         }
         .try_into()?;
         // Allow for rounding in the trigonometry and conversion to metres.
         if (slot.top_width().get::<millimeter>() - 4.86).abs() > 1e-12 {
-            return Err(format!("slot sides moved at {depth} mm").into());
+            return Err(format!("slot sides moved at {height} mm").into());
         }
-        if [8.0, 13.0, 17.93, 22.24].contains(&depth) {
-            profiles.push((slot, format!("{depth} mm")));
+        if [8.0, 13.0, 17.93, 22.0].contains(&height) {
+            profiles.push((slot, format!("{height} mm")));
         }
     }
     if profiles.len() != 4 {
         return Err("expected four rotor slot profiles".into());
     }
 
-    // Align the openings at y = 0 and fill only the winding area.
+    // The cast aluminium fills each slot right up to the air gap at y = 0.
     let viewport = Viewport::new([0.005, 0.001], 14_000.0, 560, 364);
     write_figure(&viewport, &dir.join("slot_profiles.svg"), |cr| {
         cr.set_font_size(0.00115);
-        for (slot, depth) in profiles {
-            let bar = Contour::from(slot.outline_winding_area());
-            DrawableCow::new(bar, SLOT_STYLE).draw(cr)?;
-            let mut outline = SLOT_STYLE;
-            outline.background_color.a = 0.0;
-            outline.line_width = 1.4;
-            let contour = Contour::from(slot.outline().into_owned());
-            DrawableCow::new(contour, outline).draw(cr)?;
+        for (slot, height) in profiles {
+            let bar = Contour::from(slot.outline().into_owned());
+            let mut style = SLOT_STYLE;
+            style.line_width = 1.4;
+            DrawableCow::new(bar, style).draw(cr)?;
             cr.set_source_rgb(0.08, 0.16, 0.24);
-            label(cr, 0.0, 0.0239, &depth)?;
+            label(cr, 0.0, 0.0239, &height)?;
             cr.translate(0.010, 0.0);
         }
         Ok(())

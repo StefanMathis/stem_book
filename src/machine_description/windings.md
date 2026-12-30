@@ -418,22 +418,22 @@ So far, we've passed the core explicitly to the winding whenever a calculation
 required it. On the [next page](assemblies.md), we'll combine each winding
 with its corresponding core in an assembly.
 
-[cage]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/squirrel_cage/struct.SquirrelCageWinding.html
-[displacement]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/squirrel_cage/struct.SquirrelCageWinding.html#method.consider_current_displacement
+[cage]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/squirrel_cage/struct.SquirrelCageWinding.html
+[displacement]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/squirrel_cage/struct.SquirrelCageWinding.html#method.consider_current_displacement
 [calculator]: https://docs.rs/stem_slot/0.5.6/stem_slot/current_displacement/struct.CurrentDisplacementCalculator.html
-[slot-leakage]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/trait.Winding.html#method.slot_leakage_inductance
-[winding]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/trait.Winding.html
-[readme]: https://crates.io/crates/stem_winding/0.3.1
-[drawables]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/trait.Winding.html#method.coil_drawables
-[minimal]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/distributed/struct.DistributedMinimalBuilder.html
-[tingley]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding_table/enum.WindingTableConstructor.html#variant.Tingley
-[table]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/trait.Winding.html#method.winding_table
+[slot-leakage]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/trait.Winding.html#method.slot_leakage_inductance
+[winding]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/trait.Winding.html
+[readme]: https://crates.io/crates/stem_winding/0.3.2
+[drawables]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/trait.Winding.html#method.coil_drawables
+[minimal]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/distributed/struct.DistributedMinimalBuilder.html
+[tingley]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding_table/enum.WindingTableConstructor.html#variant.Tingley
+[table]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/trait.Winding.html#method.winding_table
 [order]: https://docs.rs/stem_types/0.1.0/stem_types/enum.SpatialOrder.html
-[harmonics]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/trait.Winding.html#method.harmonics
-[factor]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/trait.Winding.html#method.winding_factor
-[mmf]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/trait.Winding.html#method.relative_mmf_amplitude
-[distributed]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/distributed/struct.DistributedWinding.html
-[builder]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/distributed/struct.DistributedBuilder.html
-[concentric]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/distributed/struct.DistributedWinding.html#method.concentric_coils
-[resistance]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/trait.Winding.html#method.resistance
-[set-wire]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/distributed/struct.DistributedWinding.html#method.set_wire
+[harmonics]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/trait.Winding.html#method.harmonics
+[factor]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/trait.Winding.html#method.winding_factor
+[mmf]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/trait.Winding.html#method.relative_mmf_amplitude
+[distributed]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/distributed/struct.DistributedWinding.html
+[builder]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/distributed/struct.DistributedBuilder.html
+[concentric]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/distributed/struct.DistributedWinding.html#method.concentric_coils
+[resistance]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/trait.Winding.html#method.resistance
+[set-wire]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/distributed/struct.DistributedWinding.html#method.set_wire

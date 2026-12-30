@@ -115,12 +115,12 @@ Rotor slot fill factor: 100 %
 
 The stator bore radius is 51.5 mm. Subtracting the rotor radius of
 51.25 mm gives the 0.250 mm geometric air gap reported by the example. The
-rotor slot fill factor is 100 %: in this model, aluminium occupies the
-entire winding zone.
+rotor slot fill factor is 100 %: in this model, the cast aluminium fills
+the entire rotor slot, including its opening.
 
 ### Current displacement
 
-Given the depth of the ASM112's rotor slots, we'd expect
+Given how deep the ASM112's rotor slots are, we'd expect
 [current displacement](machine_description/windings.md#current-displacement)
 to increase the rotor resistance considerably at standstill. Why would
 someone deliberately design a rotor that way?
@@ -167,9 +167,9 @@ FLS-364 V1 at 20 °C
  50 Hz   98.48 µΩ  R/R_DC = 1.01  k_r = 1.02
 300 Hz  143.33 µΩ  R/R_DC = 1.48  k_r = 1.58
 ASM112 IE2 4 kW at 20 °C
-  0 Hz  105.42 µΩ  R/R_DC = 1.00  k_r = 1.00
- 50 Hz  120.66 µΩ  R/R_DC = 1.14  k_r = 1.17
-300 Hz  257.03 µΩ  R/R_DC = 2.44  k_r = 2.65
+  0 Hz  104.03 µΩ  R/R_DC = 1.00  k_r = 1.00
+ 50 Hz  119.03 µΩ  R/R_DC = 1.14  k_r = 1.17
+300 Hz  253.33 µΩ  R/R_DC = 2.44  k_r = 2.65
 ```
 
 At standstill on a 50 Hz supply, the fundamental field induces currents
@@ -203,7 +203,7 @@ calculator now uses the properties of copper at 20 °C for both rotors.
 Run `cargo run --bin compare_rotors` again. Compare the last column only:
 the phase resistances still use the original cages. Does using copper for
 both rotors increase or decrease the difference between the correction
-factors? Can we now attribute the difference to slot depth alone?
+factors? Can we now attribute the difference to slot height alone?
 
 Afterwards, uncomment the three statements under **A** and comment out
 the one under **B**.
@@ -402,14 +402,14 @@ named in the error message. Afterwards, restore `num_tangential` to
 [cast]: https://docs.rs/stem_wire/0.4.1/stem_wire/cast/struct.CastWire.html
 [sff]: https://docs.rs/stem_wire/0.4.1/stem_wire/sff/struct.SffWire.html
 [calculator]: https://docs.rs/stem_slot/0.5.6/stem_slot/current_displacement/struct.CurrentDisplacementCalculator.html#method.eval
-[wire-at]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/trait.Winding.html#method.wire_at
-[tooth-coil]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/tooth_coil/struct.ToothCoilWinding.html
+[wire-at]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/trait.Winding.html#method.wire_at
+[tooth-coil]: https://docs.rs/stem_winding/0.3.2/stem_winding/winding/tooth_coil/struct.ToothCoilWinding.html
 [block-magnet]: https://docs.rs/stem_magnet/0.6.4/stem_magnet/block/struct.BlockMagnet.html
 [magnet-assembly]: https://docs.rs/stem_magnet/0.6.4/stem_magnet/assembly/struct.MagnetAssembly.html
-[magnet-count]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/trait.AssemblyExt.html#tymethod.num_surface_magnets
-[magnet-shapes]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/trait.AssemblyExt.html#method.surface_magnets
-[magnet-mass]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/trait.AssemblyExt.html#tymethod.surface_magnets_mass
-[lin-assembly]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/struct.LinAssembly.html#method.new
-[lin-machine]: https://docs.rs/stem_machine/0.2.1/stem_machine/machine/struct.LinMachine.html#method.new
-[rot-new]: https://docs.rs/stem_machine/0.2.1/stem_machine/machine/struct.RotMachine.html#method.new
+[magnet-count]: https://docs.rs/stem_machine/0.2.2/stem_machine/assembly/trait.AssemblyExt.html#tymethod.num_surface_magnets
+[magnet-shapes]: https://docs.rs/stem_machine/0.2.2/stem_machine/assembly/trait.AssemblyExt.html#method.surface_magnets
+[magnet-mass]: https://docs.rs/stem_machine/0.2.2/stem_machine/assembly/trait.AssemblyExt.html#tymethod.surface_magnets_mass
+[lin-assembly]: https://docs.rs/stem_machine/0.2.2/stem_machine/assembly/struct.LinAssembly.html#method.new
+[lin-machine]: https://docs.rs/stem_machine/0.2.2/stem_machine/machine/struct.LinMachine.html#method.new
+[rot-new]: https://docs.rs/stem_machine/0.2.2/stem_machine/machine/struct.RotMachine.html#method.new
 [plain-air-gap]: https://docs.rs/stem_core/0.4.8/stem_core/air_gap/plain/struct.PlainAirGap.html

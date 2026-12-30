@@ -17,7 +17,7 @@
 Bar resistance correction factor at 50 Hz
 </text>
 <text x="278" y="364" dy="-0.5ex" text-anchor="middle" font-family="sans-serif" font-size="15.32258064516129" opacity="1" fill="#000000">
-Rotor slot depth (mm)
+Rotor slot height (mm)
 </text>
 <line opacity="0.2" stroke="#000000" stroke-width="1" x1="104" y1="315" x2="104" y2="16"/>
 <line opacity="0.2" stroke="#000000" stroke-width="1" x1="152" y1="315" x2="152" y2="16"/>
@@ -86,7 +86,7 @@ Rotor slot depth (mm)
 22
 </text>
 <polyline fill="none" opacity="1" stroke="#000000" stroke-width="1" points="444,316 444,321 "/>
-<polyline fill="none" opacity="1" stroke="#2E7D32" stroke-width="2" points="104,297 128,288 152,277 177,262 201,244 225,223 250,200 274,174 298,148 323,123 345,99 347,98 371,75 396,56 420,43 444,37 450,36 "/>
+<polyline fill="none" opacity="1" stroke="#2E7D32" stroke-width="2" points="104,297 128,288 152,277 177,262 201,244 225,223 250,200 274,174 298,148 323,123 345,99 347,98 371,75 396,56 420,43 444,37 "/>
 <circle cx="104" cy="297" r="4" opacity="1" fill="#2E7D32" stroke="none" stroke-width="1"/>
 <circle cx="128" cy="288" r="4" opacity="1" fill="#2E7D32" stroke="none" stroke-width="1"/>
 <circle cx="152" cy="277" r="4" opacity="1" fill="#2E7D32" stroke="none" stroke-width="1"/>
@@ -103,7 +103,6 @@ Rotor slot depth (mm)
 <circle cx="396" cy="56" r="4" opacity="1" fill="#2E7D32" stroke="none" stroke-width="1"/>
 <circle cx="420" cy="43" r="4" opacity="1" fill="#2E7D32" stroke="none" stroke-width="1"/>
 <circle cx="444" cy="37" r="4" opacity="1" fill="#2E7D32" stroke="none" stroke-width="1"/>
-<circle cx="450" cy="36" r="4" opacity="1" fill="#2E7D32" stroke="none" stroke-width="1"/>
 <line opacity="0.1" stroke="#000000" stroke-width="1" x1="584" y1="315" x2="584" y2="16"/>
 <line opacity="0.1" stroke="#000000" stroke-width="1" x1="632" y1="315" x2="632" y2="16"/>
 <line opacity="0.1" stroke="#000000" stroke-width="1" x1="681" y1="315" x2="681" y2="16"/>
@@ -121,7 +120,7 @@ Rotor slot depth (mm)
 Cage phase resistance (µΩ)
 </text>
 <text x="758" y="364" dy="-0.5ex" text-anchor="middle" font-family="sans-serif" font-size="15.32258064516129" opacity="1" fill="#000000">
-Rotor slot depth (mm)
+Rotor slot height (mm)
 </text>
 <line opacity="0.2" stroke="#000000" stroke-width="1" x1="584" y1="315" x2="584" y2="16"/>
 <line opacity="0.2" stroke="#000000" stroke-width="1" x1="632" y1="315" x2="632" y2="16"/>
@@ -190,42 +189,40 @@ Rotor slot depth (mm)
 22
 </text>
 <polyline fill="none" opacity="1" stroke="#000000" stroke-width="1" points="924,316 924,321 "/>
-<polyline fill="none" opacity="1" stroke="#0000FF" stroke-width="2" points="584,39 608,95 632,138 657,172 681,198 705,220 730,237 754,251 778,263 803,272 825,279 827,279 851,285 876,289 900,292 924,293 930,293 "/>
-<circle cx="584" cy="39" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<circle cx="608" cy="95" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<circle cx="632" cy="138" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<circle cx="657" cy="172" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<circle cx="681" cy="198" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<circle cx="705" cy="220" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<circle cx="730" cy="237" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<circle cx="754" cy="251" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<circle cx="778" cy="263" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<circle cx="803" cy="272" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<circle cx="825" cy="279" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<circle cx="827" cy="279" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<circle cx="851" cy="285" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<circle cx="876" cy="289" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<circle cx="900" cy="292" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<circle cx="924" cy="293" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<circle cx="930" cy="293" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
-<polyline fill="none" opacity="1" stroke="#FF0000" stroke-width="2" points="584,31 608,85 632,124 657,154 681,176 705,193 730,205 754,213 778,219 803,223 825,225 827,225 851,226 876,227 900,227 924,226 930,226 "/>
-<circle cx="584" cy="31" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
-<circle cx="608" cy="85" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
-<circle cx="632" cy="124" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
-<circle cx="657" cy="154" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
-<circle cx="681" cy="176" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
-<circle cx="705" cy="193" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
-<circle cx="730" cy="205" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
-<circle cx="754" cy="213" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
-<circle cx="778" cy="219" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
-<circle cx="803" cy="223" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
-<circle cx="825" cy="225" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
-<circle cx="827" cy="225" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
-<circle cx="851" cy="226" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
-<circle cx="876" cy="227" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
-<circle cx="900" cy="227" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
-<circle cx="924" cy="226" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
-<circle cx="930" cy="226" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
+<polyline fill="none" opacity="1" stroke="#0000FF" stroke-width="2" points="584,54 608,107 632,148 657,180 681,206 705,227 730,243 754,257 778,268 803,277 825,284 827,284 851,290 876,294 900,296 924,297 "/>
+<circle cx="584" cy="54" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
+<circle cx="608" cy="107" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
+<circle cx="632" cy="148" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
+<circle cx="657" cy="180" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
+<circle cx="681" cy="206" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
+<circle cx="705" cy="227" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
+<circle cx="730" cy="243" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
+<circle cx="754" cy="257" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
+<circle cx="778" cy="268" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
+<circle cx="803" cy="277" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
+<circle cx="825" cy="284" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
+<circle cx="827" cy="284" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
+<circle cx="851" cy="290" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
+<circle cx="876" cy="294" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
+<circle cx="900" cy="296" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
+<circle cx="924" cy="297" r="4" opacity="1" fill="#0000FF" stroke="none" stroke-width="1"/>
+<polyline fill="none" opacity="1" stroke="#FF0000" stroke-width="2" points="584,46 608,97 632,134 657,163 681,184 705,200 730,212 754,220 778,225 803,229 825,231 827,231 851,232 876,232 900,232 924,232 "/>
+<circle cx="584" cy="46" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
+<circle cx="608" cy="97" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
+<circle cx="632" cy="134" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
+<circle cx="657" cy="163" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
+<circle cx="681" cy="184" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
+<circle cx="705" cy="200" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
+<circle cx="730" cy="212" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
+<circle cx="754" cy="220" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
+<circle cx="778" cy="225" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
+<circle cx="803" cy="229" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
+<circle cx="825" cy="231" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
+<circle cx="827" cy="231" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
+<circle cx="851" cy="232" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
+<circle cx="876" cy="232" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
+<circle cx="900" cy="232" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
+<circle cx="924" cy="232" r="4" opacity="1" fill="#FF0000" stroke="none" stroke-width="1"/>
 <rect x="850" y="21" width="89" height="55" opacity="1" fill="#FFFFFF" stroke="none"/>
 <rect x="850" y="21" width="89" height="55" opacity="1" fill="none" stroke="#000000"/>
 <text x="890" y="31" dy="0.76em" text-anchor="start" font-family="sans-serif" font-size="13.709677419354838" opacity="1" fill="#000000">
