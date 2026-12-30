@@ -118,7 +118,7 @@ def stress_gradient(inner, outer):
     nu = 0.30  # Illustrative Poisson's ratio.
 
     def von_mises(r):
-        # The common factor density * angular_speed² / 8 cancels on normalisation.
+        # The common factor density * angular_speed² / 8 cancels on normalization.
         base = (3 + nu) * (inner**2 + outer**2)
         bore = (3 + nu) * (inner * outer / r)**2
         radial = base - bore - (3 + nu) * r**2

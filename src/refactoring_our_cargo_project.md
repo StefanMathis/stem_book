@@ -87,7 +87,7 @@ Same motor, same mass. The only difference in our program is where
 ## Adding another executable
 
 **Optional experiment:** Let's keep the mass calculation and add the
-[plotting experiment](machine_description/machine.md#inspection-and-visualisation)
+[plotting experiment](machine_description/machine.md#inspection-and-visualization)
 as a second executable. If you skipped that experiment, install the Cairo
 development libraries and update `Cargo.toml` as described there.
 
@@ -120,9 +120,10 @@ back to it later:
 
 - [More examples](more_examples.md) explores
   two further examples: a rotary asynchronous motor and a linear synchronous motor.
-- [Serialisation and deserialisation](serialization_and_deserialization.md)
-  shows how to save and load materials and machines.
-  We'll define the FLS-364 V1 entirely in YAML and use it in a Rust program.
+- [Deserialization and serialization](serialization_and_deserialization.md)
+  shows how to vary the rotor slot geometry without recompiling our
+  program. We'll investigate current displacement and automate a
+  parameter sweep with Python.
   We'll also introduce [`serde_mosaic`](https://crates.io/crates/serde_mosaic),
   a file-based database that lets several machines share the same material
   definitions.

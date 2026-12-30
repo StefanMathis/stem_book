@@ -1,169 +1,615 @@
-# Serialisation and deserialisation
+# Deserialization and serialization
 
-Once the [machine description](machine_description.md) works in Rust, you
-can save it, load it in another program or edit its inputs without
-recompiling. We will first save the FLS-364 V1 as a self-contained YAML
-document and then load a database version that shares its material
-definitions with other machines.
+So far, we've specified the dimensions of our machines directly in Rust. Imagine
+we want to vary the slot depth of the
+[ASM112 IE2 4 kW](more_examples.md#asynchronous-motor) and calculate the
+[current displacement](machine_description/windings.md#current-displacement)
+resistance correction factor *k*<sub>r</sub> for each design.
 
-[`stem_machine`][stem-machine] provides serialisation and deserialisation
-through its `serde` feature. [Serde][serde] supplies the Rust interfaces;
-this chapter uses [`serde_yaml`][serde-yaml] to read and write YAML.
+Do we really need to edit our source code and recompile our program for every
+new slot geometry?
 
-Run the worked example for this chapter from the book repository. It uses
-the same [library layout](refactoring_our_cargo_project.md) as `my_machines`,
-with additional dependencies for serialisation and a directory of YAML files.
-The fragments below show parts of the
-[serialisation program][serialization-source] and its
-[persistence helpers][persistence-source].
+## Setting up a parameter sweep
 
-## Save and reload a machine
+### Serialized machine description
 
-Start with the `RotMachine` constructed in Rust. The companion example
-serialises it to a YAML string and immediately deserialises that string as a
-`RotMachine`. This is a *round trip*: the representation changes, but the
-machine data should describe the same motor.
+Instead of compiling the machine description into our executable, let's
+supply it at runtime. We could, for example, store the description in a
+file and pass its path to the executable as a command-line argument.
 
-```rust
-{{#include ../book_examples/src/persistence.rs:round_trip}}
+Converting a machine description into such a representation is called
+_serialization_, reconstructing it from that representation is called
+_deserialization_. stem supports both through [Serde][serde] and leaves the
+choice of data format to the application developer. For example, you could
+use YAML, JSON or a compatible binary format.
+
+To automate the parameter sweep, we use a Python script which creates the
+machine description with the modified slot depth, invokes the Rust executable
+and records the results. For the file format, we'll use JSON because Python's
+standard library can read and write it.
+
+![Python reads asm112.json and writes trial.json for each slot depth. The Rust executable returns the resistances and correction factor on standard output. Python collects the results in sweep.csv.](img/slot_sweep_workflow.svg)
+
+**Build step:** Create `asm112.json` alongside `Cargo.toml` in the
+[refactored `my_machines` project](refactoring_our_cargo_project.md).
+Expand the following block and copy the complete description into the file.
+
+<details>
+<summary>ASM112 IE2 4 kW — <code>asm112.json</code></summary>
+
+<!-- tutorial: input asm112.json -->
+```json
+{{#include ../book_examples/tutorial/asm112.json}}
 ```
 
-Prefer comparing properties of the restored machine to comparing YAML text.
-For example, the test evaluates the same stator phase resistance at **120 °C**
-on both machines. That checks that the winding and its conductor's
-temperature-dependent resistivity survived the round trip. In this test
-excerpt, `motor` is the original machine and `restored` comes from
-`yaml_round_trip`. The test imports `assert_abs_diff_eq!` from `approxim`.
+</details>
 
-```rust
-{{#include ../book_examples/tests/serialization.rs:check_resistance}}
+To create this file by hand, we need to know the serialized representation
+of each component. But many of these components, such as
+[`SemiTrapezoidSlot`][semi], are opaque structs. Do we have to read stem's
+source code?
+
+Fortunately, no, because deserialization and serialization are first-class
+features of stem. You'll find examples in the API documentation of the
+predefined components. For instance, the
+[**Serialization and deserialization**][semi-serde] section of
+`SemiTrapezoidSlot` shows how to deserialize a slot from a YAML string.
+
+### Physical quantities and units
+
+In `asm112.json`, we've written physical quantities as strings containing
+both a value and a unit. Here's an excerpt from `stator.core`:
+
+```json
+"air_gap_radius": "51.5 mm",
+"yoke_radius": "85 mm",
+"axial_length": "165 mm"
 ```
 
-To save the YAML and read it back from disk, run these commands from the
-book repository root. The export writes YAML to standard output and status
-messages to standard error, so only the description goes into the file.
+You'll also find compound units, for example in the electrical resistivity
+of the die-cast aluminium in `rotor.winding.SquirrelCageWinding.wire.CastWire`:
+
+```json
+"electrical_resistivity": {
+  "FirstOrderTaylor": {
+    "base_value": "1 / 37 m/MS",
+    "expansion_point": "20 °C",
+    "slope": "0.4 % / K"
+  }
+}
+```
+
+stem uses [`dyn_quantity`][dyn-quantity] to parse these quantity strings,
+convert the values to SI units and check the resulting dimensions against those
+expected by each field. For example, we could specify the stator's air-gap
+radius as `"0.0515 m"` or even `"51.5 g * m / kg"`[^weird-length].
+But `"0.0515 s"` would cause a deserialization error: the `air_gap_radius`
+field of [`RotCore`][core] expects a [`Length`][length].
+
+Being able to specify units is convenient when writing a machine description
+by hand. But what about a serialized machine description generated by stem?
+
+By default, stem serializes physical quantities as bare numerical values,
+following the serialization model of [`uom`][uom]. If you'd prefer quantity
+strings including their units, you can opt in using
+[`dyn_quantity::serialize_with_units()`][with-units]. This way, neither you
+nor a receiving program needs to know which units stem uses internally. We'll
+try this out ourselves when [serializing a machine](#round-trip).
+
+For stem itself, either representation works for a round trip. When
+deserializing a bare number, stem interprets it in the base units of the
+expected [`Quantity`][quantity]. For example, we could also write:
+
+<!-- tutorial: bare_radius -->
+```json
+"air_gap_radius": 0.0515
+```
+
+Since stem uses SI units, this specifies a radius of 0.0515 metres, or
+51.5 mm. Notice the absence of quotation marks! If we supplied `"0.0515"`
+instead, `dyn_quantity` would interpret the string as a dimensionless
+quantity, resulting in a deserialization error.
+
+When writing machine descriptions by hand, it is recommended to use quantity
+strings. They make the description easier to read and allow stem to check
+the dimensions of the supplied quantities.
+
+### Creating the executable
+
+The ASM112 is an asynchronous motor with a cast aluminium cage, where the
+aluminium bar fills the entire winding zone of each rotor slot. Unlike the
+[rectangular copper bars](machine_description/wires.md#rotor-wire) of the
+FLS-364 V1, changing the slot depth therefore changes the bar's cross section
+too.
+
+Suppose we'd like to use less aluminium in the cage. We could make the
+rotor slots shallower, leaving the stack length and end rings unchanged.
+The smaller bar cross section would increase the DC resistance, but we'd
+also expect less current displacement. Which effect wins at standstill,
+when the fundamental field of a 50 Hz supply induces currents at 50 Hz
+in the cage?
+
+**Build step:** Replace the `stem_machine` entry under `[dependencies]` in `Cargo.toml`
+with the following two lines. If you enabled `cairo` for the plotting
+experiment, keep it in the feature list alongside `serde`.
+
+<!-- tutorial: serde_dependencies -->
+```toml
+stem_machine = { version = "=0.2.1", features = ["serde"] }
+serde_json = "1"
+```
+
+<details>
+<summary>Did you implement <code>CustomRotorSlot</code> in your project?</summary>
+
+Enabling `serde` changes the requirements of the [`Slot`][slot] trait.
+Cargo also compiles our library when we build the ASM112 executable, so
+the [custom slot we defined for the FLS-364 V1](machine_description/slots.md#defining-your-own-slot)
+needs to meet those requirements too.
+
+**Build step:** Append these entries under `[dependencies]` in `Cargo.toml`:
+
+<!-- tutorial: custom_dependencies -->
+```toml
+serde = { version = "1", features = ["derive"] }
+typetag = "0.2"
+```
+
+In `src/machines/fls_364_v1.rs`, insert this attribute immediately above
+`#[derive(Clone, Debug)]` on `CustomRotorSlot`:
+
+<!-- tutorial: custom_derive -->
+```rust
+{{#include ../book_examples/src/machines/fls_364_v1/custom_slot.rs:custom_slot_derive}}
+```
+
+Insert this one immediately above `impl Slot for CustomRotorSlot`:
+
+<!-- tutorial: custom_registration -->
+```rust
+{{#include ../book_examples/src/machines/fls_364_v1/custom_slot.rs:custom_slot_registration}}
+```
+
+If you tried the custom slot in `rotor()`, restore `Arc::new(rotor_slot())`
+for now. We'll [try both attributes out](#custom-components)
+when we export the FLS-364 V1.
+
+</details>
+
+**Build step:** Create `src/bin/displacement.rs` and compile it:
+
+<!-- tutorial: executable displacement -->
+```rust
+{{#include ../book_examples/src/bin/displacement.rs}}
+```
 
 ```console
-cargo run --locked --manifest-path book_examples/Cargo.toml --example serialization > fls_364_v1.yaml
-cargo run --locked --manifest-path book_examples/Cargo.toml --example serialization -- fls_364_v1.yaml
+cargo build --bin displacement
 ```
 
-The second command reports `FLS-364 V1: geometric air gap 0.600 mm`. It
-opens the file and deserialises it directly, without building the motor in
-Rust first:
+Instead of calling `build()`, we open the file named on the command
+line and ask [`serde_json::from_reader()`][json-reader] to reconstruct
+a `RotMachine`. Subsequently, we calculate the DC and AC (50 Hz) cage phase
+resistances at 20 °C. For *k*<sub>r</sub>, we supply the conductivity and relative
+permeability of the first bar's material to the rotor core's
+[`CurrentDisplacementCalculator`][calculator].
 
+Run the executable directly from the project directory. On Windows, use
+`.\target\debug\displacement.exe` in place of `./target/debug/displacement`.
+
+```console
+./target/debug/displacement asm112.json
+```
+
+<!-- tutorial: displacement -->
+```text
+105.42,120.66,1.1663
+```
+
+The output is written in a terse manner to simplify processing it with the
+Python script. The first two are the DC and 50 Hz phase resistances in µΩ. The
+third is *k*<sub>r</sub>. It applies only to the part of the bar inside the
+stack. The phase resistance also includes the end rings, so dividing
+120.66 by 105.42 does not give 1.1663.
+
+How do we make the slots shallower? Let's move the bottom of each slot
+towards the air gap along the existing sides. We can also go the other
+way, towards the shaft. In both cases the slot opening and the width of
+the rotor teeth along the straight sides stay the same. Here are four
+slots drawn to scale, with the aluminium shown in orange:
+
+![Rotor slots 8, 13, 17.93 and 22.24 mm deep, aligned at the air gap. The slots have the same profile near the opening. The sides of the deepest slot almost meet at the bottom.](img/generated/slot_profiles.svg)
+
+In `asm112.json`, we've specified the tooth width rather than the slot's
+bottom width. The [slot builder][slot-builder] calculates the latter for
+us. All we need to change is `side_height`. Add the 0.68 mm opening height
+to get the total slot depth: 17.25 mm + 0.68 mm = 17.93 mm for the original
+ASM112.
+
+**Optional experiment:** Copy `asm112.json` to `trial.json`. In the rotor's
+`SemiTrapezoidSlot` in `trial.json`, change `side_height` to `"12.32 mm"`
+for a slot depth of 13 mm. Run the same executable on the copy:
+
+```console
+./target/debug/displacement trial.json
+```
+
+<!-- tutorial: shallower_slot -->
+```text
+122.20,129.92,1.0711
+```
+
+The correction factor has decreased, yet both resistances have
+increased! Try `0.01232` without quotation marks instead of `"12.32 mm"`.
+Do you obtain the same result? You can now delete `trial.json`.
+
+### Invalid inputs
+
+**Optional experiment:** Try the following changes to `asm112.json`
+one at a time. Run `./target/debug/displacement asm112.json` after
+each change and undo it before continuing. Both descriptions are valid
+JSON. At what point does each fail?
+
+1. Change the rotor slot's `side_height` from `"17.25 mm"` to `"17.25 kg"`.
+2. Change `air_gap_radius` from `"51.25 mm"` to `"51.5 mm"` in both
+   `rotor.core` and the rotor's `SemiTrapezoidSlot`.
+
+In the first case, look for `SemiTrapezoidFromToothWidthRotWithoutSlopesBuilder` among
+the slot builders the deserializer tried. We've supplied a mass where
+the builder requires a length. In the second case, the air gap radius of the
+rotor becomes equal to that of the stator, therefore the geometric air gap
+vanishes. During deserialization, the same construction checks we encountered on
+the [machine description](machine_description/machine.md) are performed.
+
+### Automating the parameter sweep
+
+Does the phase resistance at 50 Hz keep falling if we make the slots
+deeper than in the original ASM112? Let's try slot depths from 8 to
+22 mm in steps of 1 mm and include the original 17.93 mm for comparison.
+
+How far can we go? The sides meet at a depth of about 22.247 mm.
+The builder requires a positive bottom width, so we'll stop just short
+of that limit at 22.24 mm. As the bottom gets narrower, stem reduces
+the corner radius to fit. We're exploring the geometry here, without
+considering whether we could manufacture such a slot.
+
+**Optional experiment:** With Python 3 installed, create `sweep.py`
+alongside `asm112.json`. Pass the path to the Rust executable as the
+script's only argument. We'll use [`subprocess.check_output()`][check-output]
+from Python's standard library to run the executable.
+
+<!-- tutorial: sweep -->
+```python
+{{#include ../book_examples/tutorial/sweep.py}}
+```
+
+```console
+python3 sweep.py ./target/debug/displacement
+```
+
+The script writes the results to `sweep.csv`. Plotting them against the rotor
+slot depth gives the following:
+
+![From 8 to 22.24 mm, the bar resistance correction factor at 50 Hz rises from 1.0139 to 1.2148. The DC cage phase resistance falls throughout, while the 50 Hz curve levels off near 20 mm.](img/generated/slot_sweep.svg)
+
+At 8 mm, current displacement increases the resistance of the bar inside
+the stack by only 1.4 %, compared with 16.6 % in the original design.
+But the smaller bar cross section raises the DC cage phase resistance
+from 105.42 to 173.65 µΩ. For these slots, that increase more than offsets
+the reduction in *k*<sub>r</sub>: the cage phase resistance at 50 Hz
+rises from 120.66 to 175.87 µΩ.
+
+What about the other end of the sweep? As the sides converge, each extra
+millimetre of depth adds less aluminium. While the DC cage phase resistance
+still falls noticeably beyond 18 mm, the resistance at 50 Hz barely changes.
+In fact, the original ASM112 with its slot depth of 17.93 mm is already
+within 0.4 % of the lowest cage phase resistance at standstill observed in
+our sweep.
+
+## Round trip
+
+Instead of creating the serialized machine description by hand, we can also ask
+stem to do it for us. This enables _saving_ and _loading_ of machines, possibly
+even across different executables. Serializing a machine and then deserializing
+it again (or the other way around) is called a _round trip_.
+
+To illustrate this process, we will now build a workflow which repeats our
+[first mass calculation](refactoring_our_cargo_project.md#running-our-first-executable).
+One executable will serialize the FLS-364 V1 from our library into a YAML file,
+the other one will then deserialize it and calculate the mass of the machine.
+
+**Build step:** Append the following dependency under `[dependencies]`
+in `Cargo.toml`:
+
+<!-- tutorial: dependency serde_yaml -->
+```toml
+serde_yaml = "0.8"
+```
+
+Create `src/bin/export.rs`:
+
+<!-- tutorial: executable export -->
 ```rust
-{{#include ../book_examples/src/persistence.rs:read_yaml}}
+{{#include ../book_examples/src/bin/export.rs}}
 ```
 
-## Units and the YAML representation
+Create `src/bin/mass.rs`:
 
-The self-contained document starts with `name`, `stator` and `rotor`. Each
-assembly contains a `core` and may contain a `winding`. A field such as the
-core's `air_gap` includes a variant name, `SlottedAirGap` in this example,
-followed by that variant's parameters. The variant tells the deserialiser
-which concrete geometry to reconstruct. Here `air_gap` describes the shape
-of a core's air-gap surface. stem calculates the rotary machine's geometric
-air gap from the assembled geometry.
+<!-- tutorial: executable mass -->
+```rust
+{{#include ../book_examples/src/bin/mass.rs}}
+```
 
-What about the [custom rotor slot](machine_description/slots.md#defining-your-own-slot)?
-With `stem_machine`'s `serde` feature enabled, the [companion example][custom-slot]
-derives `serde::Serialize` and `serde::Deserialize` for `CustomRotorSlot`
-and adds `#[typetag::serde]` to its `impl Slot` block. This registers the
-type so the reader can reconstruct it behind `Arc<dyn Slot>`. The dimensions
-are fixed in Rust, so the YAML identifies the type but contains no point
-coordinates. The program reading the file must include that implementation.
+The first executable writes the serialized YAML representation of the FLS-364 V1
+to standard output, which we redirect to `exported.yaml`. The
+second executable reads the file contents and deserializes them into a
+[`Machine`][machine]. This enum can hold either a `RotMachine` or a
+`LinMachine`, so we can calculate the [mass][mass] of both rotary and linear
+machines with the same program.
 
-The round-trip example uses [`serialize_with_units`][with-units] to emit
-unit strings for fields that support them. The exported
-`stator.core.air_gap_radius` is `0.055 m`. Edit it to `55 mm` and re-run the
-load command: it should report the same geometric air gap. You can also
-write the bare number `0.055`, which this length field interprets in metres.
-With a unit string the deserialiser can check the dimension; a bare number
-has no explicit dimension to check. Angle fields such as `slot_angle` can
-likewise distinguish `10 deg` from a bare value in radians.
+The full workflow can be run with the following console commands:
 
-For a hand-written file, use explicit units where the field supports them.
-The unit parser also accepts expressions: the copper entry below uses
-`1 / 56 m/MS` for the reference resistivity, equivalent to
-`(1 / 56) × 10⁻⁶ Ω·m`. The database files use compact material definitions
-such as `FirstOrderTaylor`; the serialiser may write a more detailed
-representation of the same property.
+```console
+cargo build --bin mass
+cargo run --bin export > exported.yaml
+./target/debug/mass exported.yaml
+```
 
-## Reusing materials
+<!-- tutorial: masses exported.yaml -->
+```text
+FLS-364 V1: 25.599 kg
+```
 
-An exported file is self-contained: it includes the material data needed
-to reconstruct the machine. In a collection of machine descriptions,
-repeating the copper or electrical-steel data in every file makes updates
-harder. A [`serde_mosaic`][serde-mosaic] database stores those entries
-separately and resolves references by name when it loads a machine.
+Opening `exported.yaml` shows that the serialization model of [`uom`][uom] has
+been used: All the units are gone and the quantities are represented by raw
+numerical values. For example, the `air_gap_radius` of the stator is given as
+`0.055`, its numerical value in metres. As discussed
+[earlier](#physical-quantities-and-units), we can ask stem to provide the units
+alongside the values using [`serialize_with_units()`][with-units]:
 
-In the database's FLS-364 V1, the winding's `conductor_material` contains
-only `name: Copper`. The actual definition is in `Material/Copper.yaml`.
-The reference temperature and the relative slope in this file set the same
-temperature dependence used by the Rust example.
+**Build step:** To include units in the output, append the following
+dependency under `[dependencies]` in `Cargo.toml`:
 
+<!-- tutorial: dependency dyn_quantity -->
+```toml
+dyn_quantity = { version = "0.6", features = ["serde"] }
+```
+
+Replace the `let yaml = …` statement in `src/bin/export.rs` with:
+
+<!-- tutorial: with_units -->
+```rust
+let yaml = dyn_quantity::serialize_with_units(|| serde_yaml::to_string(&motor))?;
+```
+
+Now rerun the workflow:
+
+```console
+cargo build --bin mass
+cargo run --bin export > exported.yaml
+./target/debug/mass exported.yaml
+```
+
+`exported.yaml` now includes units alongside the numerical values for fields
+which support quantities. The stator's `air_gap_radius` now reads `0.055 m`.
+
+A round trip preserves the machine's properties, not the wording of a file. For
+example, if we serialize the contents of `asm112.json` from earlier, values
+originally given in millimetres are now given in metres. To check that the
+temperature dependence of copper's resistivity survives the round trip,
+the [companion test][round-trip] compares the stator phase resistance of
+the FLS-364 V1 before and after the round trip at 20, 70 and 120 °C.
+
+## Custom components
+
+**Optional experiment:** If you kept `CustomRotorSlot`, can we send
+someone our FLS-364 V1 with that slot simply by sending them a YAML file?
+
+In `rotor()` in `src/machines/fls_364_v1.rs`, replace
+`Arc::new(rotor_slot())` with `Arc::new(CustomRotorSlot)`. Export the
+machine to a separate file and try reading it with the same `mass`
+executable:
+
+```console
+cargo run --bin export > custom.yaml
+./target/debug/mass custom.yaml
+```
+
+The export succeeds, but `mass` reports an unknown `CustomRotorSlot`. This is
+due to the fact that `mass` does not know about `CustomRotorSlot`, because it
+does not link against the `my_machines` library (note that `export` uses
+`my_machines`).[^typetag]
+
+To link against the library, add this line at the top of `src/bin/mass.rs`:
+
+<!-- tutorial: link_custom_slot -->
+```rust
+use my_machines as _;
+```
+
+Rebuild just the receiving executable and read the same file again:
+
+```console
+cargo build --bin mass
+./target/debug/mass custom.yaml
+```
+
+<!-- tutorial: masses custom.yaml -->
+```text
+FLS-364 V1: 25.599 kg
+```
+
+The two slots describe the same geometry, so we get the same mass.
+Restore `Arc::new(rotor_slot())` in `rotor()` and remove the added
+`use` statement from `src/bin/mass.rs` afterwards.
+
+## Reusing material definitions
+
+In `exported.yaml`, you'll find three definitions of copper: one for each
+strand group and another for the rotor cage. If we wanted to change the
+electrical resistivity of copper in this file, we'd have to edit all three. This
+section shows how we can use a shared database to avoid this.
+
+**Build step:** Create `fls_364_v1.yaml` and `linear_spm.yaml` alongside
+`Cargo.toml` using the following hand-written descriptions. The second
+machine is the [linear SPM motor](more_examples.md#linear-spm-motor).
+
+<details>
+<summary>FLS-364 V1 — <code>fls_364_v1.yaml</code></summary>
+
+<!-- tutorial: input fls_364_v1.yaml -->
+```yaml
+{{#include ../book_examples/tutorial/fls_364_v1.yaml}}
+```
+
+</details>
+
+<details>
+<summary>Linear SPM motor — <code>linear_spm.yaml</code></summary>
+
+<!-- tutorial: input linear_spm.yaml -->
+```yaml
+{{#include ../book_examples/tutorial/linear_spm.yaml}}
+```
+
+</details>
+
+```console
+./target/debug/mass fls_364_v1.yaml linear_spm.yaml
+```
+
+<!-- tutorial: masses fls_364_v1.yaml linear_spm.yaml -->
+```text
+FLS-364 V1: 25.599 kg
+Linear SPM: 0.780 kg
+```
+
+`fls_364_v1.yaml` shows one way we can solve this problem using a YAML anchor
+(`&copper`) and two aliases (`*copper`) to reuse the copper definition within
+that file. However, JSON (and many other formats) does not have such a
+mechanism. Furthermore, an alias in `linear_spm.yaml` can't refer to an anchor
+in `fls_364_v1.yaml`, so we still cannot share the material definition across
+multiple files.
+
+When we [refactored our project](refactoring_our_cargo_project.md), we
+moved the material definitions into `src/materials.rs`. Let's do something
+similar with our files. We'll use [`serde_mosaic`][mosaic] to store copper
+as a separate entry in a file-based database and refer to it by name.
+
+**Build step:** Create the following directory structure alongside
+`Cargo.toml`. Copy the two indicated machine files into their respective
+directories, keeping the originals for `mass`.
+
+```text
+database/
+├── Material/
+│   └── Copper.yaml
+└── Machine/
+    ├── FLS-364 V1.yaml    ← copy of fls_364_v1.yaml
+    └── Linear SPM.yaml    ← copy of linear_spm.yaml
+```
+
+Create `database/Material/Copper.yaml` with the following contents.
+This entry also includes thermal properties for use in other calculations.
+
+<!-- tutorial: copper_entry -->
 ```yaml
 {{#include ../book_examples/database/Material/Copper.yaml}}
 ```
 
-The companion crate opens its database relative to its own `Cargo.toml`.
-That way, all examples can share the same materials regardless of the
-directory from which we run Cargo.
+**Build step:** In both copies in `database/Machine`, indent the entire
+machine description by two spaces and add `Machine:` above it, just as
+`Copper.yaml` starts with `Material:`.
 
-```rust
-{{#include ../book_examples/src/persistence.rs:database}}
+In each file, find `name: Copper` and delete
+the copper properties below it, from `mass_density` up to and including `slope`.
+In `FLS-364 V1.yaml`, remove the `&copper` anchor and replace both
+`conductor_material: *copper` lines with the same reference. Each wire
+should now contain this excerpt, indented to match its surroundings:
+
+```yaml
+conductor_material:
+  name: Copper
 ```
 
-`read` takes the entry name, `FLS-364 V1`, and uses the expected
-`RotMachine` type to locate and read the machine:
+We've left all other materials in the machine files. You can also
+[store them separately][database], just as we did with copper.
 
-```rust
-{{#include ../book_examples/examples/serialization.rs:read_database}}
+**Build step:** Append the following dependency under `[dependencies]`
+in `Cargo.toml`:
+
+<!-- tutorial: dependency serde_mosaic -->
+```toml
+serde_mosaic = { version = "0.3", features = ["serde_yaml"] }
 ```
 
-<a id="motor-yaml-example"></a>
+Create `src/bin/catalogue.rs` and run it from the project directory:
 
-The [complete database entry][database-machine] is stored as
-`RotMachine/FLS-364 V1.yaml`. It starts with a `RotMachine` key, unlike the
-self-contained document, and its named materials must be resolved by the
-database manager. The [database][database] uses the same M270-50A magnetisation
-data and Jordan coefficients as the [Rust example](machine_description/materials.md#electrical-steel).
-It also supplies properties such as heat capacity and thermal conductivity.
-
-If you tried the [linear SPM motor](more_examples.md#linear-spm-motor),
-compare its [database entry][linear-yaml] with the rotary example. It
-starts with `LinMachine` and specifies `geometric_air_gap: 2 mm` explicitly.
-The `surface_magnet_assembly` belongs to `rotor`, alongside `core`.
-
-## Validation and troubleshooting
-
-Valid YAML is only the first requirement. When a file fails to load, check
-the input at three levels:
-
-1. **Fields and units.** Check that required fields are present and that each
-   unit matches its physical quantity. The example below deliberately puts
-   kilograms in a length field.
-2. **Component variants and references.** Check the spelling of tags such
-   as `SlottedAirGap`. In a database entry, check that the referenced
-   material exists under the name given in the machine file.
-3. **Construction.** Deserialisation applies the same checks as construction
-   in Rust. For example, setting the rotor's air-gap radius to `55 mm` would
-   match the stator radius and reduce the geometric air gap to zero. The
-   machine is rejected even though both lengths are valid.
-
+<!-- tutorial: executable catalogue -->
 ```rust
-{{#include ../book_examples/tests/serialization.rs:wrong_dimensions}}
+{{#include ../book_examples/src/bin/catalogue.rs}}
 ```
 
-[stem-machine]: https://docs.rs/stem_machine/0.2.0/stem_machine/#serialization-and-deserialization
+```console
+cargo run --bin catalogue
+```
+
+<!-- tutorial: output -->
+```text
+FLS-364 V1: 25.599 kg
+Linear SPM: 0.780 kg
+```
+
+How did [`DatabaseManager::read()`][read] find the right files? The
+expected type gives it the directory, e.g. `Machine`, and the name
+gives it the entry, `FLS-364 V1`. When it encounters the reference to
+copper, it looks up `Material/Copper.yaml` for us.
+
+As an added bonus, `DatabaseManager` lets us reuse the material data in
+memory, even across different machines. In our example, all the
+`Arc<Material>` references to copper point to the same `Material` instance.
+The executable verifies this by comparing their memory addresses via
+[`Arc::ptr_eq()`][ptr-eq]. Comparing the material properties by value via `==`
+wouldn't tell us whether the two machines share a single instance or each has
+its own copy.
+
+For the parameter sweep, a self-contained file was convenient: Python
+could pass the entire machine to the Rust program in one file. For a
+collection of designs that should all use the same material data, we
+now have just one copper entry to maintain.
+
+[^weird-length]: The mass dimensions cancel. Since 1 g is 0.001 kg,
+    multiplying a metre by the ratio g/kg gives a millimetre.
+[^typetag]: The slotted air gap stores its slot as an `Arc<dyn Slot>`.
+    To deserialize the trait object, the [`typetag`][typetag] crate builds
+    a registry of the `Slot` implementations linked into the executable
+    (this is why we needed to add the `#[typetag::serde]`
+    macro to `impl Slot for CustomRotorSlot`). During deserialization, it looks
+    up `CustomRotorSlot` within the registry. If `my_machines` is not linked
+    into the `mass` executable, there is no entry for `CustomRotorSlot` in the
+    registry and deserialization fails. The predefined components used in
+    this example are available to `mass` through `stem_machine` and its
+    dependencies.
+
+[quantity]: https://docs.rs/uom/0.36.0/uom/si/struct.Quantity.html
+[uom]: https://crates.io/crates/uom
 [serde]: https://serde.rs/
-[serde-yaml]: https://crates.io/crates/serde_yaml
+[json-reader]: https://docs.rs/serde_json/1.0.157/serde_json/fn.from_reader.html
+[calculator]: https://docs.rs/stem_slot/0.5.6/stem_slot/current_displacement/struct.CurrentDisplacementCalculator.html#method.eval
+[check-output]: https://docs.python.org/3/library/subprocess.html#subprocess.check_output
+[slot]: https://docs.rs/stem_slot/0.5.6/stem_slot/slot/trait.Slot.html
+[typetag]: https://crates.io/crates/typetag
+[machine]: https://docs.rs/stem_machine/0.2.1/stem_machine/machine/enum.Machine.html
+[mass]: https://docs.rs/stem_machine/0.2.1/stem_machine/machine/trait.MachineExt.html#method.mass
+[core]: https://docs.rs/stem_core/0.4.8/stem_core/core/rot/struct.RotCore.html#serialization-and-deserialization
+[semi]: https://docs.rs/stem_slot/0.5.6/stem_slot/semi_trapezoid/struct.SemiTrapezoidSlot.html
+[slot-builder]: https://docs.rs/stem_slot/0.5.6/stem_slot/semi_trapezoid/struct.SemiTrapezoidFromToothWidthRotWithoutSlopesBuilder.html
+[semi-serde]: https://docs.rs/stem_slot/0.5.6/stem_slot/semi_trapezoid/struct.SemiTrapezoidSlot.html#serialization-and-deserialization
+[dyn-quantity]: https://docs.rs/dyn_quantity/0.6.2/dyn_quantity/quantity/struct.DynQuantity.html#serialization-and-deserialization
 [with-units]: https://docs.rs/dyn_quantity/0.6.2/dyn_quantity/quantity/serde_impl/fn.serialize_with_units.html
-[serde-mosaic]: https://crates.io/crates/serde_mosaic
+[round-trip]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/tests/serialization.rs
+[mosaic]: https://docs.rs/serde_mosaic/0.3.0/serde_mosaic/
+[read]: https://docs.rs/serde_mosaic/0.3.0/serde_mosaic/database_manager/struct.DatabaseManager.html#method.read
+[ptr-eq]: https://doc.rust-lang.org/std/sync/struct.Arc.html#method.ptr_eq
 [database]: https://github.com/StefanMathis/stem_book/tree/main/book_examples/database
-[database-machine]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/database/RotMachine/FLS-364%20V1.yaml
-[linear-yaml]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/database/LinMachine/Linear%20SPM.yaml
-[serialization-source]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/examples/serialization.rs
-[persistence-source]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/src/persistence.rs
-[custom-slot]: https://github.com/StefanMathis/stem_book/blob/main/book_examples/src/machines/fls_364_v1/custom_slot.rs
+[length]: https://docs.rs/uom/0.36.0/uom/si/f64/type.Length.html

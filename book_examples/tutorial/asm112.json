@@ -1,0 +1,276 @@
+{
+  "name": "ASM112 IE2 4 kW",
+  "stator": {
+    "core": {
+      "air_gap_radius": "51.5 mm",
+      "yoke_radius": "85 mm",
+      "axial_length": "165 mm",
+      "axial_coil_overhang": "6 mm",
+      "iron_fill_factor": 0.95,
+      "material": {
+        "name": "M800-50A",
+        "relative_permeability": {
+          "FerromagneticPermeability": {
+            "field_strength": "[ 0.0, 130.0, 141.0, 153.0, 166.0, 181.0, 198.0, 221.0, 252.0, 304.0, 409.0, 680.0, 1540.0, 3789.0, 7752.0, 13730.0 ] A/m",
+            "polarization": "[ 0.0, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9 ] T",
+            "iron_fill_factor": 0.95
+          }
+        },
+        "iron_losses": {
+          "JordanModel": [
+            {
+              "frequency": "50 Hz",
+              "characteristic": [
+                {"flux_density": "0.5 T", "specific_loss": "0.86 W/kg"},
+                {"flux_density": "0.6 T", "specific_loss": "1.16 W/kg"},
+                {"flux_density": "0.7 T", "specific_loss": "1.47 W/kg"},
+                {"flux_density": "0.8 T", "specific_loss": "1.82 W/kg"},
+                {"flux_density": "0.9 T", "specific_loss": "2.2 W/kg"},
+                {"flux_density": "1.0 T", "specific_loss": "2.6 W/kg"},
+                {"flux_density": "1.1 T", "specific_loss": "3.06 W/kg"},
+                {"flux_density": "1.2 T", "specific_loss": "3.57 W/kg"},
+                {"flux_density": "1.3 T", "specific_loss": "4.14 W/kg"},
+                {"flux_density": "1.4 T", "specific_loss": "4.79 W/kg"},
+                {"flux_density": "1.5 T", "specific_loss": "5.52 W/kg"},
+                {"flux_density": "1.6 T", "specific_loss": "6.37 W/kg"},
+                {"flux_density": "1.7 T", "specific_loss": "7.08 W/kg"},
+                {"flux_density": "1.8 T", "specific_loss": "7.65 W/kg"},
+                {"flux_density": "1.9 T", "specific_loss": "8.12 W/kg"}
+              ]
+            },
+            {
+              "frequency": "100 Hz",
+              "characteristic": [
+                {"flux_density": "0.5 T", "specific_loss": "1.93 W/kg"},
+                {"flux_density": "0.6 T", "specific_loss": "2.62 W/kg"},
+                {"flux_density": "0.7 T", "specific_loss": "3.38 W/kg"},
+                {"flux_density": "0.8 T", "specific_loss": "4.22 W/kg"},
+                {"flux_density": "0.9 T", "specific_loss": "5.15 W/kg"},
+                {"flux_density": "1.0 T", "specific_loss": "6.19 W/kg"},
+                {"flux_density": "1.1 T", "specific_loss": "7.34 W/kg"},
+                {"flux_density": "1.2 T", "specific_loss": "8.65 W/kg"},
+                {"flux_density": "1.3 T", "specific_loss": "10.11 W/kg"},
+                {"flux_density": "1.4 T", "specific_loss": "11.74 W/kg"},
+                {"flux_density": "1.5 T", "specific_loss": "13.56 W/kg"}
+              ]
+            },
+            {
+              "frequency": "200 Hz",
+              "characteristic": [
+                {"flux_density": "0.5 T", "specific_loss": "4.63 W/kg"},
+                {"flux_density": "0.6 T", "specific_loss": "6.37 W/kg"},
+                {"flux_density": "0.7 T", "specific_loss": "8.35 W/kg"},
+                {"flux_density": "0.8 T", "specific_loss": "10.59 W/kg"},
+                {"flux_density": "0.9 T", "specific_loss": "13.2 W/kg"},
+                {"flux_density": "1.0 T", "specific_loss": "16.15 W/kg"},
+                {"flux_density": "1.1 T", "specific_loss": "19.31 W/kg"},
+                {"flux_density": "1.2 T", "specific_loss": "23.08 W/kg"},
+                {"flux_density": "1.3 T", "specific_loss": "27.24 W/kg"},
+                {"flux_density": "1.4 T", "specific_loss": "32.42 W/kg"},
+                {"flux_density": "1.5 T", "specific_loss": "37.56 W/kg"}
+              ]
+            }
+          ]
+        },
+        "intrinsic_coercivity": "5 A/m",
+        "mass_density": "7650 kg/m^3",
+        "electrical_resistivity": "0.48e-6 Ohm*m",
+        "heat_capacity": "435 J/kg/K",
+        "thermal_conductivity": "30 W/m/K"
+      },
+      "pole_pairs": 2,
+      "skew_angle": "0 deg",
+      "air_gap": {
+        "SlottedAirGap": {
+          "slots": 36,
+          "starts_in_slot_middle": false,
+          "carter_factor_model": "Bin12",
+          "slot": {
+            "SemiTrapezoidSlot": {
+              "bottom_width": "6.91 mm",
+              "opening_width": "2.5 mm",
+              "height": "17.3 mm",
+              "opening_height": "0.62 mm",
+              "slot_angle": "10 deg",
+              "bottom_radius": "1.2 mm",
+              "top_radius": "1 mm",
+              "opening_radius": "0 mm",
+              "consider_tooth_tip_leakage": true
+            }
+          }
+        }
+      }
+    },
+    "winding": {
+      "DistributedWinding": {
+        "slots": 36,
+        "pole_pairs": 2,
+        "phases": 3,
+        "layers": 1,
+        "coil_throw_reduction": 0,
+        "zone_shift": 0,
+        "turns_per_coil": 42,
+        "parallel_paths": 1,
+        "connection": "Delta",
+        "end_winding_leakage_coefficient": 0.25,
+        "wire": {
+          "StrandedWire": [
+            {
+              "wire": {
+                "RoundWire": {
+                  "conductor_material": {
+                    "name": "Copper",
+                    "mass_density": "8920 kg/m^3",
+                    "electrical_resistivity": {
+                      "FirstOrderTaylor": {
+                        "base_value": "1 / 56 m/MS",
+                        "expansion_point": "20 °C",
+                        "slope": "0.393 % / K"
+                      }
+                    }
+                  },
+                  "outer_diameter": "0.63 mm",
+                  "inner_diameter": "0 mm",
+                  "insulation_thickness": "0.04725 mm"
+                }
+              },
+              "num_wires": 3
+            }
+          ]
+        },
+        "winding_table_constructor": "Tingley",
+        "concentric_coils": false
+      }
+    }
+  },
+  "rotor": {
+    "core": {
+      "air_gap_radius": "51.25 mm",
+      "yoke_radius": "19 mm",
+      "axial_length": "165 mm",
+      "axial_coil_overhang": "0 mm",
+      "iron_fill_factor": 0.95,
+      "material": {
+        "name": "M800-50A",
+        "relative_permeability": {
+          "FerromagneticPermeability": {
+            "field_strength": "[ 0.0, 130.0, 141.0, 153.0, 166.0, 181.0, 198.0, 221.0, 252.0, 304.0, 409.0, 680.0, 1540.0, 3789.0, 7752.0, 13730.0 ] A/m",
+            "polarization": "[ 0.0, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9 ] T",
+            "iron_fill_factor": 0.95
+          }
+        },
+        "iron_losses": {
+          "JordanModel": [
+            {
+              "frequency": "50 Hz",
+              "characteristic": [
+                {"flux_density": "0.5 T", "specific_loss": "0.86 W/kg"},
+                {"flux_density": "0.6 T", "specific_loss": "1.16 W/kg"},
+                {"flux_density": "0.7 T", "specific_loss": "1.47 W/kg"},
+                {"flux_density": "0.8 T", "specific_loss": "1.82 W/kg"},
+                {"flux_density": "0.9 T", "specific_loss": "2.2 W/kg"},
+                {"flux_density": "1.0 T", "specific_loss": "2.6 W/kg"},
+                {"flux_density": "1.1 T", "specific_loss": "3.06 W/kg"},
+                {"flux_density": "1.2 T", "specific_loss": "3.57 W/kg"},
+                {"flux_density": "1.3 T", "specific_loss": "4.14 W/kg"},
+                {"flux_density": "1.4 T", "specific_loss": "4.79 W/kg"},
+                {"flux_density": "1.5 T", "specific_loss": "5.52 W/kg"},
+                {"flux_density": "1.6 T", "specific_loss": "6.37 W/kg"},
+                {"flux_density": "1.7 T", "specific_loss": "7.08 W/kg"},
+                {"flux_density": "1.8 T", "specific_loss": "7.65 W/kg"},
+                {"flux_density": "1.9 T", "specific_loss": "8.12 W/kg"}
+              ]
+            },
+            {
+              "frequency": "100 Hz",
+              "characteristic": [
+                {"flux_density": "0.5 T", "specific_loss": "1.93 W/kg"},
+                {"flux_density": "0.6 T", "specific_loss": "2.62 W/kg"},
+                {"flux_density": "0.7 T", "specific_loss": "3.38 W/kg"},
+                {"flux_density": "0.8 T", "specific_loss": "4.22 W/kg"},
+                {"flux_density": "0.9 T", "specific_loss": "5.15 W/kg"},
+                {"flux_density": "1.0 T", "specific_loss": "6.19 W/kg"},
+                {"flux_density": "1.1 T", "specific_loss": "7.34 W/kg"},
+                {"flux_density": "1.2 T", "specific_loss": "8.65 W/kg"},
+                {"flux_density": "1.3 T", "specific_loss": "10.11 W/kg"},
+                {"flux_density": "1.4 T", "specific_loss": "11.74 W/kg"},
+                {"flux_density": "1.5 T", "specific_loss": "13.56 W/kg"}
+              ]
+            },
+            {
+              "frequency": "200 Hz",
+              "characteristic": [
+                {"flux_density": "0.5 T", "specific_loss": "4.63 W/kg"},
+                {"flux_density": "0.6 T", "specific_loss": "6.37 W/kg"},
+                {"flux_density": "0.7 T", "specific_loss": "8.35 W/kg"},
+                {"flux_density": "0.8 T", "specific_loss": "10.59 W/kg"},
+                {"flux_density": "0.9 T", "specific_loss": "13.2 W/kg"},
+                {"flux_density": "1.0 T", "specific_loss": "16.15 W/kg"},
+                {"flux_density": "1.1 T", "specific_loss": "19.31 W/kg"},
+                {"flux_density": "1.2 T", "specific_loss": "23.08 W/kg"},
+                {"flux_density": "1.3 T", "specific_loss": "27.24 W/kg"},
+                {"flux_density": "1.4 T", "specific_loss": "32.42 W/kg"},
+                {"flux_density": "1.5 T", "specific_loss": "37.56 W/kg"}
+              ]
+            }
+          ]
+        },
+        "intrinsic_coercivity": "5 A/m",
+        "mass_density": "7650 kg/m^3",
+        "electrical_resistivity": "0.48e-6 Ohm*m",
+        "heat_capacity": "435 J/kg/K",
+        "thermal_conductivity": "30 W/m/K"
+      },
+      "pole_pairs": 2,
+      "skew_angle": "0 deg",
+      "air_gap": {
+        "SlottedAirGap": {
+          "slots": 28,
+          "starts_in_slot_middle": false,
+          "carter_factor_model": "Bin12",
+          "slot": {
+            "SemiTrapezoidSlot": {
+              "tooth_width": "6.493984890485367 mm",
+              "air_gap_radius": "51.25 mm",
+              "yoke_radius": "19 mm",
+              "slots": 28,
+              "opening_width": "1.1 mm",
+              "side_height": "17.25 mm",
+              "opening_height": "0.68 mm",
+              "bottom_radius": "0.48639178672308433 mm",
+              "top_radius": "1.88 mm",
+              "opening_radius": "0 mm",
+              "consider_tooth_tip_leakage": true
+            }
+          }
+        }
+      }
+    },
+    "winding": {
+      "SquirrelCageWinding": {
+        "slots": 28,
+        "pole_pairs": 2,
+        "end_winding_leakage_coefficient": 0.35,
+        "wire": {
+          "CastWire": {
+            "name": "Die-cast aluminium",
+            "relative_permeability": 1.000022,
+            "mass_density": "2700 kg/m^3",
+            "electrical_resistivity": {
+              "FirstOrderTaylor": {
+                "base_value": "1 / 37 m/MS",
+                "expansion_point": "20 °C",
+                "slope": "0.4 % / K"
+              }
+            },
+            "heat_capacity": "897 J/kg/K",
+            "thermal_conductivity": "237 W/m/K"
+          }
+        },
+        "end_ring_width": "11 mm",
+        "end_ring_height": "22 mm",
+        "consider_current_displacement": true
+      }
+    }
+  }
+}

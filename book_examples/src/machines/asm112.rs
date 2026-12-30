@@ -1,5 +1,5 @@
-// ANCHOR: hefie2_stator
-//! HEFIE2 112L-4, adapted from the `stem_machine` 0.2.0 test database.
+// ANCHOR: asm112_stator
+//! ASM112 IE2 4 kW, a four-pole asynchronous motor with a cast aluminium cage.
 
 use std::{
     num::{NonZeroU16, NonZeroUsize},
@@ -73,9 +73,9 @@ fn stator(steel: Arc<Material>) -> Result<RotAssembly, Box<dyn std::error::Error
     })?;
     Ok(RotAssembly::new(core, Some(Arc::new(winding)), None, None)?)
 }
-// ANCHOR_END: hefie2_stator
+// ANCHOR_END: asm112_stator
 
-// ANCHOR: hefie2_rotor
+// ANCHOR: asm112_rotor
 fn rotor_slot() -> Result<SemiTrapezoidSlot, stem_machine::stem_slot::error::Error> {
     let mm = Length::new::<millimeter>;
     let bottom_radius = mm(0.486_391_786_723_084_3);
@@ -126,13 +126,13 @@ fn rotor(steel: Arc<Material>) -> Result<RotAssembly, Box<dyn std::error::Error>
     rotor.set_is_stator(false);
     Ok(rotor)
 }
-// ANCHOR_END: hefie2_rotor
+// ANCHOR_END: asm112_rotor
 
-// ANCHOR: hefie2_build
+// ANCHOR: asm112_build
 pub fn build() -> Result<RotMachine, Box<dyn std::error::Error>> {
     let steel = m800_50a();
     let stator = stator(steel.clone())?;
     let rotor = rotor(steel)?;
-    Ok(RotMachine::new("HEFIE2 112L-4".into(), stator, rotor)?)
+    Ok(RotMachine::new("ASM112 IE2 4 kW".into(), stator, rotor)?)
 }
-// ANCHOR_END: hefie2_build
+// ANCHOR_END: asm112_build

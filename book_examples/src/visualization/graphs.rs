@@ -1,4 +1,4 @@
-//! Quantitative plots for the material and winding experiments.
+//! Quantitative plots for the material, winding and slot experiments.
 
 use std::{error::Error, num::NonZeroU16, ops::Range, path::Path};
 
@@ -10,6 +10,80 @@ use plotters::{
 use stem_machine::prelude::*;
 
 use crate::materials::{B_TESLA, H_A_PER_M, IRON_FILL_FACTOR};
+
+/// Plot the CSV produced by the reader's Python script, without rerunning the model.
+pub fn plot_slot_sweep(dir: &Path) -> Result<(), Box<dyn Error>> {
+    let csv = std::fs::read_to_string(dir.join("sweep.csv"))?;
+    let mut rows = Vec::new();
+    for line in csv.lines().skip(1) {
+        let values = line
+            .split(',')
+            .map(str::parse::<f64>)
+            .collect::<Result<Vec<_>, _>>()?;
+        let row: [f64; 4] = values
+            .try_into()
+            .map_err(|_| "expected four sweep columns")?;
+        rows.push(row);
+    }
+    super::plot_slot_profiles(dir, &rows)?;
+
+    let path = dir.join("slot_sweep.svg");
+    let root = SVGBackend::new(&path, (960, 380)).into_drawing_area();
+    root.fill(&WHITE)?;
+    let panels = root.split_evenly((1, 2));
+    for (panel, label, range, columns) in [
+        (
+            &panels[0],
+            "Bar resistance correction factor at 50 Hz",
+            1.0..1.23,
+            &[(3, "50 Hz", GREEN_800)][..],
+        ),
+        (
+            &panels[1],
+            "Cage phase resistance (µΩ)",
+            95.0..180.0,
+            &[(1, "DC", BLUE), (2, "50 Hz", RED)][..],
+        ),
+    ] {
+        let mut chart = ChartBuilder::on(panel)
+            .margin(16)
+            .x_label_area_size(48)
+            .y_label_area_size(76)
+            .build_cartesian_2d(7.5..22.75, range)?;
+        chart
+            .configure_mesh()
+            .x_desc("Rotor slot depth (mm)")
+            .y_desc(label)
+            .x_labels(8)
+            .x_label_formatter(&|x| format!("{x:.0}"))
+            .y_labels(6)
+            .max_light_lines(1)
+            .label_style(("sans-serif", 17))
+            .axis_desc_style(("sans-serif", 19))
+            .draw()?;
+        for &(column, name, colour) in columns {
+            let points = rows.iter().map(|row| (row[0], row[column]));
+            chart
+                .draw_series(LineSeries::new(points.clone(), colour.stroke_width(2)))?
+                .label(name)
+                .legend(move |(x, y)| {
+                    PathElement::new([(x, y), (x + 20, y)], colour.stroke_width(2))
+                });
+            chart.draw_series(points.map(|p| Circle::new(p, 4, colour.filled())))?;
+        }
+        if columns.len() > 1 {
+            chart
+                .configure_series_labels()
+                .position(SeriesLabelPosition::UpperRight)
+                .background_style(WHITE)
+                .border_style(BLACK)
+                .label_font(("sans-serif", 17))
+                .draw()?;
+        }
+    }
+    root.present()?;
+    Ok(())
+}
 
 pub(super) fn steel(steel: &Material, dir: &Path) -> Result<(), Box<dyn Error>> {
     let path = dir.join("steel_magnetization.svg");

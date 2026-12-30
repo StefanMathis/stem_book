@@ -1,11 +1,11 @@
 use std::num::NonZeroU16;
 
-use my_machines::machines::{fls_364_v1, hefie2};
+use my_machines::machines::{asm112, fls_364_v1};
 use stem_machine::prelude::*;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let temperature = ThermodynamicTemperature::new::<degree_celsius>(20.0);
-    for motor in [fls_364_v1::build()?, hefie2::build()?] {
+    for motor in [fls_364_v1::build()?, asm112::build()?] {
         let rotor = motor.rotor();
 
         // A: Use the actual bar material.

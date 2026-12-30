@@ -22,7 +22,7 @@ Four aspects are worth a closer look:
 - `Arc<Material>` lets us reuse the return value of the function across multiple
   motor components without copying the material data. For example, each wire of
   a winding has its own `Arc<Material>` instance.
-- In the [database example](../serialization_and_deserialization.md#reusing-materials),
+- In the [database example](../serialization_and_deserialization.md#reusing-material-definitions),
   we use the name `Copper` to look up a `Material` entry.
 - The [`uom`](https://crates.io/crates/uom) crate encodes the dimensions of a
   [`Quantity`](https://docs.rs/uom/0.36.0/uom/si/struct.Quantity.html) in its
@@ -33,7 +33,7 @@ Four aspects are worth a closer look:
   that represents a constant.
 
 `VarQuantity` lets us use either a constant or a function without changing how
-we evaluate the property. For example, the resistivity of copper can be modeled
+we evaluate the property. For example, the resistivity of copper can be modelled
 with a first-order [Taylor series](https://en.wikipedia.org/wiki/Taylor_series)
 instead:
 

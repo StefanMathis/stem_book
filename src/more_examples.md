@@ -11,23 +11,28 @@ book assumes no knowledge of them.
 
 Each example follows the same pattern. We define any additional materials,
 construct the stator and rotor assemblies and finally combine them into a
-machine. Build steps without new concepts are collapsed by default (▶).
+machine. Build steps without new concepts are collapsed by default
+(<span class="details-marker">▶</span>).
 
 ## Asynchronous motor
 
 ### Machine description
 
-The [HEFIE2 112L-4][hefie2] is the asynchronous motor from which the
-FLS-364 V1 was derived. Both machines have 36 stator slots, 28 rotor
-slots and four poles. They also share the same stator and rotor yoke
-radii and axial length.
+The FLS-364 V1 was derived from a four-pole asynchronous motor we'll
+call the **ASM112 IE2 4 kW**. The designation gives us the shaft height
+(112 mm), efficiency class (IE2) and rated output power (4 kW).
 
-| FLS-364 V1 | HEFIE2 112L-4 |
+The ASM112 is based on the standard IEC 112/4.103 stator lamination
+from Kienle + Spiess.[^lamination] Both machines have 36 stator slots,
+28 rotor slots and four poles. They also share the same stator and rotor
+yoke radii and axial length.
+
+| FLS-364 V1 | ASM112 IE2 4 kW |
 | --- | --- |
-| ![Shallow rotor slots above four V-shaped flux barriers](img/generated/fls_364_v1.svg) | ![Deep rotor slots tapering towards the shaft, without flux barriers or magnets](img/generated/hefie2.svg) |
+| ![Shallow rotor slots above four V-shaped flux barriers](img/generated/fls_364_v1.svg) | ![Deep rotor slots tapering towards the shaft, without flux barriers or magnets](img/generated/asm112.svg) |
 
-The side-by-side comparison shows how much deeper the rotor slots of the HEFIE2
-are. Unlike the rotor of the FLS-364 V1, the HEFIE2's rotor has neither
+The side-by-side comparison shows how much deeper the rotor slots of the ASM112
+are. Unlike the rotor of the FLS-364 V1, the ASM112's rotor has neither
 permanent magnets nor flux barriers.
 
 **Build step:** Append two new material definitions to `src/materials.rs`:
@@ -37,31 +42,31 @@ for both cores.
 <details>
 <summary>Die-cast aluminium and M800-50A electrical steel</summary>
 
-<!-- tutorial: add_materials hefie2 -->
+<!-- tutorial: add_materials asm112 -->
 ```rust
-{{#include ../book_examples/src/materials.rs:hefie2_materials}}
+{{#include ../book_examples/src/materials.rs:asm112_materials}}
 ```
 
 </details>
 
-**Build step:** Add `pub mod hefie2;` inside `pub mod machines` in
-`src/lib.rs`. Create `src/machines/hefie2.rs` with the imports and the
+**Build step:** Add `pub mod asm112;` inside `pub mod machines` in
+`src/lib.rs`. Create `src/machines/asm112.rs` with the imports and the
 complete stator assembly. The stator has a single-layer, delta-connected
 winding with 42 turns per coil.
 
 <details>
 <summary>Stator: imports, winding, slot, core and assembly</summary>
 
-<!-- tutorial: module hefie2 -->
+<!-- tutorial: module asm112 -->
 ```rust
-{{#include ../book_examples/src/machines/hefie2.rs:hefie2_stator}}
+{{#include ../book_examples/src/machines/asm112.rs:asm112_stator}}
 ```
 
 </details>
 
 For the cage of the FLS-364 V1, we used a
 [rectangular copper bar](machine_description/wires.md#rotor-wire). In the
-HEFIE2, the aluminium is cast directly into the rotor slots. To describe such a
+ASM112, the aluminium is cast directly into the rotor slots. To describe such a
 bar, we use [`CastWire`][cast], which is essentially a wrapper around the 
 conductor material -- its cross section is determined by the winding zone.
 
@@ -70,40 +75,40 @@ requires the winding zone area to calculate its resistance. Unlike `SffWire`,
 however, `CastWire` doesn't require us to specify a slot fill factor.
 Can you guess what it is?
 
-**Build step:** Append the rotor assembly to `src/machines/hefie2.rs`.
+**Build step:** Append the rotor assembly to `src/machines/asm112.rs`.
 
 <details>
 <summary>Rotor: slot, cast aluminium cage, core and assembly</summary>
 
-<!-- tutorial: module hefie2 -->
+<!-- tutorial: module asm112 -->
 ```rust
-{{#include ../book_examples/src/machines/hefie2.rs:hefie2_rotor}}
+{{#include ../book_examples/src/machines/asm112.rs:asm112_rotor}}
 ```
 
 </details>
 
-**Build step:** Append `build()` to `src/machines/hefie2.rs` to combine
+**Build step:** Append `build()` to `src/machines/asm112.rs` to combine
 the two assemblies. Both cores share the same definition of M800-50A.
 
-<!-- tutorial: module hefie2 -->
+<!-- tutorial: module asm112 -->
 ```rust
-{{#include ../book_examples/src/machines/hefie2.rs:hefie2_build}}
+{{#include ../book_examples/src/machines/asm112.rs:asm112_build}}
 ```
 
-**Build step:** Create `src/bin/hefie2.rs` and run it:
+**Build step:** Create `src/bin/asm112.rs` and run it:
 
-<!-- tutorial: bin hefie2 -->
+<!-- tutorial: bin asm112 -->
 ```rust
-{{#include ../book_examples/src/bin/hefie2.rs}}
+{{#include ../book_examples/src/bin/asm112.rs}}
 ```
 
 ```console
-cargo run --bin hefie2
+cargo run --bin asm112
 ```
 
 <!-- tutorial: output -->
 ```text
-HEFIE2 112L-4: 36 stator slots, 28 rotor bars
+ASM112 IE2 4 kW: 36 stator slots, 28 rotor bars
 Geometric air gap: 0.250 mm
 Rotor slot fill factor: 100 %
 ```
@@ -115,7 +120,7 @@ entire winding zone.
 
 ### Current displacement
 
-Given the depth of the HEFIE2's rotor slots, we'd expect
+Given the depth of the ASM112's rotor slots, we'd expect
 [current displacement](machine_description/windings.md#current-displacement)
 to increase the rotor resistance considerably at standstill. Why would
 someone deliberately design a rotor that way?
@@ -123,7 +128,7 @@ someone deliberately design a rotor that way?
 When starting an asynchronous motor directly from the grid, increasing
 the rotor resistance can increase the starting torque up to a certain
 limit. This can help the motor accelerate under load. During normal
-operation at low slip, however, the rotor resistance should be small to minimise
+operation at low slip, however, the rotor resistance should be small to minimize
 losses.
 
 Remember how the
@@ -133,7 +138,7 @@ advantage of this change. At standstill, current crowds towards the air
 gap. At low slip, it spreads more evenly over the bar's cross section.
 
 How much more pronounced is this effect in the deep rotor slots of the
-HEFIE2 than in the shallow ones of the FLS-364 V1?
+ASM112 than in the shallow ones of the FLS-364 V1?
 
 **Optional experiment:** Create `src/bin/compare_rotors.rs`. Both `build()`
 functions return a `RotMachine`, so we can perform the same calculation
@@ -161,7 +166,7 @@ FLS-364 V1 at 20 °C
   0 Hz   97.03 µΩ  R/R_DC = 1.00  k_r = 1.00
  50 Hz   98.48 µΩ  R/R_DC = 1.01  k_r = 1.02
 300 Hz  143.33 µΩ  R/R_DC = 1.48  k_r = 1.58
-HEFIE2 112L-4 at 20 °C
+ASM112 IE2 4 kW at 20 °C
   0 Hz  105.42 µΩ  R/R_DC = 1.00  k_r = 1.00
  50 Hz  120.66 µΩ  R/R_DC = 1.14  k_r = 1.17
 300 Hz  257.03 µΩ  R/R_DC = 2.44  k_r = 2.65
@@ -169,19 +174,19 @@ HEFIE2 112L-4 at 20 °C
 
 At standstill on a 50 Hz supply, the fundamental field induces currents
 at 50 Hz in both cages. At this frequency, the phase resistance has
-already risen by about 14 % in the HEFIE2, compared with less than 2 %
+already risen by about 14 % in the ASM112, compared with less than 2 %
 in the FLS-364 V1. The difference between the cages is even more pronounced at
 300 Hz. That's the rotor current frequency we found for the
 [fifth and seventh spatial harmonics](machine_description/windings.md#which-frequency-does-the-rotor-see)
 at synchronous speed.
 
 Why is *k*<sub>r</sub> larger than `R/R_DC`? At 300 Hz, the resistance
-of the HEFIE2 bar inside the stack is 2.65 times its DC value, whereas
+of the ASM112 bar inside the stack is 2.65 times its DC value, whereas
 the phase resistance is only 2.44 times its DC value. The phase resistance
 also includes the contributions of the end rings and any bar overhang.
 In this model, those contributions don't change with frequency.
 
-**Optional experiment:** The HEFIE2 has deeper slots, but its bars are
+**Optional experiment:** The ASM112 has deeper slots, but its bars are
 also made of aluminium rather than copper. What happens to *k*<sub>r</sub>
 if we assume copper for both slot profiles?
 
@@ -383,24 +388,28 @@ Run `cargo run --bin linear_spm` again. Look for the two components
 named in the error message. Afterwards, restore `num_tangential` to
 `NonZeroUsize::new(2)` and rerun the program.
 
+[^lamination]: A. Kragten, [*KD 718*](https://kdwindturbines.nl/wp-content/uploads/2025/04/KD-718.pdf),
+    revised April 2025. Section 2.1 (p. 3) identifies the stator lamination.
+    Figure 8 (p. 19) shows the stator and rotor laminations. The motor in the
+    report has a stack length of 140 mm; ours uses 165 mm.
+
 [^magnet-fit]: Three magnets form a valid `MagnetAssembly` on their own.
     Only when [`LinAssembly::new`][lin-assembly] places them on this core
     does the pole pitch come into play. Each group spans 24 mm, so surface
     magnets on adjacent poles overlap by 4 mm.
 
 [coil-layout]: https://docs.rs/stem_types/0.1.0/stem_types/enum.CoilLayout.html#variant.DoubleHorizontal
-[hefie2]: https://docs.rs/crate/stem_machine/0.2.0/source/stem_test_database/src/RotMachine/HEFIE2%20112L-4.yaml
 [cast]: https://docs.rs/stem_wire/0.4.1/stem_wire/cast/struct.CastWire.html
 [sff]: https://docs.rs/stem_wire/0.4.1/stem_wire/sff/struct.SffWire.html
-[calculator]: https://docs.rs/stem_slot/0.5.5/stem_slot/current_displacement/struct.CurrentDisplacementCalculator.html#method.eval
-[wire-at]: https://docs.rs/stem_winding/0.3.0/stem_winding/winding/trait.Winding.html#method.wire_at
-[tooth-coil]: https://docs.rs/stem_winding/0.3.0/stem_winding/winding/tooth_coil/struct.ToothCoilWinding.html
+[calculator]: https://docs.rs/stem_slot/0.5.6/stem_slot/current_displacement/struct.CurrentDisplacementCalculator.html#method.eval
+[wire-at]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/trait.Winding.html#method.wire_at
+[tooth-coil]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/tooth_coil/struct.ToothCoilWinding.html
 [block-magnet]: https://docs.rs/stem_magnet/0.6.4/stem_magnet/block/struct.BlockMagnet.html
 [magnet-assembly]: https://docs.rs/stem_magnet/0.6.4/stem_magnet/assembly/struct.MagnetAssembly.html
-[magnet-count]: https://docs.rs/stem_machine/0.2.0/stem_machine/assembly/trait.AssemblyExt.html#tymethod.num_surface_magnets
-[magnet-shapes]: https://docs.rs/stem_machine/0.2.0/stem_machine/assembly/trait.AssemblyExt.html#method.surface_magnets
-[magnet-mass]: https://docs.rs/stem_machine/0.2.0/stem_machine/assembly/trait.AssemblyExt.html#tymethod.surface_magnets_mass
-[lin-assembly]: https://docs.rs/stem_machine/0.2.0/stem_machine/assembly/struct.LinAssembly.html#method.new
-[lin-machine]: https://docs.rs/stem_machine/0.2.0/stem_machine/machine/struct.LinMachine.html#method.new
-[rot-new]: https://docs.rs/stem_machine/0.2.0/stem_machine/machine/struct.RotMachine.html#method.new
-[plain-air-gap]: https://docs.rs/stem_core/0.4.7/stem_core/air_gap/plain/struct.PlainAirGap.html
+[magnet-count]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/trait.AssemblyExt.html#tymethod.num_surface_magnets
+[magnet-shapes]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/trait.AssemblyExt.html#method.surface_magnets
+[magnet-mass]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/trait.AssemblyExt.html#tymethod.surface_magnets_mass
+[lin-assembly]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/struct.LinAssembly.html#method.new
+[lin-machine]: https://docs.rs/stem_machine/0.2.1/stem_machine/machine/struct.LinMachine.html#method.new
+[rot-new]: https://docs.rs/stem_machine/0.2.1/stem_machine/machine/struct.RotMachine.html#method.new
+[plain-air-gap]: https://docs.rs/stem_core/0.4.8/stem_core/air_gap/plain/struct.PlainAirGap.html

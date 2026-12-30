@@ -1,9 +1,53 @@
 use std::{num::NonZeroU16, sync::Arc};
 
 use approxim::{assert_abs_diff_eq, assert_relative_eq};
-use my_machines::machines::fls_364_v1::{self, custom_slot::CustomRotorSlot};
+use my_machines::machines::{
+    asm112, fls_364_v1, fls_364_v1::custom_slot::CustomRotorSlot, linear_spm,
+};
 use my_machines::{materials, persistence};
 use stem_machine::prelude::*;
+
+#[test]
+fn hand_written_descriptions_match_rust() -> Result<(), Box<dyn std::error::Error>> {
+    let phase = NonZeroU16::new(1).unwrap();
+    let hot = ThermodynamicTemperature::new::<degree_celsius>(120.0);
+    for (loaded, built) in [
+        (
+            serde_yaml::from_str::<Machine>(include_str!("../tutorial/fls_364_v1.yaml"))?,
+            Machine::Rot(fls_364_v1::build()?),
+        ),
+        (
+            serde_json::from_str(include_str!("../tutorial/asm112.json"))?,
+            Machine::Rot(asm112::build()?),
+        ),
+        (
+            serde_yaml::from_str(include_str!("../tutorial/linear_spm.yaml"))?,
+            Machine::Lin(linear_spm::build()?),
+        ),
+    ] {
+        assert_eq!(loaded.name(), built.name());
+        assert_eq!(loaded.geometric_air_gap(), built.geometric_air_gap());
+        // Allow for rounding in unit conversions and the subsequent calculations.
+        assert_relative_eq!(
+            loaded.mass().eval(&[]).get::<kilogram>(),
+            built.mass().eval(&[]).get::<kilogram>(),
+            max_relative = 32.0 * f64::EPSILON
+        );
+        let resistance = |motor: &Machine| {
+            motor
+                .stator()
+                .resistance(phase)
+                .eval(&[hot.into()])
+                .get::<ohm>()
+        };
+        assert_relative_eq!(
+            resistance(&loaded),
+            resistance(&built),
+            max_relative = 32.0 * f64::EPSILON
+        );
+    }
+    Ok(())
+}
 
 #[test]
 fn round_trip_the_rust_description() {
@@ -16,10 +60,17 @@ fn round_trip_the_rust_description() {
 
     // ANCHOR: check_resistance
     let phase = NonZeroU16::new(1).unwrap();
-    let hot = ThermodynamicTemperature::new::<degree_celsius>(120.0);
-    let expected = motor.stator().resistance(phase).eval(&[hot.into()]);
-    let actual = restored.stator().resistance(phase).eval(&[hot.into()]);
-    assert_abs_diff_eq!(actual.get::<ohm>(), expected.get::<ohm>(), epsilon = 1e-12);
+    let before = motor.stator().resistance(phase);
+    let after = restored.stator().resistance(phase);
+    for celsius in [20.0, 70.0, 120.0] {
+        let temperature = ThermodynamicTemperature::new::<degree_celsius>(celsius);
+        let inputs = [temperature.into()];
+        assert_relative_eq!(
+            after.eval(&inputs).get::<ohm>(),
+            before.eval(&inputs).get::<ohm>(),
+            max_relative = 32.0 * f64::EPSILON
+        );
+    }
     // ANCHOR_END: check_resistance
 
     let dir = tempfile::tempdir().unwrap();

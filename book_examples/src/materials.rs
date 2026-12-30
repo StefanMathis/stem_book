@@ -133,7 +133,7 @@ pub fn m270_50a() -> Arc<Material> {
 }
 // ANCHOR_END: steel
 
-// ANCHOR: hefie2_materials
+// ANCHOR: asm112_materials
 // Material data adapted from stem_test_database (MIT).
 pub fn die_cast_aluminium() -> Arc<Material> {
     let mut aluminium = Material::default();
@@ -167,7 +167,7 @@ pub fn m800_50a() -> Arc<Material> {
         j.map(MagneticFluxDensity::new::<tesla>).into(),
         0.95,
     )
-    .expect("valid polarisation curve");
+    .expect("valid polarization curve");
     let mu = FerromagneticPermeability::from_polarization(curve).expect("valid permeability");
 
     // Specific losses in W/kg at peak flux densities of 0.5 T, 0.6 T, ...
@@ -214,7 +214,7 @@ pub fn m800_50a() -> Arc<Material> {
     steel.set_thermal_conductivity(ThermalConductivity::new::<watt_per_meter_kelvin>(30.0).into());
     Arc::new(steel)
 }
-// ANCHOR_END: hefie2_materials
+// ANCHOR_END: asm112_materials
 
 // ANCHOR: gfrp
 // Illustrative sleeve properties.
@@ -276,7 +276,7 @@ pub fn m330_35a() -> Arc<Material> {
         b.map(MagneticFluxDensity::new::<tesla>).into(),
         0.95,
     )
-    .expect("valid magnetisation curve");
+    .expect("valid magnetization curve");
     let mu = FerromagneticPermeability::from_magnetization(curve).expect("valid permeability");
     let losses = JordanModel {
         hysteresis_coefficient: SpecificPower::new::<watt_per_kilogram>(2.7),

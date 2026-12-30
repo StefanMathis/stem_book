@@ -1,6 +1,6 @@
 # Stator and rotor assemblies
 
-On the [Magnetic cores](cores.md) page, we characterised the core as the
+On the [Magnetic cores](cores.md) page, we characterized the core as the
 backbone of a stator or rotor assembly, serving as a mounting point for
 components such as windings, magnets and sleeves.
 
@@ -208,7 +208,7 @@ dependency, so stem makes them optional. To enable the `caching` feature,
 change the dependency in `Cargo.toml`:
 
 ```toml
-stem_machine = { version = "=0.2.0", features = ["caching"] }
+stem_machine = { version = "=0.2.1", features = ["caching"] }
 ```
 
 With this feature enabled, assemblies with a winding use these caches by
@@ -234,18 +234,18 @@ of the *stator* slots mattered.
 On the [next page](machine.md), we'll combine both assemblies into a
 machine and let stem determine the air gaps for us.
 
-[rot-assembly]: https://docs.rs/stem_machine/0.2.0/stem_machine/assembly/struct.RotAssembly.html
-[lin-assembly]: https://docs.rs/stem_machine/0.2.0/stem_machine/assembly/struct.LinAssembly.html
-[air-gap]: https://docs.rs/stem_machine/0.2.0/stem_machine/#air-gap
-[new]: https://docs.rs/stem_machine/0.2.0/stem_machine/assembly/struct.RotAssembly.html#method.new
-[ext]: https://docs.rs/stem_machine/0.2.0/stem_machine/assembly/trait.AssemblyExt.html
-[core-gap]: https://docs.rs/stem_machine/0.2.0/stem_machine/assembly/trait.AssemblyExt.html#method.core_air_gap
-[effective-gap]: https://docs.rs/stem_machine/0.2.0/stem_machine/assembly/trait.AssemblyExt.html#method.effective_air_gap
-[winding-leakage]: https://docs.rs/stem_winding/0.3.0/stem_winding/winding/trait.Winding.html#method.slot_leakage_inductance
-[assembly-leakage]: https://docs.rs/stem_machine/0.2.0/stem_machine/assembly/trait.AssemblyExt.html#method.slot_leakage_inductance
-[carter]: https://docs.rs/stem_machine/0.2.0/stem_machine/assembly/trait.AssemblyExt.html#method.carter_factor
-[pole-coverage]: https://docs.rs/stem_machine/0.2.0/stem_machine/assembly/trait.AssemblyExt.html#method.pole_coverage
-[resistance]: https://docs.rs/stem_machine/0.2.0/stem_machine/assembly/trait.AssemblyExt.html#method.resistance
-[enabled]: https://docs.rs/stem_machine/0.2.0/stem_machine/assembly/trait.AssemblyExt.html#method.caching_enabled
-[enable]: https://docs.rs/stem_machine/0.2.0/stem_machine/assembly/struct.RotAssembly.html#method.enable_caching
-[assembly-check]: https://docs.rs/stem_core/0.4.7/stem_core/core/ext/trait.CoreExt.html#method.assembly_check
+[rot-assembly]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/struct.RotAssembly.html
+[lin-assembly]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/struct.LinAssembly.html
+[air-gap]: https://docs.rs/stem_machine/0.2.1/stem_machine/#air-gap
+[new]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/struct.RotAssembly.html#method.new
+[ext]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/trait.AssemblyExt.html
+[core-gap]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/trait.AssemblyExt.html#method.core_air_gap
+[effective-gap]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/trait.AssemblyExt.html#method.effective_air_gap
+[winding-leakage]: https://docs.rs/stem_winding/0.3.1/stem_winding/winding/trait.Winding.html#method.slot_leakage_inductance
+[assembly-leakage]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/trait.AssemblyExt.html#method.slot_leakage_inductance
+[carter]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/trait.AssemblyExt.html#method.carter_factor
+[pole-coverage]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/trait.AssemblyExt.html#method.pole_coverage
+[resistance]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/trait.AssemblyExt.html#method.resistance
+[enabled]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/trait.AssemblyExt.html#method.caching_enabled
+[enable]: https://docs.rs/stem_machine/0.2.1/stem_machine/assembly/struct.RotAssembly.html#method.enable_caching
+[assembly-check]: https://docs.rs/stem_core/0.4.8/stem_core/core/ext/trait.CoreExt.html#method.assembly_check

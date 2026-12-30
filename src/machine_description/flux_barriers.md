@@ -21,8 +21,8 @@ The name `V1rFluxBarrier` stands for "V-shaped flux barrier with one relief
 path". In the FLS-364 V1, this path lies at the centre of the V.
 
 During asynchronous run-up, the stator current can reach several times its
-rated value. Where the resulting magnetic field opposes the magnetisation
-of the ferrite magnets, it can cause irreversible demagnetisation.
+rated value. Where the resulting magnetic field opposes the magnetization
+of the ferrite magnets, it can cause irreversible demagnetization.
 
 The relief path reduces this risk by allowing part of the stator flux to
 bypass the magnets. However, the permanent magnets also drive flux through
@@ -30,7 +30,7 @@ this path. A small air gap in the relief path increases its magnetic
 reluctance, limiting the amount of permanent-magnet flux that bypasses the
 main air gap.[^relief-path]
 
-Let's parametrise the `V1rFluxBarrier` for the FLS-364 V1. The
+Let's parametrize the `V1rFluxBarrier` for the FLS-364 V1. The
 [struct documentation][v1r] contains a dimensioned drawing and explains
 the individual parameters.
 
@@ -60,7 +60,7 @@ alone. For example, `yoke_distance` specifies a distance from the yoke
 surface, but we haven't specified the yoke radius yet. Even the shape of
 the outer ends of the V depends on the neighbouring rotor slots.
 
-We therefore initialise the cache with `None`. When we construct the rotor
+We therefore initialize the cache with `None`. When we construct the rotor
 core, stem calls [`FluxBarrier::combine`][combine], which calculates the
 missing geometric information and stores it in the cache.
 
@@ -70,8 +70,8 @@ rather than the rotor core. Later, we'll see how to describe a
 [linear motor with surface-mounted
 permanent magnets (SPM)](../more_examples.md#linear-spm-motor).
 
-[v1r]: https://docs.rs/stem_core/0.4.7/stem_core/flux_barrier/v1r/struct.V1rFluxBarrier.html
-[flux_barrier]: https://docs.rs/stem_core/0.4.7/stem_core/flux_barrier/trait.FluxBarrier.html
-[combine]: https://docs.rs/stem_core/0.4.7/stem_core/flux_barrier/trait.FluxBarrier.html#method.combine
+[v1r]: https://docs.rs/stem_core/0.4.8/stem_core/flux_barrier/v1r/struct.V1rFluxBarrier.html
+[flux_barrier]: https://docs.rs/stem_core/0.4.8/stem_core/flux_barrier/trait.FluxBarrier.html
+[combine]: https://docs.rs/stem_core/0.4.8/stem_core/flux_barrier/trait.FluxBarrier.html#method.combine
 
 [^relief-path]: S. Mathis, [*Permanentmagneterregte Line-Start-Antriebe in Ferrittechnik*](https://doi.org/10.26204/KLUEDO/8192), PhD thesis, 2019. Section 8.5.2 (p. 125) introduces the relief path concept; § 8.5.3 (p. 127) discusses its dimensioning.

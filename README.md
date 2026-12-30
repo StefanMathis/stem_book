@@ -20,10 +20,14 @@ By default, both `mdbook build` and `mdbook serve --open` check the snippet anch
 run the locked companion crate's tests, and check the cumulative FLS-364 V1
 tutorial in a separate Cargo project using the manifest shown in the book.
 The preprocessor then moves the same snippets into the `my_machines` library,
-runs its binaries and checks their output. It tries the HEFIE2 and linear SPM
-additions both independently and together. The plotting experiment uses the
-dependencies shown on the machine page. Its two SVGs are used directly in the
-book and checked against the output of the separate plotting binary.
+runs its binaries and checks their output. It tries the ASM112 and linear SPM
+additions both independently and together. It checks the ASM112 slot depth
+experiments, runs the Python sweep against the reader's Rust executable and
+plots the resulting CSV. It also checks that the optional custom slot compiles
+when `serde` is enabled, tests the receiving executable with and without the
+slot registration and loads the shared copper entry. The plotting experiment
+uses the dependencies shown on the machine page. Its two SVGs are used directly
+in the book and checked against the output of the separate plotting binary.
 The same build runs on pull requests and must pass before deployment.
 
 ### Quick preview without tests
@@ -101,6 +105,28 @@ rotating disc of constant thickness with a free bore and rim (Poisson's
 ratio 0.30). Colours span the von Mises stress range from blue (minimum)
 to red (maximum at the bore). Neither plot is a simulation of the MEAS-Servo.
 
+### Rotor slot sweep
+
+The hand-written ASM112 description in `book_examples/tutorial/asm112.json`
+is adapted from the `stem_machine` 0.2.1 test database (MIT). To repeat the
+sweep manually, build the executable from the repository root:
+
+```bash
+cargo build --locked --manifest-path book_examples/Cargo.toml --bin displacement
+```
+
+Then run the following from `book_examples/tutorial/`:
+
+```bash
+python3 sweep.py ../target/debug/displacement
+```
+
+The script writes `sweep.csv` in the working directory. The normal book build
+runs it in a temporary project, saves the CSV in `src/img/generated/` and
+uses the `plot` example to draw `slot_profiles.svg` and `slot_sweep.svg`
+from the recorded dimensions and results. The workflow diagram is
+`src/img/slot_sweep_workflow.svg`.
+
 ### Build checks
 
 Run `mdbook build` from the book root. mdBook passes the book as JSON to
@@ -113,22 +139,30 @@ or their source data to make changes that survive the next build.
 
 ```bash
 cargo run --locked --manifest-path book_examples/Cargo.toml --bin fls_364_v1
-cargo run --locked --manifest-path book_examples/Cargo.toml --bin hefie2
+cargo run --locked --manifest-path book_examples/Cargo.toml --bin asm112
 cargo run --locked --manifest-path book_examples/Cargo.toml --bin linear_spm
 cargo run --locked --manifest-path book_examples/Cargo.toml --bin compare_rotors
+cargo run --locked --manifest-path book_examples/Cargo.toml --bin displacement -- book_examples/tutorial/asm112.json
+cargo run --locked --manifest-path book_examples/Cargo.toml --bin mass -- book_examples/tutorial/*.yaml
+cargo run --locked --manifest-path book_examples/Cargo.toml --bin export > exported.yaml
+cargo run --locked --manifest-path book_examples/Cargo.toml --bin mass -- exported.yaml
 cargo run --locked --manifest-path book_examples/Cargo.toml --example serialization
 cargo run --locked --manifest-path book_examples/Cargo.toml --features plot --example plot -- figures
 ```
 
-The plot example writes the FLS-364 V1, custom slot, HEFIE2 and linear SPM figures
+The plot example writes the FLS-364 V1, custom slot, ASM112 and linear SPM figures
 to the requested directory. It also generates the inputs for the introduction.
+
+The `catalogue` binary opens `database/` in its working directory. To try it
+with the companion database, run `cargo run --locked --bin catalogue` from
+`book_examples/`.
 
 Each worked machine has a module in `book_examples/src/machines/`, a runnable
 program in `book_examples/src/bin/` and checks in `book_examples/tests/`.
 Use the same file stem for all three (for example, `linear_spm.rs`). Register
 new modules in `book_examples/src/lib.rs`. The library target is named
 `my_machines` to match the reader's project. The constructors use the Rust
-definitions in `book_examples/src/materials.rs`. The serialisation example
+definitions in `book_examples/src/materials.rs`. The serialization example
 and the MEAS-Servo illustration use the YAML database via `persistence::database()`.
 
 Source examples live in `book_examples/` and are included in the chapters with

@@ -50,7 +50,7 @@ don't need to commit to the framework to benefit from it as a toolbox.
 
 ## About this book
 
-This book shows you how to describe, analyze, simulate and optimize electrical
+This book shows you how to describe, analyse, simulate and optimize electrical
 machines using stem. It assumes basic Rust and familiarity with electrical
 machines. Like stem itself, the book is organized into three layers:
 1. **Machine descriptions**. What does the machine look like? What

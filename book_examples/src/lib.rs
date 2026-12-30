@@ -1,8 +1,8 @@
 pub mod materials;
 
 pub mod machines {
+    pub mod asm112;
     pub mod fls_364_v1;
-    pub mod hefie2;
     pub mod linear_spm;
 }
 

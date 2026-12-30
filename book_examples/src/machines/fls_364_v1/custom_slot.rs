@@ -2,14 +2,18 @@
 
 use stem_machine::prelude::*;
 
-// The companion crate enables serialization; the copy-along project does not.
+// The reader adds the Serde attributes in the deserialization chapter.
+// ANCHOR: custom_slot_derive
 #[derive(serde::Serialize, serde::Deserialize)]
+// ANCHOR_END: custom_slot_derive
 // ANCHOR: custom_slot
 #[derive(Clone, Debug)]
 pub struct CustomRotorSlot;
 // ANCHOR_END: custom_slot
 
+// ANCHOR: custom_slot_registration
 #[typetag::serde]
+// ANCHOR_END: custom_slot_registration
 // ANCHOR: custom_slot_impl
 impl Slot for CustomRotorSlot {
     fn opening_width(&self) -> Length {

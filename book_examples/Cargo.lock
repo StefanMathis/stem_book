@@ -112,6 +112,7 @@ dependencies = [
  "dyn_quantity",
  "plotters",
  "serde",
+ "serde_json",
  "serde_mosaic",
  "serde_yaml",
  "stem_machine",
@@ -1129,6 +1130,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "serde_json"
+version = "1.0.157"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
+dependencies = [
+ "itoa",
+ "memchr",
+ "serde",
+ "serde_core",
+ "zmij",
+]
+
+[[package]]
 name = "serde_mosaic"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1197,9 +1211,9 @@ dependencies = [
 
 [[package]]
 name = "stem_core"
-version = "0.4.7"
+version = "0.4.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0b3b2a9f63ce68b33f20802c84e713a0b57900ca023e784a49b8679d4dd75ce0"
+checksum = "142322ab5eee083c1c8bde0777f1ce1e2e93d88fe6dee3945e4383b540368159"
 dependencies = [
  "approxim",
  "compare_variables",
@@ -1216,9 +1230,9 @@ dependencies = [
 
 [[package]]
 name = "stem_machine"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cf3baa6bb2a5647e14b2d5ce17482b3761b97945bd2ec08121be557c9ceb7be1"
+checksum = "a07fab57b88da52efebe39b09f22e40521c4a4497117742f375d538167743dde"
 dependencies = [
  "compare_variables",
  "deserialize_untagged_verbose_error",
@@ -1264,9 +1278,9 @@ dependencies = [
 
 [[package]]
 name = "stem_slot"
-version = "0.5.5"
+version = "0.5.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "839d18f0b2e03243e2526bd56e1c07323ea92f567319f8aa99f63697db30be8e"
+checksum = "8aaad6b811684c13bab48dba5a46c143764c6096f463da90d7667e9fadc13f00"
 dependencies = [
  "akima_spline",
  "approxim",
@@ -1296,9 +1310,9 @@ dependencies = [
 
 [[package]]
 name = "stem_winding"
-version = "0.3.0"
+version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a7d379151fa4790d3fee857478d8e7a6cc6fddf01dfb04bbf4252ca6a8b4056f"
+checksum = "9521421bc3df7746f61a1ee20b3ec3532dfc18de22028e0b81441b7490dd299d"
 dependencies = [
  "approxim",
  "cart_lin",
@@ -1741,3 +1755,9 @@ dependencies = [
  "quote",
  "syn 2.0.119",
 ]
+
+[[package]]
+name = "zmij"
+version = "1.0.23"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"

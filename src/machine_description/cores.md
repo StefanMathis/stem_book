@@ -14,7 +14,7 @@ linear machines (both provided by the
 [`CoreExt`][core-ext] trait is sealed, therefore it is not possible to implement
 additional core variants.
 
-Instead, we customise the surface of the core facing the air gap through
+Instead, we customize the surface of the core facing the air gap through
 the [`AirGap`][air-gap] trait. Its implementation determines, for example,
 whether the surface is smooth or slotted and where the slots are placed.
 As with the [`FluxBarrier`][flux-barrier] trait from the previous page,
@@ -23,7 +23,7 @@ Every core requires an `AirGap`, whereas the `FluxBarrier` is optional.
 
 For the stator and rotor of the FLS-364 V1, we use two instances of
 [`RotCore`][rot-core]. The basic shape of a `RotCore` is a hollow cylinder. Two
-radii characterise its cross section: `air_gap_radius` gives the nominal radius
+radii characterize its cross section: `air_gap_radius` gives the nominal radius
 of the surface facing the air gap, and `yoke_radius` gives the radius of
 the opposite surface.
 
@@ -81,7 +81,7 @@ we set it to zero for both.
 
 The `iron_fill_factor` is set to the same value of 0.95 as in the
 [material definition](materials.md#magnetization-characteristic). When defining
-the material, it influenced the magnetisation characteristic of the laminated
+the material, it influenced the magnetization characteristic of the laminated
 stack. Here, it determines how much of the geometric core volume is actually
 occupied by steel. For the `material` itself, we use the return value of
 [`m270_50a()`](materials.md#material).
@@ -262,16 +262,16 @@ per pole and four poles, we have eight magnets in total.
 
 [^magnet-mmf]: S. Mathis, [*Permanentmagneterregte Line-Start-Antriebe in Ferrittechnik*](https://doi.org/10.26204/KLUEDO/8192), PhD thesis, 2019, Eq. (5.12).
 
-[carter]: https://docs.rs/stem_core/0.4.7/stem_core/air_gap/slotted/enum.CarterFactorModel.html
-[core-ext]: https://docs.rs/stem_core/0.4.7/stem_core/core/ext/trait.CoreExt.html
+[carter]: https://docs.rs/stem_core/0.4.8/stem_core/air_gap/slotted/enum.CarterFactorModel.html
+[core-ext]: https://docs.rs/stem_core/0.4.8/stem_core/core/ext/trait.CoreExt.html
 [zone]: https://docs.rs/stem_types/0.1.0/stem_types/struct.Zone.html#method.new
-[layer-contours]: https://docs.rs/stem_slot/0.5.5/stem_slot/slot/trait.Slot.html#method.layer_contours
+[layer-contours]: https://docs.rs/stem_slot/0.5.6/stem_slot/slot/trait.Slot.html#method.layer_contours
 [block-magnet]: https://docs.rs/stem_magnet/0.6.4/stem_magnet/block/struct.BlockMagnet.html
 [coil-layout]: https://docs.rs/stem_types/0.1.0/stem_types/enum.CoilLayout.html
-[lin-core]: https://docs.rs/stem_core/0.4.7/stem_core/core/lin/struct.LinCore.html
-[rot-core]: https://docs.rs/stem_core/0.4.7/stem_core/core/rot/struct.RotCore.html
-[air-gap]: https://docs.rs/stem_core/0.4.7/stem_core/air_gap/trait.AirGap.html
-[flux-barrier]: https://docs.rs/stem_core/0.4.7/stem_core/flux_barrier/trait.FluxBarrier.html
-[lin-core-builder]: https://docs.rs/stem_core/0.4.7/stem_core/core/lin/struct.LinCoreBuilder.html
-[rot-core-builder]: https://docs.rs/stem_core/0.4.7/stem_core/core/rot/struct.RotCoreBuilder.html
-[slotted-air-gap]: https://docs.rs/stem_core/0.4.7/stem_core/air_gap/slotted/struct.SlottedAirGap.html
+[lin-core]: https://docs.rs/stem_core/0.4.8/stem_core/core/lin/struct.LinCore.html
+[rot-core]: https://docs.rs/stem_core/0.4.8/stem_core/core/rot/struct.RotCore.html
+[air-gap]: https://docs.rs/stem_core/0.4.8/stem_core/air_gap/trait.AirGap.html
+[flux-barrier]: https://docs.rs/stem_core/0.4.8/stem_core/flux_barrier/trait.FluxBarrier.html
+[lin-core-builder]: https://docs.rs/stem_core/0.4.8/stem_core/core/lin/struct.LinCoreBuilder.html
+[rot-core-builder]: https://docs.rs/stem_core/0.4.8/stem_core/core/rot/struct.RotCoreBuilder.html
+[slotted-air-gap]: https://docs.rs/stem_core/0.4.8/stem_core/air_gap/slotted/struct.SlottedAirGap.html

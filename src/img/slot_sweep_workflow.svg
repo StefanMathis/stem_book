@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 304" width="800" height="304"
+     role="img" aria-labelledby="title description">
+  <title id="title">Parameter sweep over the ASM112 rotor slot depth</title>
+  <desc id="description">Python reads asm112.json once. For each slot depth it writes
+    trial.json and calls the Rust executable. Python records the two phase resistances
+    and the correction factor returned on standard output in sweep.csv.</desc>
+  <defs>
+    <marker id="blue" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6L1 3Z" fill="#356787"/>
+    </marker>
+    <marker id="copper" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6L1 3Z" fill="#bd6335"/>
+    </marker>
+  </defs>
+  <style>
+    text {font: 18px sans-serif; fill: #14283d; text-anchor: middle}
+    .heading {font-size: 22px; font-weight: bold}
+    .file {font-family: monospace}
+    .arrow {fill: none; stroke: #356787; stroke-width: 2.5; marker-end: url(#blue)}
+  </style>
+  <rect width="800" height="304" fill="white"/>
+  <rect x="15" y="82" width="265" height="140" rx="9" fill="#e6eff5"/>
+  <rect x="520" y="82" width="265" height="140" rx="9" fill="#faece3"/>
+  <text x="148" y="32" class="file">asm112.json</text>
+  <path class="arrow" d="M148 43V79"/>
+  <text x="148" y="119" class="heading">Python</text>
+  <text x="148" y="152">Set the slot depth</text>
+  <text x="148" y="179">Call the executable</text>
+  <text x="148" y="206">Record the result</text>
+  <path class="arrow" d="M148 222V261"/>
+  <text x="148" y="287" class="file">sweep.csv</text>
+  <text x="400" y="95" class="file">trial.json</text>
+  <path class="arrow" d="M280 109H517"/>
+  <text x="400" y="158" style="font-style: italic">For each slot depth</text>
+  <path class="arrow" d="M520 195H283" style="stroke: #bd6335; marker-end: url(#copper)"/>
+  <text x="400" y="221">Standard output</text>
+  <text x="652" y="119" class="heading">Rust</text>
+  <text x="652" y="152">Deserialize the motor</text>
+  <text x="652" y="179">Calculate the resistances</text>
+  <text x="652" y="206">and correction factor</text>
+</svg>

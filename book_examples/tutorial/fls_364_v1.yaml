@@ -1,0 +1,155 @@
+# Adapted from stem_test_database (MIT).
+name: FLS-364 V1
+stator:
+  core:
+    air_gap_radius: 55 mm
+    yoke_radius: 85 mm
+    axial_length: 165 mm
+    axial_coil_overhang: 0 mm
+    iron_fill_factor: 0.95
+    material: &steel
+      name: M270-50A
+      mass_density: 7650 kg/m^3
+      relative_permeability:
+        FerromagneticPermeability:
+          field_strength: '[
+            0.0, 11.57, 22.11, 31.71, 40.47, 48.50, 55.29, 64.02, 75.66,
+            89.24, 107.67, 134.83, 179.45, 276.45, 582.98, 1583.11, 3578.65,
+            6665.91, 11303.32, 18871.00, 29765.16, 45905.16, 69372.42,
+            102918.79, 150142.01, 215692.99, 219224.15
+          ] A/m'
+          flux_density: '[
+            0.0, 0.0970, 0.1940, 0.2910, 0.3880, 0.4851, 0.5821, 0.6791,
+            0.7761, 0.8731, 0.9701, 1.0672, 1.1642, 1.2614, 1.3588, 1.4571,
+            1.5566, 1.6576, 1.7606, 1.8674, 1.9674, 2.0674, 2.1674, 2.2674,
+            2.3674, 2.4674, 2.4720
+          ] T'
+          iron_fill_factor: 0.95
+      iron_losses:
+        JordanModel:
+          hysteresis_coefficient: 2.109 W/kg
+          eddy_current_coefficient: 0.5977 W/kg
+    pole_pairs: 2
+    skew_angle: 0 deg
+    air_gap:
+      SlottedAirGap:
+        slots: 36
+        starts_in_slot_middle: false
+        carter_factor_model: Bin12
+        slot:
+          SemiTrapezoidSlot:
+            bottom_width: 9.21 mm
+            opening_width: 2 mm
+            height: 17.75 mm
+            opening_height: 0.75 mm
+            slot_angle: 10 deg
+            bottom_radius: 0.5 mm
+            top_radius: 1 mm
+            opening_radius: 0 mm
+            consider_tooth_tip_leakage: true
+  winding:
+    DistributedWinding:
+      slots: 36
+      pole_pairs: 2
+      phases: 3
+      layers: 1
+      coil_throw_reduction: 0
+      zone_shift: 0
+      turns_per_coil: 30
+      parallel_paths: 1
+      connection: Star
+      end_winding_leakage_coefficient: 0.25
+      wire:
+        StrandedWire:
+          - wire:
+              RoundWire:
+                conductor_material: &copper
+                  name: Copper
+                  mass_density: 8920 kg/m^3
+                  electrical_resistivity:
+                    FirstOrderTaylor:
+                      base_value: 1 / 56 m/MS
+                      expansion_point: 20 °C
+                      slope: 0.393 % / K
+                outer_diameter: 0.67 mm
+                inner_diameter: 0 mm
+                insulation_thickness: 0.05025 mm
+            num_wires: 2
+          - wire:
+              RoundWire:
+                conductor_material: *copper
+                outer_diameter: 0.71 mm
+                inner_diameter: 0 mm
+                insulation_thickness: 0.05325 mm
+            num_wires: 3
+      winding_table_constructor: Tingley
+      concentric_coils: false
+rotor:
+  core:
+    air_gap_radius: 54.4 mm
+    yoke_radius: 19 mm
+    axial_length: 165 mm
+    axial_coil_overhang: 0 mm
+    iron_fill_factor: 0.95
+    material: *steel
+    pole_pairs: 2
+    skew_angle: 0 deg
+    air_gap:
+      SlottedAirGap:
+        slots: 28
+        starts_in_slot_middle: false
+        carter_factor_model: Bin12
+        slot:
+          SemiTrapezoidSlot:
+            opening_width: 1.5 mm
+            opening_height: 0.75 mm
+            top_radius: 0 mm
+            opening_radius: 0 mm
+            bottom_radius: 0 mm
+            bottom_width: 6.76 mm
+            top_width: 1.5 mm
+            bottom_side_radius: 0 mm
+            top_side_radius: 0 mm
+            top_side_width: 8 mm
+            bottom_side_width: 6.76 mm
+            bottom_height: 0 mm
+            side_height: 5.54 mm
+            top_height: 0.5 mm
+            consider_tooth_tip_leakage: true
+    flux_barrier:
+      V1rFluxBarrier:
+        yoke_distance: 4.5 mm
+        relief_path_air_gap_width: 3.5 mm
+        relief_path_length: 1.33 mm
+        relief_path_width: 4 mm
+        opening_angle: 90 deg
+        magnet_space_width: 10 mm
+        magnet_space_height: 20 mm
+        glue_gap: 0.2 mm
+        leakage_path_width: 1 mm
+        magnet_material:
+          name: NMF-12J 430mT
+          mass_density: 4950 kg/m^3
+          relative_permeability: 1.05
+          remanence:
+            tokens:
+              - OperandFn:
+                  FirstOrderTaylor:
+                    base_value: 0.43 T
+                    expansion_point: 20 °C
+                    slope: -0.1733 % / K
+              - Clamp: {min: 0.0, max: .inf}
+  winding:
+    SquirrelCageWinding:
+      slots: 28
+      pole_pairs: 2
+      end_winding_leakage_coefficient: 0.35
+      wire:
+        RectangularWire:
+          conductor_material: *copper
+          height: 5.5 mm
+          width: 6.7 mm
+          insulation_thickness: 0 mm
+      end_ring_width: 11 mm
+      end_ring_height: 11.2 mm
+      consider_current_displacement: true

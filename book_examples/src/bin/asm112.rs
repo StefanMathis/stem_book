@@ -1,8 +1,8 @@
-use my_machines::machines::hefie2;
+use my_machines::machines::asm112;
 use stem_machine::prelude::*;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let motor = hefie2::build()?;
+    let motor = asm112::build()?;
     println!(
         "{}: {} stator slots, {} rotor bars",
         motor.name(),

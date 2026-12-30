@@ -1,0 +1,36 @@
+main details {
+    margin-block: 1em;
+    border-inline-start: 3px solid transparent;
+}
+
+main details > summary {
+    padding: 0.5em 0.9em;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+main details > summary::marker,
+main .details-marker {
+    color: var(--blockquote-note-color);
+}
+
+main details > summary:hover,
+main details > summary:focus-visible {
+    background-color: var(--quote-bg);
+}
+
+main details[open] {
+    padding: 0 0.9em 0.9em;
+    border-inline-start-color: var(--blockquote-note-color);
+    background-color: var(--quote-bg);
+}
+
+main details[open] > summary {
+    margin-inline: -0.9em;
+    font-weight: 700;
+    border-block-end: 1px solid var(--quote-border);
+}
+
+main details[open] > :last-child {
+    margin-block-end: 0;
+}

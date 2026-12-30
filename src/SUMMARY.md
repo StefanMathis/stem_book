@@ -15,7 +15,7 @@
   - [Machine](./machine_description/machine.md)
 - [Refactoring our Cargo project](./refactoring_our_cargo_project.md)
 - [More examples](./more_examples.md)
-- [Serialisation and deserialisation](./serialization_and_deserialization.md)
+- [Deserialization and serialization](./serialization_and_deserialization.md)
 
 # Part II — Physical models
 
@@ -25,4 +25,4 @@
 
 - [The stem ecosystem](./appendix/ecosystem.md)
 
-[License](./license.md)
+[Licence](./license.md)
